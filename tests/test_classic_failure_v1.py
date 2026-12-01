@@ -21,6 +21,7 @@ import classic_model_v2 as model
 import publication_guard_v1 as guard
 import reliability
 from test_reliability import fixture
+from retained_presence_source import copy_engine
 
 
 class FailedAttemptTests(unittest.TestCase):
@@ -62,8 +63,7 @@ class FailedAttemptTests(unittest.TestCase):
             with patch.dict(os.environ, GITHUB_SHA=model.ORIGINAL_SOURCE):
                 path, _ = reliability.capture(data, meta, base, now, failure.ORIGINAL_ENGINE, mode="live")
         else:
-            for name in model.ENGINE:
-                path = base / name; path.parent.mkdir(parents=True, exist_ok=True); path.write_bytes((ROOT / name).read_bytes())
+            copy_engine(base)
             data["execution_model"] = meta["execution_model"] = model.contract(base)
             for player in data["players"]:
                 player["reference_model"] = model.MODEL

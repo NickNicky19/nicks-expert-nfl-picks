@@ -4,7 +4,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const {execFileSync}=require('node:child_process'),{webcrypto}=require('node:crypto');
 const root=path.resolve(__dirname,'..'),source=fs.readFileSync(path.join(root,'output/app.js'),'utf8');
 const program=`import sys,json,tempfile,runpy,copy
-sys.path[:0]=['tools','tests'];import classic_model_v2 as m,weekly_selected_rankings as r,weekly_adaptive_overlay as o
+sys.path[:0]=['tools','tests'];import classic_model_v3 as m,weekly_selected_rankings as r,weekly_adaptive_overlay as o
 from reliability import atomic_json
 t=runpy.run_path('tests/test_weekly_selected_rankings.py');board,doc=t['fixture']();doc['rows']=[]
 legacy=t['make'](board,doc)
@@ -34,7 +34,7 @@ const context={S:{data:fixture.board},crypto:webcrypto,TextEncoder};vm.createCon
  let overlay=helper.validate(fixture.doc,fixture.board,fixture.doc.display_board_sha256);
  await context.validateSelectedRankings(fixture.ranking,fixture.pointer,fixture.board,overlay);checks++;
  const items=Object.values(fixture.ranking.picks).flat();
- assert(items.length>0&&items.every(x=>x.forecast_source==='CURRENT_BASELINE'&&x.model_version==='sleeper-matchup-classic-presence-strict-v2'));checks++;
+ assert(items.length>0&&items.every(x=>x.forecast_source==='CURRENT_BASELINE'&&x.model_version==='sleeper-matchup-classic-verified-history-v3'));checks++;
  const bad=structuredClone(fixture.ranking);const first=Object.values(bad.picks).flat()[0];first.forecast_source='R0_FALLBACK';first.model_version=null;
  await assert.rejects(()=>context.validateSelectedRankings(bad,fixture.pointer,fixture.board,overlay),/Ranking fallback/);checks++;
  context.S.data=fixture.frozen_board;

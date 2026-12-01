@@ -1,0 +1,33 @@
+{
+  "schema_version": "weekly-comparison-registration-v1",
+  "registration_id": "NFL-WEEKLY-COMPARISON-20261201-v1",
+  "registered_before_first_origin": "2026-12-01",
+  "season": 2026,
+  "first_week": 13,
+  "last_week": 18,
+  "timezone": "America/Chicago",
+  "preparation_weekday": 2,
+  "preparation_start_local": "08:06:00",
+  "input_cutoff_local": "08:30:00",
+  "issuance_deadline_local": "10:00:00",
+  "first_origin_local_date": "2026-12-02",
+  "maximum_board_age_seconds": 3600,
+  "reference_choice": "FIRST_SUPPORTED_NATIVE_BOARD_IN_REGISTERED_WINDOW;never choose by outcomes",
+  "first_six": {"policy_id": "website-ordered-under-first-six-v1", "side": "under", "legs": 6, "replacement": "FORBIDDEN", "insufficient": "NO_TICKET"},
+  "categories": ["pass_yd", "pass_td", "pass_cmp", "pass_att", "pass_int", "rush_yd", "rush_att", "rec", "rec_yd", "rush_rec_yd", "anytime_td", "nick-chart-ppr-v1"],
+  "owners": {
+    "Website": {"repository": "NickNicky19/nicks-expert-nfl-picks", "execution": "registered_current_website_profile", "update": "existing native build; prior-week-only history; original actual execution_model retained", "conditioning": "exact current category/source contract; unknown is not zero", "horizon": "player_game;registered Wednesday common origin", "fallback": "actual native provider/history fallback attribution; no inferred base", "account": "existing website writer/capture/reporting account", "inbox": "LOCAL_NATIVE_BOARD", "primary_common_origin": true},
+    "A": {"repository": "NickNicky19/NFL-forecasting", "execution": "OWNER_EXACT_PRODUCT_BINDING_REQUIRED", "update": null, "conditioning": null, "horizon": null, "fallback": null, "account": "OWNER_APPLICABLE_WEEKLY_ACCOUNT_REQUIRED;closed one-use allocations not recurring", "inbox": null, "primary_common_origin": false},
+    "B": {"repository": "NickNicky19/NFL-forecasting-V2", "execution": "OWNER_EXACT_PRODUCT_BINDING_REQUIRED", "update": null, "conditioning": null, "horizon": null, "fallback": null, "account": "OWNER_APPLICABLE_WEEKLY_ACCOUNT_REQUIRED;closed one-use allocations not recurring", "inbox": null, "primary_common_origin": false},
+    "C": {"repository": "NickNicky19/NFL-forecasting-NGS-C", "execution": "OWNER_EXACT_PRODUCT_BINDING_REQUIRED", "update": null, "conditioning": null, "horizon": null, "fallback": null, "account": "ONE_CONSOLIDATED_C_COORDINATED_PACKAGE_FOR_GENUINELY_UNCOVERED_STAGES", "inbox": null, "primary_common_origin": false}
+  },
+  "coordination": "C coordinator acknowledgement and exact owner product/account bindings required before calling an all-four primary common-origin comparison; website issuance remains independent",
+  "forecast_counts_are_not_picks": true,
+  "forecast_only_without_offer": true,
+  "late_origin": "Persisted after registered deadline or inputs after cutoff => LATE_ORIGIN_SHADOW even before kickoff",
+  "retention": "one immutable reference and first-six snapshot per registered season-week; later live ranking remains separate; raw shared board plus small hash bindings",
+  "authority": "No new fit, API allowance, scheduler, account or budget is created by this registration",
+  "numerical_objective": "legacy website reference point: MAE; also retain MSE/RMSE and bias descriptively; mean and median challengers retain their declared objectives",
+  "grading": "existing pull.grade identity, participation, component, result and tally contracts; statistical crossings distinct from verified venue settlement",
+  "target_limitations": {"nick-chart-ppr-v1": "UNSUPPORTED_WEBSITE_CONTRACT;legacy Sleeper fpts retained separately", "anytime_td": "inherited rushing-or-receiving event; no invented NO market; native probability uncalibrated; factor bypass"}
+}

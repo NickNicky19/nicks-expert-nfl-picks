@@ -1,5 +1,7 @@
 """Real local Git races, fictional website bytes/context; no provider or GitHub I/O."""
 import importlib.util
+import gzip
+import hashlib
 import os
 from pathlib import Path
 import shutil
@@ -7,6 +9,7 @@ import subprocess
 import tempfile
 import textwrap
 import unittest
+from unittest.mock import patch
 
 SPEC=importlib.util.spec_from_file_location('publication_guard',Path(__file__).resolve().parents[1]/'tools/publication_guard_v1.py')
 f=importlib.util.module_from_spec(SPEC);SPEC.loader.exec_module(f)
@@ -45,6 +48,16 @@ class PublicationFenceTests(unittest.TestCase):
     def publish_generated(self):
         (self.root/'output/data/week.json').write_text('{"fictional":2}')
         self.git('add','output/data');self.git('commit','-m','generated data');self.git('push','origin','main')
+
+    def audit_asset(self,folder,*,compressed=True,body=None):
+        raw=body if body is not None else b'{"fictional_derived_record":true}\n'
+        encoded=gzip.compress(raw,mtime=0)if compressed else raw
+        name=folder+'/'+hashlib.sha256(encoded).hexdigest()+'.json'+('.gz'if compressed else'')
+        path=self.root/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(encoded)
+        return name,path
+
+    def commit_audits(self):
+        self.git('add','data');self.git('commit','-m','fictional create-only history audits');self.git('push','origin','main')
 
     def test_real_commit_push_and_all_publication_stages(self):
         f.begin(self.root,self.receipt,self.env);self.publish_generated()
@@ -121,6 +134,98 @@ class PublicationFenceTests(unittest.TestCase):
             for status in ['M','D']:
                 with self.subTest(name=name,status=status),patch.object(f,'git',return_value=(status+'\0'+name+'\0').encode()),self.assertRaises(f.FenceError):
                     f.classic_generated(self.root,'source','head')
+
+    def test_verified_history_create_only_lanes_pass_real_publication_stages(self):
+        f.begin(self.root,self.receipt,self.env)
+        self.audit_asset('data/history-admission-v1/inputs',compressed=False)
+        self.audit_asset('data/history-admission-v1/inputs')
+        self.audit_asset('data/history-admission-v1/runs')
+        name='data/current-classic-verified-history/2099/w02/'+('e'*64)+'.json.gz'
+        path=self.root/name;path.parent.mkdir(parents=True);path.write_bytes(gzip.compress(b'{"fictional_capture":true}',mtime=0))
+        self.commit_audits();f.sealed(self.root,self.receipt,self.env)
+        for stage in ['upload','deploy','retry','postdeploy']:f.check(self.root,self.receipt,self.env,stage)
+
+    def test_verified_history_lanes_reject_mutation_deletion_rename_and_bad_paths(self):
+        good=['data/current-classic-verified-history/2099/w02/'+('a'*64)+'.json.gz',
+              'data/history-admission-v1/inputs/'+('b'*64)+'.json',
+              'data/history-admission-v1/inputs/'+('b'*64)+'.json.gz',
+              'data/history-admission-v1/runs/'+('b'*64)+'.json.gz']
+        for name in good:
+            for status in ['M','D','T','R100']:
+                with self.subTest(name=name,status=status),patch.object(f,'git',return_value=(status+'\0'+name+'\0').encode()),self.assertRaises(f.FenceError):
+                    f.classic_generated(self.root,'source','head')
+        bad=['data/history-admission-v1/inputs/INDEX.json',
+             'data/history-admission-v1/runs/'+('a'*64)+'.json',
+             'data/history-admission-v1/sources/'+('a'*64)+'.json',
+             'data/history-admission-v1/inputs/response.json',
+             'data/history-admission-v1/inputs/nested/'+('a'*64)+'.json',
+             'data/current-classic-verified-history/2099/w00/'+('a'*64)+'.json.gz',
+             'data/current-classic-verified-history/2099/w19/'+('a'*64)+'.json.gz',
+             'data/current-classic-verified-history/2099/w02/response.json.gz']
+        for name in bad:
+            with self.subTest(name=name),patch.object(f,'git',return_value=('A\0'+name+'\0').encode()),self.assertRaises(f.FenceError):
+                f.classic_generated(self.root,'source','head')
+
+    def test_history_filename_hash_is_actual_committed_body_not_a_claim(self):
+        f.begin(self.root,self.receipt,self.env)
+        name,path=self.audit_asset('data/history-admission-v1/inputs')
+        path.write_bytes(gzip.compress(b'{"different":true}\n',mtime=0))
+        self.commit_audits()
+        with self.assertRaisesRegex(f.FenceError,'HISTORY_ADMISSION_FILENAME_HASH'):f.sealed(self.root,self.receipt,self.env)
+
+    def reject_audit_mode(self,mode):
+        f.begin(self.root,self.receipt,self.env)
+        _,path=self.audit_asset('data/history-admission-v1/inputs',compressed=False)
+        if mode=='symlink':path.unlink();path.symlink_to('/dev/null')
+        else:path.chmod(0o755)
+        self.commit_audits()
+        with self.assertRaisesRegex(f.FenceError,'GENERATED_AUDIT_REGULAR_BLOB'):f.sealed(self.root,self.receipt,self.env)
+
+    def test_history_audit_symlink_is_not_a_regular_derived_blob(self):
+        self.reject_audit_mode('symlink')
+
+    def test_history_audit_executable_is_not_a_regular_derived_blob(self):
+        self.reject_audit_mode('executable')
+
+    def test_history_publication_caps_cover_physical_decoded_and_file_counts(self):
+        f.begin(self.root,self.receipt,self.env)
+        self.audit_asset('data/history-admission-v1/inputs',compressed=False)
+        self.commit_audits()
+        for constant,value,reason in [('MAX_HISTORY_MANIFEST',1,'GENERATED_AUDIT_FILE_CAP'),
+            ('MAX_HISTORY_BYTES',1,'HISTORY_ADMISSION_TOTAL_CAP'),
+            ('MAX_HISTORY_DECODED',1,'HISTORY_ADMISSION_TOTAL_CAP'),
+            ('MAX_HISTORY_FILES',0,'HISTORY_ADMISSION_TOTAL_CAP')]:
+            with self.subTest(constant=constant),patch.object(f,constant,value),self.assertRaisesRegex(f.FenceError,reason):
+                f.sealed(self.root,self.receipt,self.env)
+
+    def test_verified_capture_caps_cover_count_physical_and_decoded_totals(self):
+        f.begin(self.root,self.receipt,self.env)
+        name='data/current-classic-verified-history/2099/w02/'+('e'*64)+'.json.gz'
+        path=self.root/name;path.parent.mkdir(parents=True);path.write_bytes(gzip.compress(b'{"fictional_capture":true}',mtime=0))
+        self.commit_audits()
+        for constant,value,reason in [('MAX_CORRECTED_CAPTURE',1,'GENERATED_AUDIT_FILE_CAP'),
+            ('MAX_CORRECTED_CAPTURE_TOTAL',1,'VERIFIED_HISTORY_CAPTURE_TOTAL_CAP'),
+            ('MAX_CORRECTED_CAPTURE_DECODED',1,'VERIFIED_HISTORY_CAPTURE_TOTAL_CAP'),
+            ('MAX_CORRECTED_CAPTURES',0,'VERIFIED_HISTORY_CAPTURE_TOTAL_CAP')]:
+            with self.subTest(constant=constant),patch.object(f,constant,value),self.assertRaisesRegex(f.FenceError,reason):
+                f.sealed(self.root,self.receipt,self.env)
+
+    def test_audit_gzip_cannot_smuggle_a_second_body_or_expansion_over_cap(self):
+        for body in [gzip.compress(b'{"fictional":true}',mtime=0)+gzip.compress(b'{"response":"extra"}',mtime=0),
+                     gzip.compress(b'{"oversized":"'+(b'x'*1024)+b'"}',mtime=0)]:
+            with self.subTest(kind=hashlib.sha256(body).hexdigest()),self.assertRaisesRegex(f.FenceError,'GENERATED_AUDIT_DECODE_CAP_OR_TRAILING'):
+                f.audit_decoded_size(body,True,128)
+        for raw in [b'{"same":1,"same":2}',b'{"value":NaN}',b'[]']:
+            with self.subTest(raw=raw),self.assertRaises(f.FenceError):f.audit_decoded_size(raw,False,1024)
+
+    def test_verified_history_does_not_admit_replay_response_tapes_or_an_extra_commit(self):
+        f.begin(self.root,self.receipt,self.env)
+        self.audit_asset('data/current-classic-verified-history-replay/2099/w02')
+        self.commit_audits()
+        with self.assertRaisesRegex(f.FenceError,'GENERATED_COMMIT_CHANGED_SOURCE'):f.sealed(self.root,self.receipt,self.env)
+        self.audit_asset('data/history-admission-v1/inputs',compressed=False)
+        self.commit_audits()
+        with self.assertRaisesRegex(f.FenceError,'ONE_GENERATED_COMMIT_ONLY'):f.sealed(self.root,self.receipt,self.env)
 
 
 class FailurePublicationTests(unittest.TestCase):

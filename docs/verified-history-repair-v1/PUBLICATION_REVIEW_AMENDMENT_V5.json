@@ -1,0 +1,75 @@
+{
+  "files": [
+    {
+      "bytes": 15646,
+      "path": ".github/workflows/hourly.yml",
+      "sha256": "ed48adf4167e24728b92dc7e2046bc63e0b1709e602dcfca448fb126298dfd7b"
+    },
+    {
+      "bytes": 9272,
+      "path": "config/weekly-derived-selected-policy-v17.json",
+      "sha256": "d8cdc3a14884e89167bebfabc4f9f2bfd8bd3861859c7a9ff5b20e74a55593c5"
+    },
+    {
+      "bytes": 14651,
+      "path": "docs/verified-history-repair-v1/README.md",
+      "sha256": "76bc7673be5c00fa7af9833d94d5e30580085cdb5833ae39acbd8ef258961a74"
+    },
+    {
+      "bytes": 12496,
+      "path": "docs/weekly-comparison-v1/README.md",
+      "sha256": "bf94633870af4099c2384a8c03d73362b32b2d1b8f0c6f780c3429b10b50cb98"
+    },
+    {
+      "bytes": 374657,
+      "path": "output/app.js",
+      "sha256": "6ad5190aff98011f579e06b5618ae91ba1879b7d162a37f9cc3ce1563c2fbb17"
+    },
+    {
+      "bytes": 2025,
+      "path": "output/data/verified-history-repair-v1/FINAL_LOCAL_VALIDATION_V1.json",
+      "sha256": "ed6d9d17124408cbffee17486eda0fad4c916d27e33d61668ed5b401c09c1edb"
+    },
+    {
+      "bytes": 14292,
+      "path": "output/data/verified-history-repair-v1/SOURCE_FEATURE_RELEASE_BINDING_V3.json",
+      "sha256": "96b27d4db45131d0018aca8645bccb2f7ea8bf4d442d2e1d9eeee26db76d8232"
+    },
+    {
+      "bytes": 19196,
+      "path": "output/displayed-selection-attribution-v1.js",
+      "sha256": "d5ce0a20b9973d8d01ca24f56af23f4a05c2e9ae059b6d09a47807deccf45d6f"
+    },
+    {
+      "bytes": 3857,
+      "path": "output/index.html",
+      "sha256": "743259251bb0047bd4321e99e6596feef37e39e8131105ead15bafabe55110e3"
+    },
+    {
+      "bytes": 13579,
+      "path": "tests/test-displayed-selection-attribution.cjs",
+      "sha256": "6608ae55bb0acaf4d797b8e1e9bc029a7ef27890079c0c427407f8e12f98febb"
+    },
+    {
+      "bytes": 26957,
+      "path": "tests/test_classic_build_pair_v1.py",
+      "sha256": "26a93b8505b6f5fe8b04b3e76ba3f1cceec5898b882555f6b6c29a108d453880"
+    },
+    {
+      "bytes": 34397,
+      "path": "tests/test_weekly_comparison_v1.py",
+      "sha256": "6debd88569706dbc4483d899154cb10cbacc7281aa5c0ba1a66d00e981723ae2"
+    },
+    {
+      "bytes": 74722,
+      "path": "tools/weekly_comparison_v1.py",
+      "sha256": "f024bd64f685dd1d5f6df09b161df320c0525ee492369bd66d8d70486915e53f"
+    }
+  ],
+  "old_source_policies_and_grader_unchanged": true,
+  "previous_review": "docs/verified-history-repair-v1/PUBLICATION_REVIEW_AMENDMENT_V4.json",
+  "prior_reachable_history": "Existing own public repository ancestors including all earlier repair snapshots; no peer/private branches pushed",
+  "protected_material_added": false,
+  "schema_version": "website-publication-review-amendment-v5",
+  "scope": "Final historical typed-list view, exact pregame three-strength shadow capture and cache-only frozen-value grading, DNP/unknown separation, V17 successor and local validation metadata"
+}

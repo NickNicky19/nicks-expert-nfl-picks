@@ -1,0 +1,55 @@
+{
+  "files": [
+    {
+      "bytes": 15646,
+      "path": ".github/workflows/hourly.yml",
+      "sha256": "c71e67543625e98fad13d9bb25e75f0a21c8e4528418ca0884f3dccf0cb05f09"
+    },
+    {
+      "bytes": 9272,
+      "path": "config/weekly-derived-selected-policy-v16.json",
+      "sha256": "f97320e3c98a8792eb66fd1ef8549f5925538a4212c7fdda96ac3f4324e45fce"
+    },
+    {
+      "bytes": 13370,
+      "path": "docs/verified-history-repair-v1/README.md",
+      "sha256": "42e5f5ecb1827e2510b39b0c96a6f8516c37ab0408d4a5b3a6b954cc907c8a9b"
+    },
+    {
+      "bytes": 10337,
+      "path": "docs/weekly-comparison-v1/README.md",
+      "sha256": "c24bb52a7f0097d531fc270ebf81de5dff8367304f088498974d12507b947be2"
+    },
+    {
+      "bytes": 3072,
+      "path": "output/data/verified-history-repair-v1/FULL_FACTOR_AUDIT_READINESS_V1.json",
+      "sha256": "14dde26e5a2b8d5caf0b275a750c7f7ae64ff9f1ad6e02ce2125f1c2a303ce38"
+    },
+    {
+      "bytes": 14226,
+      "path": "output/data/verified-history-repair-v1/SOURCE_FEATURE_RELEASE_BINDING_V2.json",
+      "sha256": "f2a5e7fb7f377447d7f845bdca6e06a359899f69adee69fd215da2ae6606c9ab"
+    },
+    {
+      "bytes": 25439,
+      "path": "tests/test_classic_build_pair_v1.py",
+      "sha256": "778ca58a67c389d06dbde3816277588d017ca4507dfe0c7655240b3f6030468a"
+    },
+    {
+      "bytes": 24338,
+      "path": "tests/test_weekly_comparison_v1.py",
+      "sha256": "69ad0a0c84ed4fce9a04ae802d5a65138c37139cb2a3d87f6a0f755b9f7d03f3"
+    },
+    {
+      "bytes": 59745,
+      "path": "tools/weekly_comparison_v1.py",
+      "sha256": "431e697488d3944a7794b1fd7ee09d30b5ab80681a8984456f3d1900b39ed551"
+    }
+  ],
+  "metadata_review_correction": "Pre-publication README-only hash refreshed after adding the actual full-audit readiness receipt; scientific values and source/code bindings unchanged.",
+  "old_V15_and_grader_unchanged": true,
+  "previous_review": "docs/verified-history-repair-v1/PUBLICATION_REVIEW_AMENDMENT_V3.json",
+  "protected_material_added": false,
+  "schema_version": "website-publication-review-amendment-v4",
+  "scope": "Separately versioned weekly event probability grading, source-policyV16 successor and bounded audit readiness; no new forecasts or changed historical results"
+}

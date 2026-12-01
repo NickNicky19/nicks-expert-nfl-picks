@@ -1,0 +1,101 @@
+{
+  "aggregation": {
+    "combined_score": null,
+    "reason": "No unscaled cross-category pooling or development-fitted weights are introduced.",
+    "weights": null
+  },
+  "arms": [
+    {
+      "alpha": 0,
+      "name": "NO_EXTRA_ADJUSTMENT"
+    },
+    {
+      "alpha": 0.5,
+      "name": "HALF_ADJUSTMENT"
+    },
+    {
+      "alpha": 1,
+      "name": "CORRECTED_CONTROL"
+    }
+  ],
+  "control_version": "qualified-history-correction-v1;unchanged factor formula",
+  "formula": {
+    "arithmetic": "native Python round; do not divide rounded adj by mf",
+    "control_factor": "already clipped and rounded f_v from exact declared corrected input version",
+    "factor": "round(clip(1+alpha*(f_v-1),0.75,1.25),3)",
+    "forecast": "round(exact_base_b_v*factor_alpha_v,2)"
+  },
+  "historical": {
+    "W12": "EXPOSED_DESCRIPTIVE_COUNTERFACTUAL_ONLY",
+    "missing_vintages": "Unavailable original roster/source vintages remain unavailable; board roster is explicitly a proxy.",
+    "original_parity": "Original-publication parity on original inputs is separate from alpha1 parity on corrected control inputs.",
+    "zero_repair": "First hold roster/formula/cache/query inputs fixed and add only qualified explicit pass_int zeros. Membership expansion is a separate version/diff."
+  },
+  "hypothesis": "For qualified pass_int opportunities, the unchanged corrected-history matchup control may improve legacy point forecast MAE relative to its exact no-extra-adjustment base; half-strength is a fixed secondary contrast.",
+  "owner": "Original website owner; C coordination and B scoped independent review",
+  "policy": {
+    "firstsix": "One complete common-time pre-slate ordered snapshot, no replacements. Insufficient/no-ticket weeks remain visible. Later live rankings are separate.",
+    "frozen_rules": "Existing margin,eligibility,ratio,ranking,capacity,tie,source,settlement and started-game-slot rules remain unchanged. Forecast-dependent eligibility may legitimately differ.",
+    "sequential_replay": "Each alpha owns its prior simulated started-game picks and occupied slots; never copy incumbent frozen picks into challengers.",
+    "unavailable_replay": "Absent complete compatible retained batches block only that policy view; numerical/same-offer views continue."
+  },
+  "practical_decision": {
+    "disposition": "All strength variants remain SHADOW; any later release rule requires an independently justified preregistration and relevant exact-product evidence.",
+    "factor_quantization": 0.001,
+    "forecast_quantization": 0.01,
+    "predictive_release_tolerance": null,
+    "reason": "No justified development-based practical release tolerance was located before this freeze. Quantization is a mechanical parity check, not predictive superiority. No threshold will be invented from new evaluation outcomes."
+  },
+  "primary": {
+    "category": "pass_int",
+    "claim_limits": "MAE objective does not assert a calibrated mean or median",
+    "comparison": "alpha0 versus corrected alpha1 on identical qualified cases",
+    "objective": "MAE",
+    "product": "legacy_reference_point"
+  },
+  "prohibited": [
+    "No fourth strength arm or tuning",
+    "No guessed base from rounded adj/mf",
+    "No weather/calibrator/new model fit",
+    "No original forecast/selection/grade overwrite",
+    "No M3 activation or simulator restart",
+    "No new source collection or recurring resource grant"
+  ],
+  "prospective": {
+    "assessment_horizon": "First four consecutive registered weekly origins; preserve all eligible cases and zero-selection or missing-packet weeks.",
+    "common_input_cutoff_America_Chicago": "2026-12-02T08:30:00-06:00",
+    "common_input_cutoff_UTC": "2026-12-02T14:30:00Z",
+    "condition": "Only if corrected version is released and source/product inputs qualify; later weekly origins follow the same registered weekly contract.",
+    "first_registered_origin": "2026-12-02",
+    "insufficient_support": "INCONCLUSIVE at the declared review; do not extend or stop because of a favorable percentage. Ongoing weekly programme capture is separate.",
+    "issuance_deadline_America_Chicago": "2026-12-02T10:00:00-06:00",
+    "issuance_deadline_UTC": "2026-12-02T16:00:00Z",
+    "late_origin": "Persistence after registered issuance deadline remains late-origin SHADOW, not primary matched evidence."
+  },
+  "reference_views": [
+    "Exact original published forecast/base/factor/selection without replacement",
+    "Exact saved raw provider where present; no historical average relabeled provider"
+  ],
+  "registered_at_UTC": "2026-12-01T19:00:02.072044+00:00",
+  "schema_version": "website-matchup-strength-preregistration-v1",
+  "secondary": [
+    "alpha0.5 versus corrected alpha1",
+    "category-level MAE,MSE,RMSE,bias",
+    "same-offer strict direction",
+    "actual website margin recommendations and abstention",
+    "own-list matched-capacity Top12 and firstsix where complete compatible batches exist"
+  ],
+  "source_pin": "ab10cbe2dd3e1d3dbd20fb6d54e45902a1e5cd6f",
+  "source_strata": [
+    "provider base",
+    "history fallback base",
+    "unavailable exact base"
+  ],
+  "status": "FROZEN_BEFORE_NEW_EVALUATION_GRADES;RESEARCH_SHADOW",
+  "uncertainty": {
+    "historical": "Descriptive exposed-history uncertainty only",
+    "multiplicity": "One primary pass_int contrast; other category/arm/product findings exploratory, no universal winner claim.",
+    "unit": "Paired NFL game clusters; retain repeat-book and player-game membership",
+    "week_ticket": "Firstsix whole-ticket accounting by weekly frozen snapshot; unknown,push,void separate"
+  }
+}

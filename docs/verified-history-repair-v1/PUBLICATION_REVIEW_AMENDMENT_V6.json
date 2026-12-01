@@ -1,0 +1,18 @@
+{
+  "files": [
+    {
+      "bytes": 17564,
+      "path": "output/data/verified-history-repair-v1/CATEGORY_PRODUCT_DECISIONS_V2.json",
+      "sha256": "84aae0c6b4a28b9f40ee86dcd079ede71b16f72a98225ccfe43ece54987552e8"
+    },
+    {
+      "bytes": 14651,
+      "path": "docs/verified-history-repair-v1/README.md",
+      "sha256": "7b913c72188c2ef63c382ec3ed0b6ca0caf2609ecc131332e0a99f8f60bfb073"
+    }
+  ],
+  "previous_review": "docs/verified-history-repair-v1/PUBLICATION_REVIEW_AMENDMENT_V5.json",
+  "protected_material_added": false,
+  "schema_version": "website-publication-review-amendment-v6",
+  "scope": "Canonical KEEP_INCUMBENT/ABSTAIN decision enums separated from operational state; original V1 retained, no forecasting or grading change"
+}

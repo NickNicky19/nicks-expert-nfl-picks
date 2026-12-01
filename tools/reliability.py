@@ -283,6 +283,116 @@ def atomic_json(path: Path, value):
         Path(temp).unlink(missing_ok=True)
 
 
+def verified_history_payload(data, payload, root):
+    """Bind the v3 feature/audit bodies without changing older capture schemas."""
+    import copy
+    import re
+    import classic_model_v3 as profile
+    history = data.get("history_admission")
+    if (not isinstance(history, dict) or history.get("schema_version") != profile.HISTORY_VIEW
+            or history.get("view_version") != profile.HISTORY_VIEW + "-event-membership"
+            or history.get("source_index_sha256") != profile.SOURCE_INDEX_SHA256):
+        raise IntegrityError("VERIFIED_HISTORY_BOARD_BINDING")
+    if utc(history["forecast_cutoff_utc"]) > utc(data["generated_at"]):
+        raise IntegrityError("VERIFIED_HISTORY_FUTURE_CUTOFF")
+    root = Path(root).resolve()
+    observed = {}
+    documents = {}
+    total = 0
+    def reopen(reference):
+        nonlocal total
+        if not isinstance(reference, dict):
+            raise IntegrityError("VERIFIED_HISTORY_ASSET_REFERENCE")
+        name, expected, size = (reference.get(k) for k in ("path", "sha256", "bytes"))
+        extra = set()
+        if reference.get('kind') == 'EXACT_PRE_REFRESH_NATIVE_CACHE_BYTES':
+            extra = {'kind', 'original_path'}
+            if (not isinstance(reference.get('original_path'), str)
+                    or re.fullmatch(r'data/cache/stat-keys-presence-strict-v3/stats_[0-9]{4}_[0-9]{2}\.json', reference['original_path']) is None
+                    or not isinstance(name, str) or name.endswith('.gz')):
+                raise IntegrityError('VERIFIED_HISTORY_NATIVE_CACHE_REFERENCE')
+        if (not isinstance(name, str) or re.fullmatch(r"data/history-admission-v1/(inputs|runs)/[a-f0-9]{64}\.json(?:\.gz)?", name) is None
+                or not isinstance(expected, str) or re.fullmatch(r"[a-f0-9]{64}", expected) is None
+                or type(size) is not int or not 0 < size <= 32 << 20
+                or name.rsplit('/', 1)[-1] != expected + ('.json.gz' if name.endswith('.gz') else '.json')
+                or set(reference) != {'path', 'sha256', 'bytes'} | ({'raw_sha256', 'raw_bytes'} if name.endswith('.gz') else set()) | extra):
+            raise IntegrityError("VERIFIED_HISTORY_ASSET_SCOPE")
+        if name in observed:
+            if observed[name] != reference:
+                raise IntegrityError("VERIFIED_HISTORY_ASSET_REFERENCE_CONFLICT")
+            return
+        observed[name] = copy.deepcopy(reference)
+        path = root / name
+        if not path.resolve().is_relative_to(root) or any(p.is_symlink() for p in [path, *path.parents]):
+            raise IntegrityError("VERIFIED_HISTORY_ASSET_SCOPE")
+        raw = path.read_bytes()
+        total += len(raw)
+        if len(raw) != size or hashlib.sha256(raw).hexdigest() != expected or total > 128 << 20:
+            raise IntegrityError("VERIFIED_HISTORY_ASSET_HASH")
+        if name.endswith('.gz'):
+            import io
+            with gzip.GzipFile(fileobj=io.BytesIO(raw)) as stream:
+                decoded = stream.read((32 << 20) + 1)
+            if (len(decoded) > 32 << 20 or len(decoded) != reference.get('raw_bytes')
+                    or hashlib.sha256(decoded).hexdigest() != reference.get('raw_sha256')):
+                raise IntegrityError("VERIFIED_HISTORY_ASSET_DECODED_HASH")
+        else:
+            decoded = raw
+        document = json.loads(decoded, object_pairs_hook=_pairs,
+                              parse_constant=lambda _: (_ for _ in ()).throw(IntegrityError('VERIFIED_HISTORY_NONFINITE')))
+        documents[name] = document
+        def nested(value):
+            if isinstance(value, dict):
+                if isinstance(value.get('path'), str) and value['path'].startswith('data/history-admission-v1/'):
+                    reopen(value)
+                else:
+                    for item in value.values(): nested(item)
+            elif isinstance(value, list):
+                for item in value: nested(item)
+        nested(document)
+    for key in ('feature_input', 'factor_bundle'):
+        reopen(history.get(key))
+    factor_bundle = documents[history['factor_bundle']['path']]
+    records, record_hashes, targets = (factor_bundle.get(k) for k in ('records','record_sha256','target_bindings'))
+    if (factor_bundle.get('schema_version') != 'matchup-factor-bundle-v1'
+            or factor_bundle.get('history_view_version') != history.get('view_version')
+            or factor_bundle.get('input_binding') != history['feature_input']
+            or factor_bundle.get('cutoff') != history['forecast_cutoff_utc']
+            or not isinstance(records, list) or not isinstance(record_hashes, list)
+            or record_hashes != [digest(record) for record in records] or not isinstance(targets, dict)
+            or any(key != digest(binding) for key,binding in targets.items())):
+        raise IntegrityError('VERIFIED_HISTORY_FACTOR_BUNDLE')
+    traces = dict(zip(record_hashes, records))
+    offers = {(player['id'], prop['key']):(player,prop) for player in data['players'] for prop in player.get('props', [])}
+    for row in payload['rows']:
+        player,prop = offers[(row['player_id'], row['category'])]
+        if row['category'] == 'anytime_td':
+            row['matchup_factor_applied'] = False
+            continue
+        if row['category'] not in {'pass_yd','pass_td','pass_cmp','pass_att','pass_int','rush_yd','rush_att','rec','rec_yd','rush_rec_yd','fpts'}:
+            continue
+        base, n, binding = prop.get('forecast_base'), prop.get('mf_n'), prop.get('factor_binding_sha256')
+        finite(base, 'forecast_base', False)
+        if (prop.get('forecast_base_source') not in {'provider_projection','qualified_history_average'}
+                or type(n) is not int or n < 0 or not isinstance(binding, str)
+                or re.fullmatch(r'[a-f0-9]{64}', binding) is None
+                or prop.get('history_view_version') != history['view_version']):
+            raise IntegrityError('VERIFIED_HISTORY_FACTOR_BINDING')
+        target = targets.get(binding)
+        trace = traces.get(target.get('factor_trace_sha256')) if isinstance(target, dict) else None
+        if (target is None or trace is None or target.get('player_id') != row['player_id']
+                or target.get('category') != row['category'] or target.get('season') != row['season']
+                or target.get('position') != row['position'] or target.get('opponent') != player.get('opp')
+                or trace.get('factor') != prop.get('mf') or trace.get('player_game_n') != n
+                or round(base * prop['mf'], 2) != prop.get('adj')):
+            raise IntegrityError('VERIFIED_HISTORY_POINT_FACTOR_PARITY')
+        row.update(forecast_base=base, forecast_base_source=prop['forecast_base_source'],
+                   matchup_player_games=n, history_view_version=prop['history_view_version'],
+                   factor_binding_sha256=binding, matchup_factor_applied=True)
+    payload['history_admission'] = copy.deepcopy(history)
+    return payload
+
+
 def capture_profile(data, meta, root, observed_at, *, model, mode="replay"):
     """Explicit production dispatcher; unknown/crossed profiles never fall back."""
     import classic_model_v1 as classic
@@ -290,7 +400,11 @@ def capture_profile(data, meta, root, observed_at, *, model, mode="replay"):
     ORIGINAL_MODEL = classic.ORIGINAL_MODEL
     if model == ORIGINAL_MODEL:
         return capture(data, meta, root, observed_at, engine_hashes(root), mode=mode)
-    profile = {classic.MODEL: classic, presence.MODEL: presence}.get(model)
+    profiles = {classic.MODEL: classic, presence.MODEL: presence}
+    if model == "sleeper-matchup-classic-verified-history-v3":
+        import classic_model_v3 as corrected_history
+        profiles[corrected_history.MODEL] = corrected_history
+    profile = profiles.get(model)
     if profile is None:
         raise IntegrityError("UNKNOWN_CAPTURE_PROFILE")
     MODEL, CAPTURE, contract = profile.MODEL, profile.CAPTURE, profile.contract
@@ -305,10 +419,18 @@ def capture_profile(data, meta, root, observed_at, *, model, mode="replay"):
     observed_at = utc(observed_at)
     health = validate(data, meta, observed_at)
     payload = make_payload(data, observed_at, current["engine_sha256"], mode)
+    if model == "sleeper-matchup-classic-verified-history-v3":
+        # Preserve the actual ordering of subsecond source/issue/capture clocks.
+        # Legacy schemas keep their original second-resolution representation.
+        payload['captured_at'] = observed_at.isoformat(timespec='microseconds').replace('+00:00', 'Z')
+        verified_history_payload(data, payload, root)
     payload.update(schema_version=CAPTURE, model=MODEL, execution_contract=current,
                    execution_contract_sha256=digest(current))
     identity = digest(dict(data=digest(data), execution=digest(current), mode=mode))
-    lane = "current-classic" if mode == "live" else "current-classic-replay"
+    if model == "sleeper-matchup-classic-verified-history-v3":
+        lane = "current-classic-verified-history" if mode == "live" else "current-classic-verified-history-replay"
+    else:
+        lane = "current-classic" if mode == "live" else "current-classic-replay"
     path = Path(root) / "data" / lane / str(data["season"]) / f"w{data['week']:02d}" / (identity + ".json.gz")
     created = immutable_write(path, payload)
     stored = json.loads(gzip.decompress(path.read_bytes()))["payload"]
@@ -316,6 +438,9 @@ def capture_profile(data, meta, root, observed_at, *, model, mode="replay"):
     if first > observed_at:
         raise IntegrityError("CURRENT_NATIVE_FUTURE_CLOCK")
     expected = make_payload(data, first, current["engine_sha256"], mode)
+    if model == "sleeper-matchup-classic-verified-history-v3":
+        expected['captured_at'] = first.isoformat(timespec='microseconds').replace('+00:00', 'Z')
+        verified_history_payload(data, expected, root)
     expected.update(schema_version=CAPTURE, model=MODEL, execution_contract=current,
                     execution_contract_sha256=digest(current))
     expected["code_commit"] = stored.get("code_commit")
@@ -333,7 +458,8 @@ def main():
     parser.add_argument("--mode", choices=("live", "replay"), required=True)
     from classic_model_v1 import MODEL, ORIGINAL_MODEL
     from classic_model_v2 import MODEL as PRESENCE_MODEL
-    parser.add_argument("--model", choices=(ORIGINAL_MODEL, MODEL, PRESENCE_MODEL), default=ORIGINAL_MODEL)
+    from classic_model_v3 import MODEL as VERIFIED_HISTORY_MODEL
+    parser.add_argument("--model", choices=(ORIGINAL_MODEL, MODEL, PRESENCE_MODEL, VERIFIED_HISTORY_MODEL), default=ORIGINAL_MODEL)
     parser.add_argument("--replay-at", help="An explicit test clock; forbidden in live mode")
     args = parser.parse_args()
     if args.mode == "live" and args.replay_at:

@@ -125,8 +125,8 @@ def document(raw):
 
 
 def execution(profile=model):
-    if profile is presence_model:
-        return presence_model.descriptor()
+    if profile is presence_model or profile.MODEL == "sleeper-matchup-classic-verified-history-v3":
+        return profile.descriptor()
     return dict(schema_version=model.EXECUTION, model=model.MODEL, capture_schema=model.CAPTURE,
                 normalized_stats_cache=model.CACHE, engine_sha256=model.ENGINE,
                 original_shadow_model=model.ORIGINAL_MODEL, original_shadow_source=model.ORIGINAL_SOURCE,
@@ -134,8 +134,52 @@ def execution(profile=model):
 
 
 def native_name(stage, name):
-    lane = "forward" if stage == "original" else "current-classic"
+    lane = "forward" if stage == "original" else "(?:current-classic|current-classic-verified-history)"
     return re.fullmatch(r"data/" + lane + r"/([0-9]{4})/w([0-9]{2})/([a-f0-9]{64})\.json\.gz", name)
+
+
+def validate_history_metadata(history, generated_at):
+    """Closed derived references only; this is not independent source replay."""
+    import classic_model_v3 as corrected
+    fields = {"schema_version", "view_version", "forecast_cutoff_utc", "source_index_sha256",
+              "source_validation", "feature_input", "factor_bundle", "admission_states", "population_coverage"}
+    require(type(history) is dict and set(history) == fields
+            and history["schema_version"] == corrected.HISTORY_VIEW
+            and history["view_version"] == corrected.HISTORY_VIEW + "-event-membership"
+            and history["source_index_sha256"] == corrected.SOURCE_INDEX_SHA256
+            and utc(history["forecast_cutoff_utc"]) <= utc(generated_at), "NATIVE_FAILURE_HISTORY_BINDING")
+    for key, compressed in (("feature_input", False), ("factor_bundle", True)):
+        reference = history[key]
+        expected = {"path", "sha256", "bytes"} | ({"raw_sha256", "raw_bytes"} if compressed else set())
+        require(type(reference) is dict and set(reference) == expected and digest(reference["sha256"])
+                and type(reference["bytes"]) is int and 0 < reference["bytes"] <= MAX_DECODE
+                and reference["path"] == "data/history-admission-v1/" + ("runs/" if compressed else "inputs/")
+                    + reference["sha256"] + (".json.gz" if compressed else ".json")
+                and (not compressed or digest(reference["raw_sha256"])
+                     and type(reference["raw_bytes"]) is int and 0 < reference["raw_bytes"] <= MAX_DECODE),
+                "NATIVE_FAILURE_HISTORY_REFERENCE")
+    validation = history["source_validation"]
+    require(type(validation) is dict and set(validation) == {"schema_version", "index_sha256", "validated_cases",
+            "explicit_zero_cases", "positive_cases", "source_bodies", "reopened_at", "first_verified_available_at",
+            "source_clock_scope", "population_limit"}
+            and validation["schema_version"] == corrected.HISTORY_VIEW
+            and validation["index_sha256"] == corrected.SOURCE_INDEX_SHA256
+            and all(type(validation[k]) is int and validation[k] >= 0 for k in
+                    ("validated_cases", "explicit_zero_cases", "positive_cases", "source_bodies"))
+            and validation["explicit_zero_cases"] + validation["positive_cases"] == validation["validated_cases"]
+            and utc(validation["reopened_at"]) <= utc(history["forecast_cutoff_utc"])
+            and utc(validation["first_verified_available_at"]) <= utc(validation["reopened_at"])
+            and validation["source_clock_scope"] == "Conservative actual availability now; no original W4-W9 backdating."
+            and validation["population_limit"] == "Selected-case collected partial88; population reporting separately covers native history rows.",
+            "NATIVE_FAILURE_HISTORY_SOURCE_SCOPE")
+    states = history["admission_states"]
+    require(type(states) is dict and all(isinstance(k, str) and re.fullmatch(r"[A-Z_]{1,80}", k)
+            and type(v) is int and v >= 0 for k, v in states.items()), "NATIVE_FAILURE_HISTORY_STATES")
+    coverage = history["population_coverage"]
+    require(type(coverage) is dict and set(coverage) <= CATEGORIES
+            and all(type(counts) is dict and all(isinstance(k, str) and re.fullmatch(r"[a-z_]{1,80}", k)
+                and type(v) is int and v >= 0 for k, v in counts.items()) for counts in coverage.values()),
+            "NATIVE_FAILURE_HISTORY_COVERAGE")
 
 
 def validate_native(raw, stage, name, identity, recorded_at):
@@ -156,10 +200,18 @@ def validate_native(raw, stage, name, identity, recorded_at):
             and canonical(envelope) == decoded, "NATIVE_FAILURE_CONTENT")
     p = envelope["payload"]
     current = stage == "current"
-    require(set(p) == PAYLOAD_FIELDS | ({"execution_contract", "execution_contract_sha256"} if current else set()),
+    history_corrected = current and p.get("model") == "sleeper-matchup-classic-verified-history-v3"
+    require(set(p) == PAYLOAD_FIELDS | ({"execution_contract", "execution_contract_sha256"} if current else set())
+            | ({"history_admission"} if history_corrected else set()),
             "NATIVE_FAILURE_FIELDS")
-    profile = {model.MODEL: model, presence_model.MODEL: presence_model}.get(p.get("model")) if current else model
+    profiles = {model.MODEL: model, presence_model.MODEL: presence_model}
+    if history_corrected:
+        import classic_model_v3 as corrected
+        profiles[corrected.MODEL] = corrected
+    profile = profiles.get(p.get("model")) if current else model
     require(profile is not None, "NATIVE_FAILURE_PROFILE")
+    require(not current or name.startswith("data/" + ("current-classic-verified-history/" if history_corrected else "current-classic/")),
+            "NATIVE_FAILURE_PROFILE_LANE")
     engine = profile.ENGINE if current else ORIGINAL_ENGINE
     require(p["schema_version"] == (profile.CAPTURE if current else "baseline-capture-v1")
             and p["model"] == (profile.MODEL if current else model.ORIGINAL_MODEL)
@@ -169,6 +221,8 @@ def validate_native(raw, stage, name, identity, recorded_at):
             and digest(p["input_sha256"]), "NATIVE_FAILURE_PROFILE")
     observed = utc(p["captured_at"])
     require(utc(p["forecast_generated_at"]) <= observed <= utc(recorded_at), "NATIVE_FAILURE_CLOCK")
+    if history_corrected:
+        validate_history_metadata(p["history_admission"], p["forecast_generated_at"])
     key = dict(data=p["input_sha256"], mode="live")
     if current:
         require(p["execution_contract"] == execution(profile) and p["execution_contract_sha256"] == sha(canonical(execution(profile))),
@@ -183,7 +237,15 @@ def validate_native(raw, stage, name, identity, recorded_at):
     require(type(p["rows"]) is list, "NATIVE_FAILURE_ROWS")
     keys = []
     for row in p["rows"]:
-        require(type(row) is dict and set(row) in (NATIVE_ROW_FIELDS, NATIVE_ROW_FIELDS | {"sleeper_observation"}),
+        corrected_fields = set()
+        category = row.get("category") if type(row) is dict else None
+        if history_corrected and category == "anytime_td":
+            corrected_fields = {"matchup_factor_applied"}
+        elif history_corrected and category in CATEGORIES - {"anytime_td"}:
+            corrected_fields = {"forecast_base", "forecast_base_source", "matchup_player_games", "history_view_version",
+                                "factor_binding_sha256", "matchup_factor_applied"}
+        row_fields = NATIVE_ROW_FIELDS | corrected_fields
+        require(type(row) is dict and set(row) in (row_fields, row_fields | {"sleeper_observation"}),
                 "NATIVE_FAILURE_ROW_FIELDS")
         require(type(row["season"]) is int and row["season"] == season and type(row["week"]) is int and row["week"] == week
                 and identifier(row["game_id"]) and identifier(row["player_id"]) and text(row["name"], 160)
@@ -200,6 +262,18 @@ def validate_native(raw, stage, name, identity, recorded_at):
                 and all(row[k] is None for k in ("probability", "expected_value", "price"))
                 and row["settlement_status"] == "NOT_VERIFIED" and row["source_timestamps_verified"] is False,
                 "NATIVE_FAILURE_ROW_SEMANTICS")
+        if corrected_fields:
+            require(type(row["matchup_factor_applied"]) is bool
+                    and row["matchup_factor_applied"] is (row["category"] != "anytime_td"), "NATIVE_FAILURE_HISTORY_FACTOR_USE")
+            if row["matchup_factor_applied"]:
+                require(type(row["forecast_base"]) in (int, float) and number(row["forecast_base"])
+                        and row["forecast_base_source"] in {"provider_projection", "qualified_history_average"}
+                        and type(row["matchup_player_games"]) is int and row["matchup_player_games"] >= 0
+                        and row["history_view_version"] == p["history_admission"]["view_version"]
+                        and digest(row["factor_binding_sha256"])
+                        and type(row["matchup_factor"]) in (int, float)
+                        and round(row["forecast_base"] * row["matchup_factor"], 2) == row["adjusted_projection"],
+                        "NATIVE_FAILURE_HISTORY_FACTOR_PARITY")
         if "sleeper_observation" in row:
             observation = row["sleeper_observation"]
             require(type(observation) is dict and set(observation) == {"line", "over", "under"}
@@ -232,8 +306,8 @@ def inspect(path, base):
 def candidates(base, stage):
     """Bound enumeration and queue before loading candidate contents."""
     summary = dict(status="COMPLETE", entries=0, observed_native_files=0, queued_native_files=0)
-    lane = base / ("data/forward" if stage == "original" else "data/current-classic")
-    queue, stack = [], [lane]
+    lanes = [base / "data/forward"] if stage == "original" else [base / "data/current-classic", base / "data/current-classic-verified-history"]
+    queue, stack = [], list(reversed(lanes))
     while stack:
         directory = stack.pop()
         if directory.is_symlink() or any(p.is_symlink() for p in directory.parents):

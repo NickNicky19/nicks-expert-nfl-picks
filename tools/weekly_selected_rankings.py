@@ -47,10 +47,11 @@ CURRENT_POLICY_SHA = overlay.digest(CURRENT_POLICY)
 PRESENCE_MODEL = "sleeper-matchup-classic-presence-strict-v2"
 PRESENCE_POLICY = dict(CURRENT_POLICY, version="selected-projection-gap-classic-presence-v2")
 PRESENCE_POLICY_SHA = overlay.digest(PRESENCE_POLICY)
-BASELINE_MODELS = {CURRENT_MODEL, PRESENCE_MODEL}
+VERIFIED_HISTORY_MODEL = "sleeper-matchup-classic-verified-history-v3"
+BASELINE_MODELS = {CURRENT_MODEL, PRESENCE_MODEL, VERIFIED_HISTORY_MODEL}
 def policy_for(board):
     model = board.get('execution_model',{}).get('model')
-    return PRESENCE_POLICY if model == PRESENCE_MODEL else CURRENT_POLICY if model == CURRENT_MODEL else POLICY
+    return PRESENCE_POLICY if model in {PRESENCE_MODEL, VERIFIED_HISTORY_MODEL} else CURRENT_POLICY if model == CURRENT_MODEL else POLICY
 
 def origin_policies(board):
     policy = policy_for(board)
@@ -241,7 +242,8 @@ def validate_origin_policy(original, receipt, item, board):
         raise ValueError("ranking original policy binding")
     source = item["forecast_source"]
     if source == "CURRENT_BASELINE":
-        expected_policy = {CURRENT_MODEL: CURRENT_POLICY, PRESENCE_MODEL: PRESENCE_POLICY}.get(item["model_version"])
+        expected_policy = {CURRENT_MODEL: CURRENT_POLICY, PRESENCE_MODEL: PRESENCE_POLICY,
+                           VERIFIED_HISTORY_MODEL: PRESENCE_POLICY}.get(item["model_version"])
         if expected_policy is None or original["policy"] != expected_policy:
             raise ValueError("ranking original current reference policy")
     elif source == "R0_FALLBACK":

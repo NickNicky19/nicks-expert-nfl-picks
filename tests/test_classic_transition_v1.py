@@ -24,6 +24,7 @@ import reliability as r
 import weekly_public_feed as f
 from test_reliability import fixture as board_fixture
 from test_weekly_publication_authority_v2 import fixture,transport,NOW,SOURCE
+import retained_presence_source as retained
 
 def policy():
     old=f.historical_policy_v2(ROOT)
@@ -49,7 +50,7 @@ class ClassicProfileTests(unittest.TestCase):
             r.engine_hashes(ROOT)
 
     def test_current_model_closes_all_eight_actual_files(self):
-        contract=model.contract(ROOT)
+        contract=retained.descriptor()
         self.assertEqual(set(contract['engine_sha256']),set(model.ENGINE))
         self.assertEqual(contract['model'],'sleeper-matchup-classic-presence-strict-v2')
         self.assertIn('pull/grade.py',contract['engine_sha256'])
@@ -58,8 +59,7 @@ class ClassicProfileTests(unittest.TestCase):
         for changed in ['pull/scoring.py','pull/grade.py']:
             with self.subTest(changed=changed),tempfile.TemporaryDirectory()as d:
                 root=Path(d)
-                for name in model.ENGINE:
-                    p=root/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes((ROOT/name).read_bytes())
+                retained.copy_engine(root)
                 p=root/changed;raw=p.read_bytes();old=p.stat();p.write_bytes(b'!'+raw[1:]);os.utime(p,ns=(old.st_atime_ns,old.st_mtime_ns))
                 with self.assertRaisesRegex(ValueError,'UNRECOGNIZED_CLASSIC_CURRENT_SOURCE'):model.contract(root)
 
@@ -68,8 +68,7 @@ class ClassicProfileTests(unittest.TestCase):
         board['games'][0]['kickoff']='2099-10-25T17:00:00Z'
         with tempfile.TemporaryDirectory()as d:
             root=Path(d)
-            for name in model.ENGINE:
-                p=root/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes((ROOT/name).read_bytes())
+            retained.copy_engine(root)
             board['execution_model']=meta['execution_model']=model.contract(root)
             for player in board['players']:player['reference_model']=model.MODEL
             path,health=r.capture_profile(board,meta,root,datetime.now(timezone.utc),model=model.MODEL,mode='replay')
@@ -89,8 +88,9 @@ class ClassicProfileTests(unittest.TestCase):
         for value in ['unknown','sleeper-matchup-data-integrity-v2']:
             with self.subTest(value=value),self.assertRaisesRegex(r.IntegrityError,'UNKNOWN_CAPTURE_PROFILE'):
                 r.capture_profile({}, {}, ROOT, datetime.now(timezone.utc), model=value)
-        with self.assertRaisesRegex(r.IntegrityError,'CURRENT_BOARD_EXECUTION_BINDING'):
-            r.capture_profile({}, {}, ROOT, datetime.now(timezone.utc), model=model.MODEL)
+        with retained.engine_root() as historical:
+            with self.assertRaisesRegex(r.IntegrityError,'CURRENT_BOARD_EXECUTION_BINDING'):
+                r.capture_profile({}, {}, historical, datetime.now(timezone.utc), model=model.MODEL)
         with self.assertRaisesRegex(r.IntegrityError,'Original engine changed'):
             r.capture_profile({}, {}, ROOT, datetime.now(timezone.utc), model=model.ORIGINAL_MODEL)
 
@@ -102,7 +102,7 @@ class ClassicPolicyTests(unittest.TestCase):
     def test_current_reference_rankings_carry_current_model_not_original_R0(self):
         import weekly_selected_rankings as ranking,weekly_adaptive_overlay as overlay
         from test_weekly_selected_rankings import fixture as ranking_fixture,make
-        board,doc=ranking_fixture();board['execution_model']=model.contract(ROOT)
+        board,doc=ranking_fixture();board['execution_model']=retained.descriptor()
         for player in board['players']:player['reference_model']=model.MODEL
         doc['rows']=[];doc['display_board_sha256']=doc['canonical_board_sha256']=overlay.digest(board)
         result=make(board,doc)
@@ -143,7 +143,7 @@ class ClassicPolicyTests(unittest.TestCase):
              patch.object(f,'code_review',return_value='a'*64):
             selected,review,receipt=f.writer_input(ROOT,value,board,website_source_sha=SOURCE,now=NOW,feed=feed,fetch=transport(run,jobs,calls))
         self.assertEqual(receipt['state'],'AUTOMATED_POLICY_ACCEPTED');self.assertEqual(len(selected['rows']),1)
-        self.assertEqual(receipt['current_reference_model'],model.MODEL);self.assertEqual(feed,before);self.assertEqual(len(calls),2)
+        self.assertEqual(receipt['current_reference_model'],execution['model']);self.assertEqual(feed,before);self.assertEqual(len(calls),2)
 
     def test_bad_V3_never_retries_V2_or_fetches(self):
         value=policy();value['current_execution']['model']='unknown'

@@ -15,6 +15,8 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
 import classic_build_pair_v1 as pair
 import classic_model_v2 as model
+import classic_model_v3 as corrected
+import retained_presence_source as retained
 
 class ActualBuildPairTests(unittest.TestCase):
     def assert_workflow_feed_policy(self,workflow,*,candidate_policy=None):
@@ -35,7 +37,10 @@ class ActualBuildPairTests(unittest.TestCase):
                  'config/weekly-derived-selected-policy-v11.json':'weekly-derived-selected-policy-v4',
                  'config/weekly-derived-selected-policy-v12.json':'weekly-derived-selected-policy-v4',
                  'config/weekly-derived-selected-policy-v13.json':'weekly-derived-selected-policy-v4',
-                 'config/weekly-derived-selected-policy-v14.json':'weekly-derived-selected-policy-v4'}
+                 'config/weekly-derived-selected-policy-v14.json':'weekly-derived-selected-policy-v4',
+                 'config/weekly-derived-selected-policy-v15.json':'weekly-derived-selected-policy-v4',
+                 'config/weekly-derived-selected-policy-v16.json':'weekly-derived-selected-policy-v4',
+                 'config/weekly-derived-selected-policy-v17.json':'weekly-derived-selected-policy-v4'}
         self.assertIn(path,schemas)
         body=(ROOT/path).read_bytes()if candidate_policy is None else candidate_policy
         self.assertEqual(command[command.index('--feed-policy-sha256')+1],hashlib.sha256(body).hexdigest())
@@ -49,7 +54,8 @@ class ActualBuildPairTests(unittest.TestCase):
             import weekly_public_feed_v4 as feed
             feed.policy_check(value,root=ROOT)
             self.assertIn('tools/weekly_public_feed_v4.py',value['website_code_sha256'])
-        self.assertEqual(value['current_execution'],model.contract(ROOT))
+        import weekly_public_feed as common_feed
+        self.assertEqual(value['current_execution'],common_feed.current_execution_contract(ROOT))
 
     def test_consumer_only_rebinding_preserves_old_policy_and_rejects_stale_code(self):
         import weekly_public_feed_v4 as feed
@@ -81,7 +87,8 @@ class ActualBuildPairTests(unittest.TestCase):
         successor=json.loads((ROOT/'config/weekly-derived-selected-policy-v14.json').read_bytes())
         self.assertEqual({key for key in new if new[key]!=successor[key]},
                          {'current_execution','website_code_sha256','registered_at_utc'})
-        feed.policy_check(successor,root=ROOT)
+        with retained.policy_root(successor) as historical:
+            feed.policy_check(successor,root=historical)
 
     def test_expiry_consumer_rebinding_preserves_all_publisher_and_model_contracts(self):
         import weekly_public_feed_v4 as feed
@@ -92,9 +99,56 @@ class ActualBuildPairTests(unittest.TestCase):
         self.assertEqual({name for name in old['website_code_sha256']
                           if old['website_code_sha256'][name]!=current['website_code_sha256'][name]},
                          {'output/app.js','output/index.html'})
-        feed.policy_check(current,root=ROOT)
-        with self.assertRaisesRegex(ValueError,'V4_CURRENT_EXECUTION_OR_INVENTORY'):
-            feed.policy_check(old,root=ROOT)
+        with retained.policy_root(current) as historical:
+            feed.policy_check(current,root=historical)
+            with self.assertRaisesRegex(ValueError,'V4_CURRENT_EXECUTION_OR_INVENTORY'):
+                feed.policy_check(old,root=historical)
+
+    def test_verified_history_rebinding_preserves_publisher_authority_and_old_policy(self):
+        import weekly_public_feed_v4 as feed
+        old_body=(ROOT/'config/weekly-derived-selected-policy-v14.json').read_bytes()
+        old=json.loads(old_body)
+        new=json.loads((ROOT/'config/weekly-derived-selected-policy-v17.json').read_bytes())
+        self.assertEqual({key for key in old if old[key]!=new[key]},
+                         {'registered_at_utc','current_execution','website_code_sha256'})
+        self.assertEqual(old['current_execution']['model'],model.MODEL)
+        self.assertEqual(new['current_execution'],corrected.contract(ROOT))
+        feed.policy_check(new,root=ROOT)
+        with retained.policy_root(old) as historical:feed.policy_check(old,root=historical)
+        with self.assertRaisesRegex(ValueError,'V4_CURRENT_EXECUTION_OR_INVENTORY'):feed.policy_check(old,root=ROOT)
+        self.assertEqual((ROOT/'config/weekly-derived-selected-policy-v14.json').read_bytes(),old_body)
+
+    def test_event_grading_rebinding_preserves_published_V15_and_publisher_scope(self):
+        import weekly_public_feed_v4 as feed
+        old_body=(ROOT/'config/weekly-derived-selected-policy-v15.json').read_bytes()
+        old=json.loads(old_body);new=json.loads((ROOT/'config/weekly-derived-selected-policy-v16.json').read_bytes())
+        self.assertEqual({k for k in old if old[k]!=new[k]}, {'registered_at_utc','website_code_sha256'})
+        self.assertEqual({k for k in old['website_code_sha256'] if old['website_code_sha256'][k]!=new['website_code_sha256'][k]}, {'tools/weekly_comparison_v1.py'})
+        with tempfile.TemporaryDirectory() as directory:
+            historical=Path(directory)
+            for name in set(old['website_code_sha256'])|{'config/weekly-derived-selected-policy-v2.json'}:
+                raw=subprocess.check_output(['git','-C',str(ROOT),'show','869f7997c2a80e9845f42efdf3e6d7e6f902575a:'+name])
+                path=historical/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(raw)
+            feed.policy_check(old,root=historical)
+        with self.assertRaisesRegex(ValueError,'V4_CURRENT_EXECUTION_OR_INVENTORY'):feed.policy_check(old,root=ROOT)
+        with tempfile.TemporaryDirectory() as directory:
+            historical=Path(directory)
+            for name in set(new['website_code_sha256'])|{'config/weekly-derived-selected-policy-v2.json'}:
+                raw=subprocess.check_output(['git','-C',str(ROOT),'show','874398f96971d570f32287513b0a81506d395d88:'+name])
+                path=historical/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(raw)
+            feed.policy_check(new,root=historical)
+        with self.assertRaisesRegex(ValueError,'V4_CURRENT_EXECUTION_OR_INVENTORY'):feed.policy_check(new,root=ROOT)
+        self.assertEqual((ROOT/'config/weekly-derived-selected-policy-v15.json').read_bytes(),old_body)
+
+    def test_historical_display_and_shadow_capture_rebinding_preserves_V16(self):
+        import weekly_public_feed_v4 as feed
+        old_body=(ROOT/'config/weekly-derived-selected-policy-v16.json').read_bytes()
+        old=json.loads(old_body);new=json.loads((ROOT/'config/weekly-derived-selected-policy-v17.json').read_bytes())
+        self.assertEqual({k for k in old if old[k]!=new[k]}, {'registered_at_utc','website_code_sha256'})
+        self.assertEqual({k for k in old['website_code_sha256'] if old['website_code_sha256'][k]!=new['website_code_sha256'][k]},
+                         {'output/app.js','output/index.html','output/displayed-selection-attribution-v1.js','tools/weekly_comparison_v1.py'})
+        feed.policy_check(new,root=ROOT)
+        self.assertEqual((ROOT/'config/weekly-derived-selected-policy-v16.json').read_bytes(),old_body)
 
     def test_workflow_installs_pair_before_current_policy_and_publishes_both_lanes(self):
         import re
@@ -106,7 +160,8 @@ class ActualBuildPairTests(unittest.TestCase):
         feed=next(i for i,line in enumerate(commands)if 'tools/weekly_adaptive_overlay.py'in line)
         self.assertLess(stage,install);self.assertLess(install,capture);self.assertLess(capture,feed)
         self.assertEqual(commands[capture].count('--model '),1)
-        self.assertIn('--model '+model.MODEL,commands[capture])
+        import weekly_public_feed as common_feed
+        self.assertIn('--model '+common_feed.current_execution_contract(ROOT)['model'],commands[capture])
         self.assertIn('--mode live',commands[stage]);self.assertNotIn('--refresh',commands[stage])
         self.assert_workflow_feed_policy(workflow)
         self.assertIn('data/current-classic data/classic-r0-shadow',workflow)
@@ -156,10 +211,13 @@ class ActualBuildPairTests(unittest.TestCase):
         self.assertTrue(calls)
         self.assertTrue(all(not call.args and not call.keywords for call in calls))
 
-    def source(self,root):
+    def source(self,root,*,model_id=model.MODEL):
         source=root/'source';source.mkdir()
         for name in ['pull','tools','config','schemas']:
             shutil.copytree(ROOT/name,source/name,ignore=shutil.ignore_patterns('__pycache__'))
+        # This fixture executes the old v2 profile, not repaired sources under
+        # its old ID. Reopen that profile's authenticated immutable Git bytes.
+        if model_id==model.MODEL:retained.copy_engine(source)
         (source/'output/data').mkdir(parents=True)
         (source/'data/cache').mkdir(parents=True)
         from classic_fixture_transport import ROWS
@@ -168,9 +226,13 @@ class ActualBuildPairTests(unittest.TestCase):
         (source/'data/forward/2098/w01').mkdir(parents=True)
         (source/'data/forward/2098/w01/fictional-original.json.gz').write_bytes(gzip.compress(b'{"fictional_original_receipt":true}',mtime=0))
         (source/'output/data/track_record.json').write_bytes(b'{"grading_version":"statistical-v2","weeks":[]}\n')
+        if model_id==corrected.MODEL:
+            # Reuse the authenticated retained 88-case source bodies. No new
+            # source fetch and no substitution of a synthetic adjudication.
+            pair.copy_tree(ROOT/'output/data/verified-int-v1',source/'output/data/verified-int-v1')
         return source
 
-    def run_fixture(self,root,source,run):
+    def run_fixture(self,root,source,run,*,model_id=model.MODEL):
         bootstrap=root/'bootstrap';bootstrap.mkdir(exist_ok=True)
         (bootstrap/'sitecustomize.py').write_text('from classic_fixture_transport import install\ninstall()\n')
         repository=Path(os.environ.get('NFL_ORIGINAL_REPOSITORY',ROOT))
@@ -180,7 +242,44 @@ class ActualBuildPairTests(unittest.TestCase):
         def fixture_state(repository,target):
             for lane in ['output/data','data/cache']:pair.copy_tree(source/lane,target/lane)
         with patch.dict(os.environ,environment),patch.object(pair,'export_original_state',side_effect=fixture_state):
-            return pair.run_pair(source,run,repository,mode='replay')
+            return pair.run_pair(source,run,repository,mode='replay',model=model_id)
+
+    def test_actual_v3_worker_forwards_native_preservation_and_captures_audit_bodies(self):
+        with tempfile.TemporaryDirectory()as d:
+            root=Path(d);source=self.source(root,model_id=corrected.MODEL);run=root/'private'
+            before=(source/'data/cache/stats_2098_01.json').read_bytes()
+            from classic_fixture_transport import ROWS
+            original_native=json.dumps({row['player_id']:dict(team=row['team'],opp=row['opponent'],stats=row['stats'])for row in ROWS},sort_keys=True).encode()
+            previous_native=source/'data/cache'/corrected.CACHE/'stats_2099_01.json'
+            previous_native.parent.mkdir(parents=True)
+            previous_native.write_bytes(original_native)
+            result=self.run_fixture(root,source,run,model_id=corrected.MODEL)
+            worker=json.loads((run/'current/WORKER.json').read_bytes())
+            board=json.loads((run/'current/output/data/week.json').read_bytes())
+            envelope=json.loads(gzip.decompress((run/'current'/worker['native_receipt']).read_bytes()))
+            payload=envelope['payload']
+            self.assertEqual(result['model'],corrected.MODEL)
+            self.assertEqual(payload['schema_version'],corrected.CAPTURE)
+            self.assertTrue(worker['cache_events'])
+            self.assertEqual(payload['history_admission'],board['history_admission'])
+            self.assertTrue(payload['rows'])
+            factor_rows=[row for row in payload['rows']if row['category']in {
+                'pass_yd','pass_td','pass_cmp','pass_att','pass_int','rush_yd','rush_att','rec','rec_yd','rush_rec_yd','fpts'}]
+            self.assertTrue(factor_rows)
+            self.assertTrue(all(row['history_view_version']==corrected.HISTORY_VIEW+'-event-membership' for row in factor_rows))
+            # This is a real worker with preserve_native=True, not just a direct
+            # capture mock. Its old source/native cache remains unchanged.
+            self.assertEqual((source/'data/cache/stats_2098_01.json').read_bytes(),before)
+            self.assertTrue((run/'current/data/history-admission-v1/inputs').is_dir())
+            self.assertTrue((run/'current/data/history-admission-v1/runs').is_dir())
+            retained_native=run/'current/data/history-admission-v1/inputs'/(hashlib.sha256(original_native).hexdigest()+'.json')
+            self.assertEqual(retained_native.read_bytes(),original_native)
+            installed=pair.install_pair_outputs(source,run)
+            self.assertEqual(installed['model'],corrected.MODEL)
+            for name in ('feature_input','factor_bundle'):
+                reference=board['history_admission'][name]
+                self.assertEqual(hashlib.sha256((source/reference['path']).read_bytes()).hexdigest(),reference['sha256'])
+            self.assertFalse(installed['git_published'])
 
     def test_bootstrap_state_uses_exact_git_objects(self):
         import subprocess

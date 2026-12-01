@@ -1,0 +1,33 @@
+{
+  "exclusions": "No private inputs, logs, screenshots, credentials or other owner data added",
+  "files": [
+    {
+      "bytes": 15646,
+      "path": ".github/workflows/hourly.yml",
+      "sha256": "383b6e789b1afd196de9827e91c7c951581fdc22568baed4f779c0a052c58722"
+    },
+    {
+      "bytes": 12811,
+      "path": "docs/verified-history-repair-v1/README.md",
+      "sha256": "c10f929615c1535e1d3c575fc801fb574d25398ecc91adfb2a55e60d824337cc"
+    },
+    {
+      "bytes": 29677,
+      "path": "output/data/weekly-comparison-v1/2026/w13/EXPECTED-c90a2dbeabc4140779c9b77a7d7804e880e2d4e3a1974d806f918446d4a53ec7.json",
+      "sha256": "c90a2dbeabc4140779c9b77a7d7804e880e2d4e3a1974d806f918446d4a53ec7"
+    },
+    {
+      "bytes": 789,
+      "path": "output/data/weekly-comparison-v1/2026/w13/early/SERVER-a342a455c2a0719a6ef554e3da43f59b84958d5de706b44bfcdb887c7592b635.json",
+      "sha256": "a342a455c2a0719a6ef554e3da43f59b84958d5de706b44bfcdb887c7592b635"
+    },
+    {
+      "bytes": 9732,
+      "path": "tests/test-displayed-selection-attribution.cjs",
+      "sha256": "2f35a525ac4d0d434c0e4380029b1b3498708c0bf23670c87eb8ad9e0609b004"
+    }
+  ],
+  "previous_review": "docs/verified-history-repair-v1/PUBLICATION_REVIEW_AMENDMENT_V2.json",
+  "schema_version": "website-publication-review-amendment-v3",
+  "scope": "Pinned historical Node fixture, genuine weekly server proof/issued ledger and same-job artifact ledger; no scientific outputs or forecast values changed"
+}

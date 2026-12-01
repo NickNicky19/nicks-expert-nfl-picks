@@ -1,0 +1,25 @@
+{
+  "files": [
+    {
+      "bytes": 15303,
+      "path": "docs/verified-history-repair-v1/README.md",
+      "sha256": "dd585d7712ae8f075fe1ff17a39228ccace49496ef99e48b0aed43a249ae7c17"
+    },
+    {
+      "bytes": 1015,
+      "path": "output/data/verified-history-repair-v1/ROLLBACK_CONTRACT_V1.json",
+      "sha256": "b4d93d5935951ed2a0e8522bc9daeffdcabcfbba7f0b2943370eafa3781273fa"
+    },
+    {
+      "bytes": 24429,
+      "path": "tests/test_history_release_v1.py",
+      "sha256": "05e39f1709b5d861fe1992deaed8d79e780525795dc515cefaf762d631a876dd"
+    }
+  ],
+  "hosted_rollback_claimed": false,
+  "previous_review": "docs/verified-history-repair-v1/PUBLICATION_REVIEW_AMENDMENT_V6.json",
+  "protected_material_added": false,
+  "schema_version": "website-publication-review-amendment-v7",
+  "scope": "Document and test compatibility-preserving reverse transition after a v3 game starts; runtime source and all scientific data unchanged",
+  "validation": "402 full Python tests passed; 21 history-release cases include reverse V3-to-V2 frozen-pick preservation"
+}
