@@ -1,0 +1,23 @@
+{
+  "files": [
+    {
+      "bytes": 18599,
+      "path": "output/data/matchup-strength-v1/CATEGORY_METRICS_W12_V1.csv",
+      "sha256": "c70897b2d634342c5c64658b06a03df9feb8cb0e36cdad0a93f1304f036f2296"
+    },
+    {
+      "bytes": 5913,
+      "path": "output/data/matchup-strength-v1/RESULT_INDEX_V1.json",
+      "sha256": "dc5cf2ecbb27b9764ed279f9e67545493dd74e4e8033429f309676762d2d2c15"
+    },
+    {
+      "bytes": 682,
+      "path": "output/data/matchup-strength-v1/CSV_SERIALIZATION_CORRECTION_V2.json",
+      "sha256": "24e37c107183899a409fd5322a897bdaaa1816925f37527bb1227653ee37d5c5"
+    }
+  ],
+  "previous_committed_payload_retained": "e9c139ca1546b9c917a6c4c1d52d287602db4d3c",
+  "previous_review": "docs/verified-history-repair-v1/PUBLICATION_REVIEW_V1.json",
+  "schema_version": "website-publication-review-amendment-v2",
+  "scope": "CSV line-ending normalization and bound metadata only; no new source/data/scientific computation"
+}
