@@ -1,0 +1,14 @@
+{
+  "after_started_v3": "Retain v3-compatible readers/selector and original frozen v3 rows, restore exact v2 engine, register actual rollback code inventory in a new source-policy successor through the controlled writer; do not reuse V14 with changed code",
+  "before_first_v3_kickoff": "Restore prior source/config/workflow together and rebuild; keep all capture/history/grade versions",
+  "force_push": false,
+  "guard_bypass": false,
+  "historical_overwrite": false,
+  "hosted_rollback_executed": false,
+  "prior_engine": "sleeper-matchup-classic-presence-strict-v2",
+  "prior_source": "ab10cbe2dd3e1d3dbd20fb6d54e45902a1e5cd6f",
+  "schema_version": "verified-history-rollback-contract-v1",
+  "supersedes_blanket_rollback_text_in": "SOURCE_FEATURE_RELEASE_BINDING_V1/V2/V3",
+  "verification": "Reverse selector transition tested: active v2 descriptor preserves started v3 selection bytes/model/source; old v2 engine manifest and stale-policy rejection remain tested",
+  "writer": "Existing sole website owner"
+}

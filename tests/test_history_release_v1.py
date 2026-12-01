@@ -331,6 +331,24 @@ class VersionedHistoryReleaseTests(unittest.TestCase):
         self.assertEqual(native['policy'],ranking.PRESENCE_POLICY)
         self.assertTrue(all(item['model_version']==corrected.MODEL and item['forecast_source']=='CURRENT_BASELINE' for item in items))
 
+    def test_compatibility_preserving_rollback_keeps_started_v3_picks(self):
+        from test_weekly_selected_rankings import fixture,make,PERSIST
+        import weekly_adaptive_overlay as overlay
+        board,doc=fixture();board['execution_model']=corrected.descriptor();doc['rows']=[]
+        for player in board['players']:player['reference_model']=corrected.MODEL
+        doc['display_board_sha256']=doc['canonical_board_sha256']=overlay.digest(board)
+        issued=make(board,doc)
+        with tempfile.TemporaryDirectory() as directory:
+            pointer=ranking.write_public(issued,directory,reliability.atomic_json,clock=lambda:PERSIST)
+            frozen=overlay.canonical(issued['picks'])
+            board['execution_model']=old.descriptor()
+            doc['display_board_sha256']=doc['canonical_board_sha256']=overlay.digest(board)
+            restored=make(board,doc,now='2031-10-25T18:00:00Z',previous=issued,previous_receipt=pointer)
+            self.assertEqual(overlay.canonical(restored['picks']),frozen)
+            saved=ranking.write_public(restored,directory,reliability.atomic_json,clock=lambda:'2031-10-25T18:00:01Z')
+            ranking.validate_document(restored,saved,board,overlay.digest(board),doc,root=directory)
+            self.assertTrue(all(p['model_version']==corrected.MODEL for rows in restored['picks'].values() for p in rows))
+
 
 if __name__ == '__main__':
     unittest.main()
