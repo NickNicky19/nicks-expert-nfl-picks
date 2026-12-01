@@ -37,8 +37,9 @@ def current_profile_status(data, root=None):
         return None
     import classic_model_v1 as classic
     import classic_model_v2 as presence
+    import classic_model_v3 as history_corrected
     declared = data['execution_model']
-    profile = {classic.MODEL: classic, presence.MODEL: presence}.get(
+    profile = {classic.MODEL: classic, presence.MODEL: presence, history_corrected.MODEL: history_corrected}.get(
         declared.get('model') if isinstance(declared, dict) else None)
     if profile is None or declared != profile.contract(ROOT if root is None else root):
         raise ValueError('ADVISORY_CURRENT_SOURCE_BINDING_REJECTED')

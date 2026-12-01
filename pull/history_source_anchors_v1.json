@@ -1,0 +1,174 @@
+{
+  "int_index": {
+    "first_proven_reopening_at": "2026-12-01T19:01:52.625543+00:00",
+    "path": "output/data/verified-int-v1/index-v2.json",
+    "sha256": "89d755d633f6d3e939b997c2ee7cf638c56be8f3f2ad263e0506d3fce58c1164",
+    "source_observation_clocks": "Retained November12/13 records; separate from conservative current availability anchor."
+  },
+  "membership_sources": [
+    {
+      "bytes": 359711,
+      "clock_basis": "Observed owner-local reopening of these exact retained bytes; not original historical publication.",
+      "first_proven_reopening_at": "2026-12-01T19:14:29.459499+00:00",
+      "path": "output/data/archive/2026_w04.json",
+      "sha256": "05029ddae8aa7da3ce05a640c6fd96ee6eab7fd008ceed08487818ac70e67802",
+      "source_kind": "retained_archive_event_roster"
+    },
+    {
+      "bytes": 356089,
+      "clock_basis": "Observed owner-local reopening of these exact retained bytes; not original historical publication.",
+      "first_proven_reopening_at": "2026-12-01T19:14:29.459499+00:00",
+      "path": "output/data/archive/2026_w05.json",
+      "sha256": "6eaa1900be68bec5b274e7da96d91d6969d7113e5e3c99a50e8efb86ce76e6a7",
+      "source_kind": "retained_archive_event_roster"
+    },
+    {
+      "bytes": 349156,
+      "clock_basis": "Observed owner-local reopening of these exact retained bytes; not original historical publication.",
+      "first_proven_reopening_at": "2026-12-01T19:14:29.459499+00:00",
+      "path": "output/data/archive/2026_w06.json",
+      "sha256": "5cdc487f196801b7f087d8e4dc3a9def18f95d0bec2140dfe37db96c76f5bda1",
+      "source_kind": "retained_archive_event_roster"
+    },
+    {
+      "bytes": 355241,
+      "clock_basis": "Observed owner-local reopening of these exact retained bytes; not original historical publication.",
+      "first_proven_reopening_at": "2026-12-01T19:14:29.459499+00:00",
+      "path": "output/data/archive/2026_w07.json",
+      "sha256": "a4c409ebaeca593ad2d63093129109fded281a3c9323358f0e9c87f328be8a2f",
+      "source_kind": "retained_archive_event_roster"
+    },
+    {
+      "bytes": 367525,
+      "clock_basis": "Observed owner-local reopening of these exact retained bytes; not original historical publication.",
+      "first_proven_reopening_at": "2026-12-01T19:14:29.459499+00:00",
+      "path": "output/data/archive/2026_w08.json",
+      "sha256": "41a46ce4262e5193d534ac155c16d847bf6d7ff017e07be7ea2ee72c2c5623b4",
+      "source_kind": "retained_archive_event_roster"
+    },
+    {
+      "bytes": 364274,
+      "clock_basis": "Observed owner-local reopening of these exact retained bytes; not original historical publication.",
+      "first_proven_reopening_at": "2026-12-01T19:14:29.459499+00:00",
+      "path": "output/data/archive/2026_w09.json",
+      "sha256": "e6c2c7a9a7fb215eb7f7c5fbc8213f5bd4e83f1581ee61bae398b0bca6e06a60",
+      "source_kind": "retained_archive_event_roster"
+    },
+    {
+      "bytes": 346454,
+      "clock_basis": "Observed owner-local reopening of these exact retained bytes; not original historical publication.",
+      "first_proven_reopening_at": "2026-12-01T19:14:29.459499+00:00",
+      "path": "output/data/archive/2026_w10.json",
+      "sha256": "97499eea3aff621c3a2b635952ae0287714868bb48c99ef2a4bf51b9bc6c15f2",
+      "source_kind": "retained_archive_event_roster"
+    },
+    {
+      "bytes": 327396,
+      "clock_basis": "Observed owner-local reopening of these exact retained bytes; not original historical publication.",
+      "first_proven_reopening_at": "2026-12-01T19:14:29.459499+00:00",
+      "path": "output/data/archive/2026_w11.json",
+      "sha256": "bc098be22713866595e0855104c60c20a323525fbeb151a5b92a6badc837e944",
+      "source_kind": "retained_archive_event_roster"
+    },
+    {
+      "bytes": 404588,
+      "clock_basis": "Observed owner-local reopening of these exact retained bytes; not original historical publication.",
+      "first_proven_reopening_at": "2026-12-01T19:14:29.459499+00:00",
+      "path": "output/data/archive/2026_w12.json",
+      "sha256": "a56658a6c61cb68898465ce015e02e055adb3f3a42b4802afff0f8ff313c0a78",
+      "source_kind": "retained_archive_event_roster"
+    },
+    {
+      "bytes": 108539,
+      "clock_basis": "Observed owner-local reopening of these exact retained bytes; not original historical publication.",
+      "first_proven_reopening_at": "2026-12-01T19:18:22.416333+00:00",
+      "path": "output/data/weeks/2026_w01.json",
+      "sha256": "1ddef45576ba8f17f8718b7463440c6de488b041172f4552ba40ff468bba022c",
+      "source_kind": "retained_full_week_reported_roster"
+    },
+    {
+      "bytes": 108615,
+      "clock_basis": "Observed owner-local reopening of these exact retained bytes; not original historical publication.",
+      "first_proven_reopening_at": "2026-12-01T19:18:22.417466+00:00",
+      "path": "output/data/weeks/2026_w02.json",
+      "sha256": "df10ec6f8fd277893fb2e74df3b787b06feb9cf16480922ae0a3b1a604cd7d6b",
+      "source_kind": "retained_full_week_reported_roster"
+    },
+    {
+      "bytes": 108552,
+      "clock_basis": "Observed owner-local reopening of these exact retained bytes; not original historical publication.",
+      "first_proven_reopening_at": "2026-12-01T19:18:22.418567+00:00",
+      "path": "output/data/weeks/2026_w03.json",
+      "sha256": "0cef9e2f49d3a5b70fa3a669800eb83937df470149d54cba5279fb5dbfb1f020",
+      "source_kind": "retained_full_week_reported_roster"
+    },
+    {
+      "bytes": 106929,
+      "clock_basis": "Observed owner-local reopening of these exact retained bytes; not original historical publication.",
+      "first_proven_reopening_at": "2026-12-01T19:18:22.419543+00:00",
+      "path": "output/data/weeks/2026_w04.json",
+      "sha256": "d887bd954022e332a8c2a58360149ef8a219ede6c67d042cffa200caea7d5dfc",
+      "source_kind": "retained_full_week_reported_roster"
+    },
+    {
+      "bytes": 102190,
+      "clock_basis": "Observed owner-local reopening of these exact retained bytes; not original historical publication.",
+      "first_proven_reopening_at": "2026-12-01T19:18:22.421004+00:00",
+      "path": "output/data/weeks/2026_w05.json",
+      "sha256": "49dc7e3b8ec0dba0d15938159a4b35a0816e5e8aaec8389d9fd5a1649d9bb661",
+      "source_kind": "retained_full_week_reported_roster"
+    },
+    {
+      "bytes": 95424,
+      "clock_basis": "Observed owner-local reopening of these exact retained bytes; not original historical publication.",
+      "first_proven_reopening_at": "2026-12-01T19:18:22.422043+00:00",
+      "path": "output/data/weeks/2026_w06.json",
+      "sha256": "308bf8700430b27f90baba1330fdecc97469f848790070744277d5a6fefa5fc1",
+      "source_kind": "retained_full_week_reported_roster"
+    },
+    {
+      "bytes": 261514,
+      "clock_basis": "Observed owner-local reopening of these exact retained bytes; not original historical publication.",
+      "first_proven_reopening_at": "2026-12-01T19:18:22.424569+00:00",
+      "path": "output/data/weeks/2026_w07.json",
+      "sha256": "2b25deff14708af77665835752d1e14d80f0b549edf95fa8f6a88c7828afdb35",
+      "source_kind": "retained_full_week_reported_roster"
+    },
+    {
+      "bytes": 265833,
+      "clock_basis": "Observed owner-local reopening of these exact retained bytes; not original historical publication.",
+      "first_proven_reopening_at": "2026-12-01T19:18:22.427598+00:00",
+      "path": "output/data/weeks/2026_w08.json",
+      "sha256": "7f85ef26a1c2cdca36adeb5820eb730eafdc79c494cc3109372f7cb809bdca30",
+      "source_kind": "retained_full_week_reported_roster"
+    },
+    {
+      "bytes": 283515,
+      "clock_basis": "Observed owner-local reopening of these exact retained bytes; not original historical publication.",
+      "first_proven_reopening_at": "2026-12-01T19:18:22.430637+00:00",
+      "path": "output/data/weeks/2026_w09.json",
+      "sha256": "b23f1430341daad913ba7dd96557101a46b92259d982aae73ba656e41e175d7a",
+      "source_kind": "retained_full_week_reported_roster"
+    },
+    {
+      "bytes": 269863,
+      "clock_basis": "Observed owner-local reopening of these exact retained bytes; not original historical publication.",
+      "first_proven_reopening_at": "2026-12-01T19:18:22.433377+00:00",
+      "path": "output/data/weeks/2026_w10.json",
+      "sha256": "d60697dee028d96f842bace5aa68c054f864bdb4e1c89a0243c27d1156a88da2",
+      "source_kind": "retained_full_week_reported_roster"
+    },
+    {
+      "bytes": 246613,
+      "clock_basis": "Observed owner-local reopening of these exact retained bytes; not original historical publication.",
+      "first_proven_reopening_at": "2026-12-01T19:18:22.435455+00:00",
+      "path": "output/data/weeks/2026_w11.json",
+      "sha256": "fc95a79f29893641886ab9f7f7c22b6f04aaab99d2e6e4405078b61ccc0f1236",
+      "source_kind": "retained_full_week_reported_roster"
+    }
+  ],
+  "original_predecision_authentication": false,
+  "schema_version": "verified-history-source-anchors-v1",
+  "source_pin": "ab10cbe2dd3e1d3dbd20fb6d54e45902a1e5cd6f",
+  "unknown_new_version_policy": "Use actual new reopening time; never inherit an old source hash clock."
+}

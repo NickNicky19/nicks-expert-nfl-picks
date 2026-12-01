@@ -14,12 +14,23 @@ from pathlib import Path
 import re
 import subprocess
 import tempfile
+import zlib
 
 VERSION="website-publication-fence-v1"
 REPOSITORY="NickNicky19/nicks-expert-nfl-picks"
 ROOT=Path(__file__).resolve().parents[1]
 MAX_FILES=50000
 MAX_BYTES=512<<20
+MAX_HISTORY_FILES=256
+MAX_HISTORY_BYTES=128<<20
+MAX_HISTORY_DECODED=128<<20
+MAX_HISTORY_INPUT=8<<20
+MAX_HISTORY_MANIFEST=16<<20
+MAX_HISTORY_RECORD=32<<20
+MAX_CORRECTED_CAPTURES=16
+MAX_CORRECTED_CAPTURE=8<<20
+MAX_CORRECTED_CAPTURE_TOTAL=32<<20
+MAX_CORRECTED_CAPTURE_DECODED=128<<20
 
 
 class FenceError(ValueError):pass
@@ -112,12 +123,74 @@ def begin(root,receipt,env):
     return dict(state="TRIGGER_SOURCE_MATCHED",source_sha=head)
 
 
+def generated_blob(root,head,name,limit):
+    """Read the committed regular blob, after checking its immutable Git size."""
+    tree=git(root,"ls-tree","-z",head,"--",name)
+    require(tree.endswith(b"\0") and tree.count(b"\0")==1,"GENERATED_AUDIT_REGULAR_BLOB")
+    record=tree[:-1].split(b"\t",1)
+    fields=record[0].split(b" ")
+    require(len(record)==2 and record[1].decode()==name and len(fields)==3
+        and fields[0]==b"100644" and fields[1]==b"blob"
+        and re.fullmatch(rb"[a-f0-9]{40}",fields[2]),"GENERATED_AUDIT_REGULAR_BLOB")
+    object_id=fields[2].decode();size=git(root,"cat-file","-s",object_id).strip()
+    require(re.fullmatch(rb"[0-9]{1,20}",size) and 0<int(size)<=limit,"GENERATED_AUDIT_FILE_CAP")
+    body=git(root,"cat-file","blob",object_id)
+    require(len(body)==int(size),"GENERATED_AUDIT_BLOB_SIZE")
+    return body
+
+
+def audit_decoded_size(body,compressed,limit):
+    """Bound expansion and reject malformed/trailing data without publishing it."""
+    if compressed:
+        require(body[:8]==b"\x1f\x8b\x08\x00\x00\x00\x00\x00","GENERATED_AUDIT_GZIP_HEADER")
+        inflater=zlib.decompressobj(16+zlib.MAX_WBITS)
+        try:raw=inflater.decompress(body,limit+1)
+        except zlib.error as error:raise FenceError("GENERATED_AUDIT_GZIP") from error
+        require(len(raw)<=limit and inflater.eof and not inflater.unused_data
+            and not inflater.unconsumed_tail,"GENERATED_AUDIT_DECODE_CAP_OR_TRAILING")
+    else:raw=body
+    require(len(raw)<=limit,"GENERATED_AUDIT_DECODE_CAP_OR_TRAILING")
+    def pairs(items):
+        out={}
+        for key,value in items:
+            require(key not in out,"DUPLICATE_GENERATED_AUDIT_KEY");out[key]=value
+        return out
+    try:
+        value=json.loads(raw,object_pairs_hook=pairs,
+            parse_constant=lambda _:(_ for _ in ()).throw(FenceError("NONFINITE_GENERATED_AUDIT_JSON")))
+    except (UnicodeError,json.JSONDecodeError) as error:raise FenceError("GENERATED_AUDIT_JSON") from error
+    require(type(value)is dict,"GENERATED_AUDIT_OBJECT_REQUIRED")
+    return len(raw)
+
+
 def classic_generated(root,source,head):
     """Only create-only derived captures/state; response tapes never qualify."""
     changes=git(root,"diff","--name-status","--no-renames","-z",source,head).decode().split("\0")
+    require(changes[-1]=="" and len(changes)%2==1,"GENERATED_CHANGESET_ENCODING")
+    history_count=history_bytes=history_decoded=corrected_count=corrected_bytes=corrected_decoded=0
     for status,name in zip(changes[::2],changes[1::2]):
         if name.startswith("data/current-classic/"):
             require(status=="A" and re.fullmatch(r"data/current-classic/[0-9]{4}/w[0-9]{2}/[a-f0-9]{64}\.json\.gz",name),"CLASSIC_CAPTURE_CREATE_ONLY")
+        elif name.startswith("data/current-classic-verified-history/"):
+            match=re.fullmatch(r"data/current-classic-verified-history/(20[0-9]{2}|21[0-9]{2}|2200)/w(0[1-9]|1[0-8])/([a-f0-9]{64})\.json\.gz",name)
+            require(status=="A" and match is not None,"VERIFIED_HISTORY_CAPTURE_CREATE_ONLY")
+            body=generated_blob(root,head,name,MAX_CORRECTED_CAPTURE)
+            corrected_count+=1;corrected_bytes+=len(body)
+            corrected_decoded+=audit_decoded_size(body,True,MAX_HISTORY_RECORD)
+            require(corrected_count<=MAX_CORRECTED_CAPTURES and corrected_bytes<=MAX_CORRECTED_CAPTURE_TOTAL
+                and corrected_decoded<=MAX_CORRECTED_CAPTURE_DECODED,"VERIFIED_HISTORY_CAPTURE_TOTAL_CAP")
+        elif name.startswith("data/history-admission-v1/"):
+            match=re.fullmatch(r"data/history-admission-v1/(inputs|runs)/([a-f0-9]{64})(\.json(?:\.gz)?)",name)
+            require(status=="A" and match is not None
+                and (match.group(1)=="inputs" or match.group(3)==".json.gz"),"HISTORY_ADMISSION_CREATE_ONLY")
+            compressed=match.group(3)==".json.gz"
+            limit=MAX_HISTORY_INPUT if match.group(1)=="inputs" and compressed else MAX_HISTORY_RECORD if compressed else MAX_HISTORY_MANIFEST
+            body=generated_blob(root,head,name,limit)
+            require(sha(body)==match.group(2),"HISTORY_ADMISSION_FILENAME_HASH")
+            history_count+=1;history_bytes+=len(body)
+            history_decoded+=audit_decoded_size(body,compressed,MAX_HISTORY_RECORD)
+            require(history_count<=MAX_HISTORY_FILES and history_bytes<=MAX_HISTORY_BYTES
+                and history_decoded<=MAX_HISTORY_DECODED,"HISTORY_ADMISSION_TOTAL_CAP")
         elif name.startswith("data/classic-r0-shadow/"):
             if name=="data/classic-r0-shadow/latest.json":
                 require(status in {"A","M"},"CLASSIC_SHADOW_POINTER_REQUIRED")
@@ -143,7 +216,8 @@ def sealed(root,receipt,env):
         names=git(root,"diff","--name-only","-z",source,head).decode().split("\0")
         allowed=("output/data/","data/cache/","data/weekly-adaptive-audit/","data/forward/","data/history/",
                  "data/verification/","data/shadow/","data/offers/","data/outcomes/",
-                 "data/current-classic/","data/classic-r0-shadow/")
+                 "data/current-classic/","data/classic-r0-shadow/",
+                 "data/current-classic-verified-history/","data/history-admission-v1/")
         require(all(not name or name.startswith(allowed) for name in names),"GENERATED_COMMIT_CHANGED_SOURCE")
         classic_generated(root,source,head)
     result=dict(schema_version=VERSION+"-published",**identity,published_head_sha=head,output=inventory(root))

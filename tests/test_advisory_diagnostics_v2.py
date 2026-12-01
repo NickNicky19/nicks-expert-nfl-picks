@@ -19,6 +19,7 @@ import build
 import classic_model_v2 as model
 import compare_lines as compare
 import verify
+import retained_presence_source as retained
 
 
 class DiagnosticContractTests(unittest.TestCase):
@@ -96,8 +97,9 @@ class DiagnosticContractTests(unittest.TestCase):
                 self.assertFalse(compare.scorable(dict(row,**{key:value})))
 
     def test_current_profile_refuses_legacy_parity_without_exact_inputs(self):
-        data=dict(execution_model=model.contract(ROOT))
-        result=verify.current_profile_status(data,root=ROOT)
+        with retained.engine_root() as historical:
+            data=dict(execution_model=model.contract(historical))
+            result=verify.current_profile_status(data,root=historical)
         self.assertEqual(result['status'],'NOT_EVALUATED_CURRENT_MODEL_INPUT_CLOSURE_REQUIRED')
         self.assertIs(result['numerical_parity_passed'],False)
         self.assertEqual(result['provider_requests'],0)
@@ -106,11 +108,10 @@ class DiagnosticContractTests(unittest.TestCase):
             verify.current_profile_status({'execution_model':{'model':'unknown'}},root=ROOT)
 
     def test_current_source_cannot_be_aliased_or_corrupted_into_legacy_success(self):
-        data=dict(execution_model=model.contract(ROOT))
+        data=dict(execution_model=retained.descriptor())
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory)
-            for name in model.ENGINE:
-                p=root/name;p.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(ROOT/name,p)
+            retained.copy_engine(root)
             altered=root/'pull/scoring.py'
             raw=altered.read_bytes();altered.write_bytes(b'!'+raw[1:])
             with self.assertRaisesRegex(ValueError,'UNRECOGNIZED_CLASSIC_CURRENT_SOURCE'):
@@ -119,8 +120,7 @@ class DiagnosticContractTests(unittest.TestCase):
     def test_current_verifier_writes_honest_non_success_receipt_without_provider_calls(self):
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory)
-            for name in model.ENGINE:
-                p=root/name;p.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(ROOT/name,p)
+            retained.copy_engine(root)
             path=root/'output/data/week.json'
             path.parent.mkdir(parents=True)
             path.write_text(json.dumps(dict(season=2099,week=1,execution_model=model.contract(root))))

@@ -334,7 +334,7 @@ class V4ConsumerTests(unittest.TestCase):
             self.assertEqual(calls,[])
         with tempfile.TemporaryDirectory()as d:
             root=Path(d)
-            for name in v4.CURRENT_CODE_FILES|{f.HISTORICAL_POLICY_PATH}:
+            for name in f.current_code_files(ROOT)|{'tools/weekly_public_feed_v4.py',f.HISTORICAL_POLICY_PATH}:
                 target=root/name;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes((ROOT/name).read_bytes())
             path=root/'pull/scoring.py';raw=path.read_bytes();path.write_bytes(b'!'+raw[1:])
             with self.assertRaisesRegex(f.FeedError,'V4_CURRENT_ENGINE_SOURCE'):v4.policy_check(p,root=root,now=NOW)
@@ -369,7 +369,7 @@ class V4ScopeWitnessTests(unittest.TestCase):
         if witness_change:witness_change(witness)
         with tempfile.TemporaryDirectory()as d:
             root=Path(d)
-            for name in v4.CURRENT_CODE_FILES|{f.HISTORICAL_POLICY_PATH}:
+            for name in f.current_code_files(ROOT)|{'tools/weekly_public_feed_v4.py',f.HISTORICAL_POLICY_PATH}:
                 target=root/name;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes((ROOT/name).read_bytes())
             path=root/'output/data/week.json';path.parent.mkdir(parents=True);path.write_bytes(f.canonical(witness))
             def git(*args):return subprocess.check_output(['git','-C',d,*args],stderr=subprocess.DEVNULL)

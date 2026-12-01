@@ -1,0 +1,58 @@
+{
+  "alpha_settings": [
+    0,
+    0.5,
+    1
+  ],
+  "files": [
+    {
+      "bytes": 27092,
+      "path": "tools/matchup_strength_study_v1.py",
+      "sha256": "1383244a57979936a79e60c4cf0c52643b1b95d37661547314c8752fe04078f9"
+    },
+    {
+      "bytes": 9369,
+      "path": "tests/test_matchup_strength_study_v1.py",
+      "sha256": "ce75677f6003b0bca777c6f117725b0eb92ca3f392c353674fe7f91992e282fc"
+    },
+    {
+      "bytes": 5598,
+      "path": "docs/matchup-strength-v1/PREREGISTRATION_V1.json",
+      "sha256": "af4ad8ee3e542604c235d46ef94ee207afc0675538b89cf9c0d6d37ba1b93dfd"
+    },
+    {
+      "bytes": 1510,
+      "path": "docs/matchup-strength-v1/TECHNICAL_PROTOCOL_V1.json",
+      "sha256": "08fafa685a2fd6d9ee9da47d750e76aa342c098b6169459debbe8d1b628a0d43"
+    },
+    {
+      "bytes": 8514,
+      "path": "pull/matchup.py",
+      "sha256": "817243596feeb0d453dbaf315a324b5376c51f0c7d8e2649c0e00b26e47d764c"
+    },
+    {
+      "bytes": 29086,
+      "path": "pull/history_admission_v1.py",
+      "sha256": "4808f37dfdb290a91014cdd9ac548a2a98ec1b9853e62228f0a0463517e53066"
+    },
+    {
+      "bytes": 11535,
+      "path": "pull/scoring.py",
+      "sha256": "2f99a10341024de523853d71011737d40b88edde1781bb45d2b9dadf5ae617a9"
+    },
+    {
+      "bytes": 21253,
+      "path": "pull/grade.py",
+      "sha256": "59b1c6b0044c8571f5695b178ede5469b34e6db77c46a75eb98b7780cd184d1e"
+    }
+  ],
+  "frozen_at_UTC": "2026-12-01T19:14:10.319798+00:00",
+  "historical_W12": "Already exposed; future grading is descriptivecounterfactual only.",
+  "new_fits": 0,
+  "new_issued_forecasts": 0,
+  "new_target_grades_inspected": 0,
+  "schema_version": "website-matchup-strength-executable-freeze-v1",
+  "source_formula": "ProductionMatchups; unchanged ratio,shrinkage,clip,round.",
+  "tests_passed": 12,
+  "timing_limit": "Dependencies are concurrently developed by retainedwebsiteowner; any later correctness repair needs a separately bound source version, not outcome-driven retuning."
+}

@@ -48,3 +48,7 @@ jobs:
           node --check output/stat-point-mae-v2.js
           node tests/test-mae-display.cjs
           node tests/test-weekly-primary-forecast.cjs
+      - name: Exact displayed-selection attribution
+        run: |
+          node --check output/displayed-selection-attribution-v1.js
+          node tests/test-displayed-selection-attribution.cjs

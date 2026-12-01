@@ -1,0 +1,24 @@
+{
+  "bootstrap": {
+    "cluster": "NFL game; preserve all paired rows/books inside sampled game",
+    "draws": 1000,
+    "estimator": "Row-weighted mean absolute-error difference candidate minus control; resample games equally with replacement",
+    "fewer_than_two_games": "NOT_ESTIMABLE",
+    "interval": "95percent descriptive percentile interval",
+    "replicates_are_not_new_games": true,
+    "seed": 20261201
+  },
+  "counterfactual_selector_interface": "replay_counterfactual_boards invokes actual weekly_selected_rankings.prepare, preserving each arm own prior started-game rows/picks/occupied slots; raw ranker source labels refer only to supplied counterfactual board and are wrapped with exact arm identity.",
+  "first_six": {
+    "fewer_than_six": "NO_TICKET",
+    "later_rankings": "Separate snapshots; no leg replacement",
+    "primary": "First6 of existing ordered UNDER list; one immutable preslate snapshot",
+    "whole_ticket": "All six hits required; unknown/push/void reported separately"
+  },
+  "new_evaluation_grades_inspected": 0,
+  "no_new_release_threshold": "Practical promotion tolerance remains unestablished; all strength experiments SHADOW.",
+  "parent_preregistration_sha256": "af4ad8ee3e542604c235d46ef94ee207afc0675538b89cf9c0d6d37ba1b93dfd",
+  "raw_provider": "Literal saved provider projection where present; fallback never relabeled provider.",
+  "registered_at_UTC": "2026-12-01T19:08:37.017856+00:00",
+  "schema_version": "website-matchup-strength-technical-protocol-v1"
+}

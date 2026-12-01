@@ -19,6 +19,25 @@ import time
 from classic_model_v2 import MODEL, ORIGINAL_MODEL, ORIGINAL_SOURCE, ENGINE, SHADOW_PROCEDURE, PREVIOUS_MODEL, CACHE, contract
 from classic_source_replay_v1 import Inputs
 
+CORRECTED_HISTORY_MODEL = "sleeper-matchup-classic-verified-history-v3"
+
+
+def execution_profile(model=MODEL):
+    """Select one closed source profile explicitly; never infer a fallback."""
+    if model == MODEL:
+        import classic_model_v2 as profile
+    elif model == CORRECTED_HISTORY_MODEL:
+        import classic_model_v3 as profile
+    else:
+        raise ValueError("UNKNOWN_CLASSIC_CURRENT_PROFILE")
+    return profile
+
+
+def current_contract(root, model=MODEL):
+    # Keep the existing v2 entry point/default contract unchanged for its callers.
+    return contract(root) if model == MODEL else execution_profile(model).contract(root)
+
+
 PROCEDURE = SHADOW_PROCEDURE
 MAX_COPY_BYTES = 512 << 20
 MAX_COPY_FILES = 20000
@@ -72,9 +91,9 @@ def export_original_state(repository,target):
         path=Path(target)/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(raw)
     if not count:raise ValueError('ORIGINAL_STATE_OBJECTS_REQUIRED')
 
-def seed(source, run, repository, prior_r0=None):
+def seed(source, run, repository, prior_r0=None, *, model=MODEL):
     source, run = Path(source).resolve(), Path(run).resolve()
-    current = contract(source)
+    current = current_contract(source, model)
     if run.exists() or run.is_relative_to(source): raise ValueError("FRESH_PRIVATE_RUN_ROOT_REQUIRED")
     if prior_r0 is None and (source/'data/classic-r0-shadow/latest.json').exists():
         pointer=json.loads((source/'data/classic-r0-shadow/latest.json').read_bytes())
@@ -102,7 +121,7 @@ def seed(source, run, repository, prior_r0=None):
     originals = {name: original_blob(repository, name) for name in names}
     run.mkdir(mode=0o700, parents=True)
     before = run / "before"
-    for lane in ["output/data", "data/cache"]:
+    for lane in ["output/data", "data/cache", "data/history-admission-v1"]:
         copy_tree(source / lane, before / lane)
     (run/'BEFORE.json').write_bytes(canonical(inventory(before)))
     for label in ["original", "current"]:
@@ -137,7 +156,7 @@ def seed(source, run, repository, prior_r0=None):
 
 def inventory(root):
     value={};total=0
-    for lane in ['output/data','data/cache']:
+    for lane in ['output/data','data/cache','data/history-admission-v1']:
         base=Path(root)/lane
         if base.is_symlink():raise ValueError('STATE_SYMLINK')
         for path in sorted(base.rglob('*'))if base.exists()else[]:
@@ -158,7 +177,7 @@ def confined(path,root):
         if parent==root.parent:break
         if parent.is_symlink():raise ValueError('OUTPUT_PATH_SYMLINK')
 
-def worker(root, directory, phase, mode):
+def worker(root, directory, phase, mode, *, model=MODEL):
     root = Path(root).resolve()
     sys.path[:0] = [str(root / "pull"), str(root / "tools")]
     import build
@@ -171,7 +190,7 @@ def worker(root, directory, phase, mode):
     if phase == "record":
         hashes = reliability.engine_hashes(root)  # strict original code profile
     else:
-        contract(root)  # strict eight-file corrected profile
+        current_contract(root, model)  # exact selected versioned source profile
     allowed=[]
     if phase=='extend':
         parent=json.loads((root.parent/'original/WORKER.json').read_bytes())
@@ -189,11 +208,14 @@ def worker(root, directory, phase, mode):
         stats=[row.get('stats',row)for row in rows.values()]
         return dict(rows=len(stats),fgm_present=sum('fgm'in row and row['fgm']is not None for row in stats),
                     fgm_normalized_zero=sum(row.get('fgm')==0 for row in stats))
-    def stats_trace(season,week,refresh):
+    def stats_trace(season,week,refresh,**kwargs):
         cache=build.CACHE if phase=='record'else build.CACHE/build.STATS_CACHE_VERSION
         cache_events.append(dict(season=season,week=week,refresh=refresh,
             cache_hit=(cache/f'stats_{season}_{week:02d}.json').exists()and not refresh))
-        rows=original_stats(season,week,refresh)
+        # The versioned current builder may preserve an existing native cache
+        # before refresh. Forward only the keywords actually supplied by that
+        # builder; the literal original still receives its original signature.
+        rows=original_stats(season,week,refresh,**kwargs)
         fgm_trace['stats'][str(season)+':'+str(week)]=summarize(rows);return rows
     def projection_trace(season,week):
         rows=original_projection(season,week)
@@ -201,7 +223,10 @@ def worker(root, directory, phase, mode):
     build.week_stats,build.projections=stats_trace,projection_trace
     try:
         with inputs.install(sources, [build, books, news]):
-            build.run()  # Exact deployed default: current/recent refresh only.
+            if phase != "record" and model == CORRECTED_HISTORY_MODEL:
+                execution_profile(model).run_builder(build)
+            else:
+                build.run()  # Exact deployed default: current/recent refresh only.
     finally:
         build.week_stats,build.projections=original_stats,original_projection
     inputs.qualified()
@@ -212,12 +237,12 @@ def worker(root, directory, phase, mode):
         if "execution_model" in board: raise ValueError("ORIGINAL_BOARD_CANNOT_INHERIT_CURRENT_MODEL")
         native, health = reliability.capture(board, meta, root, datetime.now(timezone.utc), hashes, mode=mode)
     else:
-        execution = contract(root)
-        bind_reference_origins(board,previous)
+        execution = current_contract(root, model)
+        bind_reference_origins(board, previous, model=model)
         board["execution_model"] = meta["execution_model"] = execution
         reliability.atomic_json(board_path, board); reliability.atomic_json(meta_path, meta)
-        native, health = reliability.capture_profile(board, meta, root, datetime.now(timezone.utc), model=MODEL, mode=mode)
-    result = dict(schema_version="classic-build-worker-v1", phase=phase, model=ORIGINAL_MODEL if phase == "record" else MODEL,
+        native, health = reliability.capture_profile(board, meta, root, datetime.now(timezone.utc), model=model, mode=mode)
+    result = dict(schema_version="classic-build-worker-v1", phase=phase, model=ORIGINAL_MODEL if phase == "record" else model,
                   source_inputs=provenance, native_receipt=str(native.relative_to(root)),
                   native_sha256=sha(native.read_bytes()), board_sha256=sha(board_path.read_bytes()),
                   completed_at=clock(), procedure=PROCEDURE, health=health)
@@ -227,38 +252,40 @@ def worker(root, directory, phase, mode):
     (root / "WORKER.json").write_bytes(canonical(result))
     return result
 
-def bind_reference_origins(board,previous):
+def bind_reference_origins(board,previous, *, model=MODEL):
     """Annotate origins after the unmodified builder, without changing forecasts."""
     if (previous.get('season'),previous.get('week'))!=(board['season'],board['week']):previous={}
     generated=datetime.fromisoformat(board['generated_at'].replace('Z','+00:00'))
     games={g['id']:g for g in board['games']}
     old_players={p['id']:p for p in previous.get('players',[])}
     old_games={g['id']:g for g in previous.get('games',[])}
+    known_models = {MODEL, PREVIOUS_MODEL, ORIGINAL_MODEL, CORRECTED_HISTORY_MODEL}
+    execution_profile(model)
     old_default=previous.get('execution_model',{}).get('model',ORIGINAL_MODEL)
-    if old_default not in {MODEL,PREVIOUS_MODEL,ORIGINAL_MODEL}:raise ValueError('UNKNOWN_INHERITED_REFERENCE_MODEL')
+    if old_default not in known_models:raise ValueError('UNKNOWN_INHERITED_REFERENCE_MODEL')
     def started(game):
         return game['state']!='pre'or datetime.fromisoformat(game['kickoff'].replace('Z','+00:00'))<=generated
     for player in board['players']:
         old=old_players.get(player['id'])
         inherited=old and old.get('game_id')==player['game_id']and started(games[player['game_id']])
-        origin=old.get('reference_model',old_default)if inherited else MODEL
-        if origin not in {MODEL,PREVIOUS_MODEL,ORIGINAL_MODEL}:raise ValueError('UNKNOWN_INHERITED_REFERENCE_MODEL')
+        origin=old.get('reference_model',old_default)if inherited else model
+        if origin not in known_models:raise ValueError('UNKNOWN_INHERITED_REFERENCE_MODEL')
         player['reference_model']=origin
     for game in board['games']:
         old=old_games.get(game['id'])
         inherited=old and old.get('ours')and started(game)
-        origin=old.get('reference_model',old_default)if inherited else MODEL
-        if origin not in {MODEL,PREVIOUS_MODEL,ORIGINAL_MODEL}:raise ValueError('UNKNOWN_INHERITED_REFERENCE_MODEL')
+        origin=old.get('reference_model',old_default)if inherited else model
+        if origin not in known_models:raise ValueError('UNKNOWN_INHERITED_REFERENCE_MODEL')
         game['reference_model']=origin
     players={p['id']:p for p in board['players']}
     for side in board['picks'].values():
         for item in side:item['reference_model']=players[item['player_id']]['reference_model']
 
-def run_pair(source, run, repository, *, mode="replay", prior_r0=None):
+def run_pair(source, run, repository, *, mode="replay", prior_r0=None, model=MODEL):
     if mode not in {"live", "replay"}: raise ValueError("CAPTURE_MODE")
     source, run = Path(source).resolve(), Path(run).resolve()
     deadline=time.monotonic()+PAIR_WALL_SECONDS
-    current = seed(source, run, repository, prior_r0)
+    current = seed(source, run, repository, prior_r0, model=model)
     script = Path(__file__).resolve()
     environment = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", GIT_OPTIONAL_LOCKS="0")
     # Each interpreter imports its own exact source and own module globals.
@@ -268,7 +295,7 @@ def run_pair(source, run, repository, *, mode="replay", prior_r0=None):
         child_env = dict(environment)
         if phase == "record": child_env["GITHUB_SHA"] = ORIGINAL_SOURCE
         if phase=='extend':copy_tree(run/'inputs/original',run/'inputs/current')
-        command = [sys.executable, "-B", str(script), "--worker", str(run / stage), "--inputs", str(run / "inputs" / stage), "--phase", phase, "--mode", mode]
+        command = [sys.executable, "-B", str(script), "--worker", str(run / stage), "--inputs", str(run / "inputs" / stage), "--phase", phase, "--mode", mode, "--model", model]
         with (run / (stage + ".log")).open("w") as log:
             remaining=deadline-time.monotonic()
             if remaining<=0:raise TimeoutError('PAIR_WALL_BUDGET')
@@ -291,7 +318,7 @@ def run_pair(source, run, repository, *, mode="replay", prior_r0=None):
     # Preserve incomplete work on any failure; no success marker before both
     # real captures exist. No refresh clock or replay clock can be supplied.
     result = dict(schema_version="classic-build-pair-v1", state="STAGED_PAIR_COMPLETE", mode=mode,
-                  model=MODEL, current_execution=current, original_model=ORIGINAL_MODEL,
+                  model=model, current_execution=current, original_model=ORIGINAL_MODEL,
                   original_engine_source=ORIGINAL_SOURCE, original_procedure=PROCEDURE,
                   original_source_inventory_sha256=sha((run/'ORIGINAL_SOURCE.json').read_bytes()),
                   original_cache_sha256=cache_digest(run/'original'),
@@ -320,7 +347,7 @@ def install_pair_outputs(source,run):
     import reliability
     source,run=Path(source).resolve(),Path(run).resolve()
     result=json.loads((run/'PAIR.json').read_bytes())
-    if result.get('state')!='STAGED_PAIR_COMPLETE' or result.get('current_execution')!=contract(source):raise ValueError('STAGED_PAIR_CONTRACT')
+    if result.get('state')!='STAGED_PAIR_COMPLETE' or result.get('current_execution')!=current_contract(source,result.get('model')):raise ValueError('STAGED_PAIR_CONTRACT')
     if inventory(source)!=json.loads((run/'BEFORE.json').read_bytes()):raise ValueError('SOURCE_DATA_CHANGED_SINCE_SEED')
     if sha((run/'inputs/current/INDEX.json').read_bytes())!=result['input_index_sha256']:raise ValueError('PAIR_INPUT_INDEX_CHANGED')
     if sha((run/'inputs/original/INDEX.json').read_bytes())!=result['original_input_index_sha256']:raise ValueError('ORIGINAL_OBSERVATIONS_CHANGED')
@@ -358,17 +385,18 @@ def install_pair_outputs(source,run):
     current_info=json.loads((run/'current/WORKER.json').read_bytes())
     confined(source/current_info['native_receipt'],source)
     immutable_copy(run/'current'/current_info['native_receipt'],source/current_info['native_receipt'])
-    for lane in ['data/cache/'+CACHE,'output/data']:
+    profile = execution_profile(result['model'])
+    for lane in ['data/cache/'+profile.CACHE, 'output/data', *getattr(profile, 'OUTPUT_LANES', ())]:
         root=run/'current'/lane
         for file in sorted(root.rglob('*'))if root.exists()else[]:
             if file.is_symlink():raise ValueError('STAGED_OUTPUT_SYMLINK')
             if not file.is_file():continue
             target=source/lane/file.relative_to(root)
             confined(target,source)
-            if 'grading-history'in target.parts:immutable_copy(file,target)
+            if 'grading-history'in target.parts or any(target.is_relative_to(source/p) for p in getattr(profile, 'OUTPUT_LANES', ())):immutable_copy(file,target)
             else:atomic_copy(file,target)
     reliability.atomic_json(source/'data/classic-r0-shadow/latest.json',dict(path=shadow.name+'/state',pair_sha256=sha((shadow/'PAIR.json').read_bytes())))
-    return dict(state='STAGED_OUTPUT_INSTALLED_LOCALLY',model=MODEL,original_shadow=shadow.relative_to(source).as_posix(),
+    return dict(state='STAGED_OUTPUT_INSTALLED_LOCALLY',model=result['model'],original_shadow=shadow.relative_to(source).as_posix(),
                 source_code_written=False,git_published=False,deployed=False)
 
 def immutable_copy(source,target):
@@ -402,15 +430,16 @@ def main():
     parser.add_argument("--original-repository", type=Path)
     parser.add_argument("--prior-r0-state", type=Path)
     parser.add_argument("--mode", required=True, choices=["live", "replay"])
+    parser.add_argument("--model", choices=(MODEL, CORRECTED_HISTORY_MODEL), default=MODEL)
     parser.add_argument('--install-staged-output',action='store_true')
     args = parser.parse_args()
     if args.worker:
         if not args.phase or not args.inputs: parser.error("Worker phase/inputs required")
-        value = worker(args.worker, args.inputs, args.phase, args.mode)
+        value = worker(args.worker, args.inputs, args.phase, args.mode, model=args.model)
     else:
         if not all([args.root, args.private_run_dir, args.original_repository]): parser.error("Source, original repository and fresh private run directory required")
         if args.install_staged_output:value=install_pair_outputs(args.root,args.private_run_dir)
-        else:value = run_pair(args.root, args.private_run_dir, args.original_repository, mode=args.mode, prior_r0=args.prior_r0_state)
+        else:value = run_pair(args.root, args.private_run_dir, args.original_repository, mode=args.mode, prior_r0=args.prior_r0_state, model=args.model)
     print(json.dumps(value, sort_keys=True))
 
 if __name__ == "__main__": main()

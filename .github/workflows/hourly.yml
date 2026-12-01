@@ -72,19 +72,20 @@ jobs:
           node --check output/stat-point-mae-v2.js
           node tests/test-mae-display.cjs
           node tests/test-weekly-primary-forecast.cjs
+          node tests/test-displayed-selection-attribution.cjs
       - name: Preserve original grading output
         if: steps.mode.outputs.mode == 'phase1'
         run: python tools/preserve_legacy.py
       - name: Run default original R0 then current model with qualified history acquisition
         id: pair
-        run: python tools/classic_build_pair_v1.py --root . --original-repository . --private-run-dir "$RUNNER_TEMP/classic-pair-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" --mode live
+        run: python tools/classic_build_pair_v1.py --root . --original-repository . --private-run-dir "$RUNNER_TEMP/classic-pair-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" --mode live --model sleeper-matchup-classic-verified-history-v3
       - name: Install validated data without changing source or old R0 caches
         id: install
-        run: python tools/classic_build_pair_v1.py --root . --original-repository . --private-run-dir "$RUNNER_TEMP/classic-pair-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" --mode live --install-staged-output
+        run: python tools/classic_build_pair_v1.py --root . --original-repository . --private-run-dir "$RUNNER_TEMP/classic-pair-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" --mode live --model sleeper-matchup-classic-verified-history-v3 --install-staged-output
       - name: Required integrity checks and pregame capture
         id: capture
         if: steps.mode.outputs.mode == 'phase1'
-        run: GITHUB_SHA="$(git rev-parse HEAD)" python tools/reliability.py --mode live --model sleeper-matchup-classic-presence-strict-v2
+        run: GITHUB_SHA="$(git rev-parse HEAD)" python tools/reliability.py --mode live --model sleeper-matchup-classic-verified-history-v3
 
       # The old verifier mixes network availability, diagnostics, and model warnings.
       # Required deterministic invariants are enforced above, not bypassed here.
@@ -135,10 +136,15 @@ jobs:
           PY
       - name: Prepare isolated provisional overlay (default R0)
         id: overlay
-        run: python tools/weekly_adaptive_overlay.py --root . --website-source-sha "$(git rev-parse HEAD)" --feed-policy config/weekly-derived-selected-policy-v14.json --feed-policy-sha256 1b13a4698a1c66fde5b0436b74bb8ba6b0c6d5f23a9c3743f4369afb9c26e39a
+        run: python tools/weekly_adaptive_overlay.py --root . --website-source-sha "$(git rev-parse HEAD)" --feed-policy config/weekly-derived-selected-policy-v15.json --feed-policy-sha256 7c910bba8ea4364291480d38034118d480095fbb4ef99dcb7a3d04543a6a3e46
       - name: Prepare independently typed MAE point display
         id: mae-display
         run: python tools/weekly_mae_display_v2.py --root . --website-source-sha "$(git rev-parse HEAD)" --policy config/weekly-mae-display-source-policy-v2.json --policy-sha256 aa5ceb748273e421cf61ad3d9d257df24fd468275344c503b157d1b46c5e616c
+      - name: Freeze the registered weekly reference without replacing earlier tickets
+        id: weekly
+        run: python tools/weekly_comparison_v1.py --root . capture > "$RUNNER_TEMP/weekly-comparison-capture.json"
+      - name: Append qualified weekly grades and expected-versus-issued records
+        run: python tools/weekly_comparison_v1.py --root . grade > "$RUNNER_TEMP/weekly-comparison-grade.json"
       - name: Commit validated data and immutable receipts
         id: commit
         run: |
@@ -149,13 +155,40 @@ jobs:
           git add output/data data/cache
           if [ -d data/weekly-adaptive-audit ]; then git add data/weekly-adaptive-audit; fi
           if [ -d data/weekly-mae-display-audit ]; then git add data/weekly-mae-display-audit; fi
-          for dir in data/forward data/history data/current-classic data/classic-r0-shadow; do
+          for dir in data/forward data/history data/current-classic data/classic-r0-shadow data/current-classic-verified-history data/history-admission-v1; do
             if [ -d "$dir" ]; then git add "$dir"; fi
           done
           if ! git diff --cached --quiet; then
             git commit -m "Scheduled update (${{ steps.mode.outputs.mode }})"
             git push origin HEAD:main
           fi
+      - name: Read back the immutable weekly reference from the published revision
+        id: weekly-proof
+        continue-on-error: true
+        env:
+          WEEKLY_CAPTURE: ${{ runner.temp }}/weekly-comparison-capture.json
+          WEEKLY_PROOF_ROOT: ${{ runner.temp }}/weekly-comparison-proof
+        run: |
+          python - <<'PYWEEKLY'
+          import json, os, subprocess, sys
+          from pathlib import Path
+          sys.path.insert(0, 'tools')
+          import weekly_comparison_v1 as weekly
+          capture = json.loads(Path(os.environ['WEEKLY_CAPTURE']).read_bytes())
+          if capture.get('packet_path'):
+              head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+              proof = weekly.seal_reference('.', capture['packet_path'], head, proof_root=os.environ['WEEKLY_PROOF_ROOT'])
+              print(json.dumps(proof, sort_keys=True))
+          else:
+              print(json.dumps({'state':'NO_NEW_REGISTERED_REFERENCE', 'capture':capture}, sort_keys=True))
+          PYWEEKLY
+      - name: Retain weekly server-proof metadata in this existing writer run
+        uses: actions/upload-artifact@v4
+        with:
+          name: weekly-comparison-proof-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/weekly-comparison-proof/*.json
+          if-no-files-found: ignore
+          retention-days: 30
       - name: Bind the published data head and complete output inventory
         run: python tools/publication_guard_v1.py sealed --receipt "$RUNNER_TEMP/publication-fence-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.json"
       - uses: actions/configure-pages@v5

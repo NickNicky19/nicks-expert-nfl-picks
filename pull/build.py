@@ -22,6 +22,7 @@ import news
 from matchup import Matchups
 import scoring
 import sources
+import history_admission_v1 as history_admission
 
 ROOT = Path(__file__).resolve().parent.parent
 CACHE = ROOT / "data" / "cache"
@@ -65,26 +66,32 @@ def trim_stats(rows, *, source_context=None):
         s = r.get("stats") or {}
         kept = {k: scoring.retained_value(s[k]) for k in scoring.STAT_KEYS if k in s}
         if isinstance(r.get("stats"), dict):
+            pos = (r.get("player") or {}).get("position")
             original = {"player_id": r.get("player_id"), "team": r.get("team"),
-                        "opponent": r.get("opponent"), "stats": dict(kept)}
+                        "opponent": r.get("opponent"), "stats": dict(kept),
+                        **({"position":pos} if pos in ("QB","RB","WR","TE","K","DEF") else {})}
             kept["_presence"] = {"version": scoring.PRESENCE_VERSION, "kind": "actual",
                                  "sparse_contract": None,
                                  "source_context": source_context, "original_row": original,
                                  "claim": "PRESENCE_RETAINED_ABSENCE_NOT_CERTIFIED_ZERO"}
             out[r["player_id"]] = {"team": r.get("team"), "opp": r.get("opponent"), "stats": kept}
             pos = (r.get("player") or {}).get("position")
-            if pos in ("K", "DEF"):
+            if pos in ("QB", "RB", "WR", "TE", "K", "DEF"):
                 out[r["player_id"]]["pos"] = pos
     return out
 
 
-def week_stats(season, week, refresh):
+def week_stats(season, week, refresh, *, preserve_native=False):
     """Weekly stats, cached on disk. Recent weeks are refetched each run to pick up stat corrections."""
     path = CACHE / STATS_CACHE_VERSION / f"stats_{season}_{week:02d}.json"
     if path.exists() and not refresh:
         return json.loads(path.read_text())
-    data = trim_stats(sources.week_stats(season, week), source_context={
-        "adapter": "sleeper-week-stats-v1", "season": season, "week": week})
+    previous_native = history_admission.retain_native_cache_version(ROOT,path) if preserve_native and path.exists() else None
+    raw_rows = sources.week_stats(season, week)
+    data = trim_stats(raw_rows, source_context={
+        "adapter": "sleeper-week-stats-v1", "season": season, "week": week,
+        "observed_at_utc":now_utc().isoformat(),
+        **({"previous_native_cache":previous_native}if previous_native else {})})
     dump(path, data)
     return data
 
@@ -185,9 +192,7 @@ def projections(season, week):
 
 
 def played(entry):
-    s = entry["stats"]
-    return any(type(s.get(key)) in (int, float) and math.isfinite(s[key]) and s[key] > 0
-               for key in ("gp", "off_snp"))
+    return history_admission.played(entry)
 
 
 def build_history(weeks_by_key):
@@ -196,16 +201,20 @@ def build_history(weeks_by_key):
     for (season, week), rows in sorted(weeks_by_key.items()):
         for pid, entry in rows.items():
             if played(entry):
-                history[pid].append({"season": season, "week": week, "team": entry["team"], "opp": entry["opp"], "stats": entry["stats"]})
+                history[pid].append({"season": season, "week": week, "team": entry["team"], "opp": entry["opp"], "stats": entry["stats"],
+                    **({"history_admission":entry["_history_admission_v1"]} if "_history_admission_v1" in entry else {}),
+                    **({"history_membership":entry["_history_membership_v1"]} if "_history_membership_v1" in entry else {})})
     return history
 
 
-def defense_ranks(this_season_weeks, players):
+def defense_ranks(this_season_weeks, players, *, historical_membership=False):
     """For each defense and position: PPR points allowed per game, ranked 1 (most allowed, softest) to 32."""
     totals = defaultdict(lambda: defaultdict(float))  # (defense, pos) -> week -> points
     for week, rows in this_season_weeks.items():
         for pid, entry in rows.items():
-            pos = players.get(pid, {}).get("pos")
+            role = entry.get("_history_membership_v1", {})
+            pos = (role.get("position") or entry.get("pos") or players.get(pid, {}).get("pos")) if historical_membership else players.get(pid, {}).get("pos")
+            if historical_membership and entry.get("_history_membership_conflict_v1"):pos=None
             if pos and entry.get("opp") and played(entry):
                 value = scoring.ppr_points(entry["stats"])
                 if value is not None:
@@ -230,7 +239,7 @@ def matchup(ranks, opp, pos, weeks_played):
 # ---------------------------------------------------------------- props
 
 
-def player_props(player, proj, games, season, opp, mx):
+def player_props(player, proj, games, season, opp, mx, *, target_player_id=None):
     """Every prop for one player: our projection = Sleeper's projection x the matchup factor (see matchup.py).
     Only this season's games are used. The line starts as our estimate; apply_book swaps in a real line."""
     this = [g for g in games if g["season"] == season]
@@ -251,11 +260,20 @@ def player_props(player, proj, games, season, opp, mx):
         if base is None:
             continue
         factor, n_games = mx.factor(opp, player["pos"], key, season_avg)
+        factor_trace = mx.factor_trace(opp, player["pos"], key, season_avg) if hasattr(mx,"factor_trace") else None
+        target_binding = {"player_id":target_player_id,"season":season,"category":key,"position":player["pos"],
+            "opponent":opp,"target_average":season_avg,"known_history":values,
+            "eligible_games":len(this),"unknown_components":len(this)-len(values),
+            "factor_trace_sha256":history_admission.digest(factor_trace) if factor_trace else None}
+        binding_sha = mx.bind_target(target_binding) if hasattr(mx,"bind_target") else None
         adj = round(base * factor, 2)
         line = scoring.round_to_half(adj)
         prop = {
             "key": key, "line": line, "proj": projection, "adj": adj, "mf": factor, "mf_n": n_games, "lean": None,
             "source": "model" if projection is not None else "average",
+            "forecast_base":base, "forecast_base_source":"provider_projection" if projection is not None else "qualified_history_average",
+            "history_view_version":getattr(mx,"history_version","native-presence-strict-v3"),
+            "factor_binding_sha256":binding_sha,
             "over": sum(1 for x in values if x["v"] > line), "n": len(values), "values": values,
         }
         if key == "fpts":
@@ -332,12 +350,24 @@ def known_average(games, pos, *, half=False):
 SCORING_STATS = set(scoring.PPR) | {"pass_cmp", "pass_att", "rush_att", "rec_tgt", "idp_fum_rec"}
 
 
-def snap_share(games):
-    """Average share of the team's offensive snaps over his last 4 games played (None without snap data)."""
-    counts = [(scoring.component(g["stats"], "off_snp")["value"],
-               scoring.component(g["stats"], "tm_off_snp")["value"]) for g in games[-4:]]
-    shares = [snaps / total for snaps, total in counts if snaps is not None and total is not None and total > 0]
-    return round(statistics.mean(shares), 2) if shares else None
+def snap_share_evidence(games):
+    window=games[-4:]
+    rows=[dict(season=g["season"],week=g["week"],**scoring.snap_share_component(g["stats"]))for g in window]
+    conflicts=[r for r in rows if r["state"]=="PLAYER_TEAM_DEFINITION_OR_IDENTITY_CONFLICT"]
+    values=[r["value"]for r in rows if r["state"]=="KNOWN"]
+    value=None if conflicts else round(statistics.mean(values),2)if values else None
+    return {"schema_version":"snap-share-qualified-window-v1","value":value,
+        "state":"WITHHELD_DEFINITION_OR_IDENTITY_CONFLICT"if conflicts else "KNOWN_SUBSET"if values else "UNKNOWN",
+        "eligible_games":len(window),"known_games":len(values),"unknown_games":sum(r["state"]!="KNOWN"for r in rows),
+        "rows":rows,"rule":"Original last4 played games; no guessed/clamped counts. A demonstrated conflict withholds the window."}
+
+
+def snap_share(games, *, qualified=False):
+    """Retain legacy path; v3 explicitly rejects conflicting player/team counts."""
+    if qualified:return snap_share_evidence(games)["value"]
+    counts=[(scoring.component(g["stats"],"off_snp")["value"],scoring.component(g["stats"],"tm_off_snp")["value"])for g in games[-4:]]
+    shares=[snaps/total for snaps,total in counts if snaps is not None and total is not None and total>0]
+    return round(statistics.mean(shares),2)if shares else None
 
 
 def pick_candidates(entry):
@@ -388,6 +418,7 @@ def build_picks(entries, frozen_picks, started_games):
 def assemble(season, week, players, games, proj, history, ranks, weeks_played, previous, started, book, picks_lines, mx):
     """Every player's props for one week, plus the Top picks. Entries in games that already started come from
     `previous` unchanged, so nothing about a game moves after kickoff."""
+    qualified_history = getattr(mx,"history_version",None) == history_admission.MEMBERSHIP_VERSION
     prev_players = {p["id"]: p for p in previous.get("players", [])}
     game_of_team = {}
     for g in games:
@@ -404,7 +435,7 @@ def assemble(season, week, players, games, proj, history, ranks, weeks_played, p
             # Fill in display-only fields added after this entry was frozen (they describe past games only)
             this_games = [x for x in history.get(pid, []) if x["season"] == season]
             entry["log"] = game_log(p["pos"], this_games)
-            entry.setdefault("snap_share", snap_share(this_games))
+            entry.setdefault("snap_share", snap_share(this_games, qualified=qualified_history))
             if this_games:
                 entry.setdefault("avg_half", known_average(this_games, p["pos"], half=True))
             if proj.get(pid):
@@ -423,7 +454,7 @@ def assemble(season, week, players, games, proj, history, ranks, weeks_played, p
             continue  # nobody expects him to play
         if pr and pr.get("pts_ppr") is not None and pr["pts_ppr"] < 0.5 and this_n == 0:
             continue
-        props = apply_book(player_props(p, pr, hist, season, opp, mx), book.get(pid, {}), picks_lines.get(pid, {}))
+        props = apply_book(player_props(p, pr, hist, season, opp, mx, target_player_id=pid), book.get(pid, {}), picks_lines.get(pid, {}))
         if not props:
             continue
         entries.append({
@@ -434,7 +465,8 @@ def assemble(season, week, players, games, proj, history, ranks, weeks_played, p
             "proj_half": pr.get("pts_half_ppr") if pr else None,
             "proj": {k: v for k, v in (pr or {}).items() if k != "pts_ppr"},
             "games_this_season": this_n,
-            "snap_share": snap_share([x for x in hist if x["season"] == season]),
+            "snap_share": snap_share([x for x in hist if x["season"] == season],qualified=qualified_history),
+            **({"snap_share_evidence":snap_share_evidence([x for x in hist if x["season"] == season])} if qualified_history else {}),
             "avg_ppr": known_average([x for x in hist if x["season"] == season], p["pos"]),
             "avg_half": known_average([x for x in hist if x["season"] == season], p["pos"], half=True),
             "log": game_log(p["pos"], [x for x in hist if x["season"] == season]),
@@ -651,24 +683,24 @@ def depth_charts(espn_to_sleeper, by_name=None):
     return out
 
 
-def load_stats_through(season, last_week, refresh_from):
+def load_stats_through(season, last_week, refresh_from, *, preserve_native=False):
     """Last season plus this season's weeks 1..last_week."""
     weeks_by_key = {}
     for w in range(1, REGULAR_SEASON_WEEKS + 1):
-        weeks_by_key[(season - 1, w)] = week_stats(season - 1, w, refresh=refresh_from == 1)
+        weeks_by_key[(season - 1, w)] = week_stats(season - 1, w, refresh=refresh_from == 1,preserve_native=preserve_native)
     for w in range(1, last_week + 1):
-        weeks_by_key[(season, w)] = week_stats(season, w, refresh=w >= refresh_from)
+        weeks_by_key[(season, w)] = week_stats(season, w, refresh=w >= refresh_from,preserve_native=preserve_native)
     return weeks_by_key
 
 
-def point_in_time(weeks_by_key, season, week, players):
+def point_in_time(weeks_by_key, season, week, players, *, historical_membership=False):
     """History and defense ranks using only weeks strictly before `week` of `season`."""
     before = {k: v for k, v in weeks_by_key.items() if k[0] < season or (k[0] == season and k[1] < week)}
     this_season = {w: rows for (s, w), rows in before.items() if s == season}
-    return build_history(before), defense_ranks(this_season, players), len(this_season)
+    return build_history(before), defense_ranks(this_season, players, historical_membership=historical_membership), len(this_season)
 
 
-def run(refresh_all=False):
+def run(refresh_all=False, *, history_admission_version=None):
     state = sources.nfl_state()
     season = int(state["season"])
     week = int(state["week"]) if state.get("season_type") == "regular" else 1
@@ -678,11 +710,37 @@ def run(refresh_all=False):
     players, kdef = load_players()
     games = load_games(season, week)
     proj = projections(season, week)
-    weeks_by_key = load_stats_through(season, week - 1, refresh_from=1 if refresh_all else week - 2)
-    this_week_stats = week_stats(season, week, refresh=True)
-    history, ranks, weeks_played = point_in_time(weeks_by_key, season, week, players)
-    this_season = {w: rows for (s_, w), rows in weeks_by_key.items() if s_ == season and w < week}
-    mx = Matchups(this_season, {pid: p["pos"] for pid, p in players.items()})
+    weeks_by_key = load_stats_through(season, week - 1, refresh_from=1 if refresh_all else week - 2,
+        preserve_native=bool(history_admission_version))
+    this_week_stats = week_stats(season, week, refresh=True,preserve_native=bool(history_admission_version))
+    feature_weeks = weeks_by_key
+    history_descriptor = None
+    positions = {pid:p["pos"] for pid,p in players.items()}
+    if history_admission_version is not None:
+        if history_admission_version != history_admission.VERSION:
+            raise ValueError("UNRECOGNIZED_HISTORY_ADMISSION_VERSION")
+        observations, source_validation = history_admission.load_retained_int_observations()
+        membership, membership_sources = history_admission.load_retained_membership(weeks_by_key, forecast_season=season, forecast_week=week)
+        feature_cutoff = now_utc().isoformat()
+        feature_weeks, admission_audit = history_admission.reconcile_history(weeks_by_key, observations,
+            forecast_season=season, forecast_week=week, cutoff=feature_cutoff)
+        feature_weeks, membership_audit = history_admission.apply_membership(feature_weeks, membership,
+            forecast_season=season, forecast_week=week, cutoff=feature_cutoff,conflicts=membership_sources["conflicts"])
+        input_binding, coverage = history_admission.capture_feature_inputs(ROOT, weeks_by_key, feature_weeks,
+            season=season, week=week, cutoff=feature_cutoff, source_validation=source_validation,
+            admission_audit=admission_audit, membership_audit=membership_audit,
+            membership_sources=membership_sources, positions=positions)
+        history_descriptor = {"schema_version":history_admission.VERSION,"view_version":history_admission.MEMBERSHIP_VERSION,
+            "forecast_cutoff_utc":feature_cutoff,"source_index_sha256":history_admission.INDEX_SHA256,
+            "source_validation":source_validation,"feature_input":input_binding,
+            "admission_states":admission_audit["states"],"population_coverage":coverage["categories"]}
+    history, ranks, weeks_played = point_in_time(feature_weeks, season, week, players, historical_membership=bool(history_descriptor))
+    this_season = {w: rows for (s_, w), rows in feature_weeks.items() if s_ == season and w < week}
+    mx = Matchups(this_season, positions,
+        membership_mode="qualified_event_membership_v1" if history_descriptor else "legacy_current_roster",
+        history_version=history_admission.MEMBERSHIP_VERSION if history_descriptor else "native-presence-strict-v3",
+        cutoff=history_descriptor["forecast_cutoff_utc"] if history_descriptor else None,
+        season=season,input_binding=history_descriptor["feature_input"] if history_descriptor else None)
 
     previous = {}
     prev_path = OUT / "week.json"
@@ -753,6 +811,9 @@ def run(refresh_all=False):
         e["actual"] = {"stats": actual["stats"], "ppr": scoring.fantasy_points(actual["stats"], e["pos"]),
                        "half": scoring.fantasy_points(actual["stats"], e["pos"], half=True)} if actual and played(actual) else None
 
+    # Keep the earlier second-resolution clock for started-game freezing. This
+    # version's real issuance follows its microsecond feature cutoff and work.
+    if history_descriptor:now=now_utc().isoformat()
     data = {
         "generated_at": now,
         "season": season,
@@ -768,6 +829,10 @@ def run(refresh_all=False):
         "def_tiers": {"pts": scoring.PTS_ALLOWED, "yds": scoring.YDS_ALLOWED},
         "log_stats": LOG_STATS,
     }
+    if history_descriptor:
+        history_descriptor["factor_bundle"] = history_admission.retain_json(ROOT,
+            "data/history-admission-v1/runs",mx.explanation_bundle(),compress=True)
+        data["history_admission"] = history_descriptor
     dump(OUT / "week.json", data)
     dump(OUT / "future.json", future_weeks(season, week, entries, {**players, **kdef}, FREE_AGENTS))
     # The page polls this small file to tell when a new build is out

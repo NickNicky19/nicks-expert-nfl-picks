@@ -1,0 +1,142 @@
+{
+  "schema_version": "live-baseline-served-verification-v1",
+  "observed_at_utc": "2026-12-01T19:32:46.639298+00:00",
+  "website": "https://nicknicky19.github.io/nicks-expert-nfl-picks/#/props",
+  "input_commit": "eeb055285fb994f22ca4bd2d8766bd3db83f2328",
+  "source_commit": "ab10cbe2dd3e1d3dbd20fb6d54e45902a1e5cd6f",
+  "workflow_run": 46722322342,
+  "period": {
+    "season": 2026,
+    "week": 13,
+    "generated_at": "2026-12-01T19:06:46Z"
+  },
+  "live_model": "sleeper-matchup-classic-presence-strict-v2",
+  "live_policy": "selected-projection-gap-classic-presence-v2",
+  "live_policy_sha256": "551ee07861774ba2c90ad0e8097136c359807f92843dde5cd4b96ecffbe958ed",
+  "physical_readback": [
+    {
+      "path": "data/week.json",
+      "http_status": 200,
+      "started_at": "2026-12-01T19:31:14.305923+00:00",
+      "completed_at": "2026-12-01T19:31:14.722277+00:00",
+      "bytes": 4103779,
+      "sha256": "ad0f6c9b26d7d6050682b2e549b5962c87dde7aac41871828f72b1e53b4b619e",
+      "exact_native_bytes": true
+    },
+    {
+      "path": "data/weekly-selected-rankings.json",
+      "http_status": 200,
+      "started_at": "2026-12-01T19:31:14.748298+00:00",
+      "completed_at": "2026-12-01T19:31:14.960760+00:00",
+      "bytes": 474,
+      "sha256": "0119129878e11a265f0f86bf2b51f82f298af53c0082ebbd0b052eda27b47ec8",
+      "exact_native_bytes": true
+    },
+    {
+      "path": "data/weekly-selected-rankings/16168ecd85291a35aa9035f1075f2ca71f6f7b920b586877170648cd35232e84.json",
+      "http_status": 200,
+      "started_at": "2026-12-01T19:31:14.961110+00:00",
+      "completed_at": "2026-12-01T19:31:15.187785+00:00",
+      "bytes": 11920,
+      "sha256": "16168ecd85291a35aa9035f1075f2ca71f6f7b920b586877170648cd35232e84",
+      "exact_native_bytes": true
+    }
+  ],
+  "forecast_rows": {
+    "reference_points": 1491,
+    "anytime_td_probabilities": 198,
+    "all_prop_rows": 2118,
+    "not_a_research_pick_or_win_count": true
+  },
+  "effective_forecast_rows": 1689,
+  "top_pick_sources": {
+    "CURRENT_BASELINE": 24
+  },
+  "research_selected_rows": 0,
+  "browser": {
+    "mode": "DIRECT_PAGES_NETWORK",
+    "started_at": "2026-12-01T19:32:15.725Z",
+    "completed_at": "2026-12-01T19:32:18.038Z",
+    "status": "DIRECT_LIVE_BASELINE_VERIFIED",
+    "widths": [
+      {
+        "width": 320,
+        "document_width": 320,
+        "top_over_count": 12,
+        "top_under_count": 12,
+        "source_captions": [
+          "Current baseline fallback",
+          "Current baseline fallback"
+        ],
+        "body_has_per_pick_confidence": false
+      },
+      {
+        "width": 390,
+        "document_width": 390,
+        "top_over_count": 12,
+        "top_under_count": 12,
+        "source_captions": [
+          "Current baseline fallback",
+          "Current baseline fallback"
+        ],
+        "body_has_per_pick_confidence": false
+      },
+      {
+        "width": 1280,
+        "document_width": 1280,
+        "top_over_count": 12,
+        "top_under_count": 12,
+        "source_captions": [
+          "Current baseline fallback",
+          "Current baseline fallback"
+        ],
+        "body_has_per_pick_confidence": false
+      }
+    ],
+    "page_errors": [],
+    "external_services_blocked": true,
+    "representatives": [
+      {
+        "side": "over",
+        "player": "Jared Goff",
+        "player_id": "3163",
+        "game_id": "401873098",
+        "category": "pass_cmp",
+        "line": 20.5,
+        "book": "dk",
+        "value": 26.13,
+        "source": "CURRENT_BASELINE",
+        "model": "sleeper-matchup-classic-presence-strict-v2",
+        "product": "reference_point",
+        "rendered_card": "Jared Goff QB\nOver 20.5 Completions @ ATL\nDraftKings saved pregame line \u00b7 Current baseline fallback 26.1 \u00b7 over in 6 of 11 this season\n+\nSun 6:00 PM",
+        "source_caption": "Current baseline fallback"
+      },
+      {
+        "side": "under",
+        "player": "Dak Prescott",
+        "player_id": "3294",
+        "game_id": "401873108",
+        "category": "pass_yd",
+        "line": 259.5,
+        "book": "dk",
+        "value": 189.39,
+        "source": "CURRENT_BASELINE",
+        "model": "sleeper-matchup-classic-presence-strict-v2",
+        "product": "reference_point",
+        "rendered_card": "Dak Prescott QB\nUnder 259.5 Passing Yards @ SEA\nDraftKings saved pregame line \u00b7 Current baseline fallback 189.4 \u00b7 over in 8 of 12 this season\n+\nTue 1:15 AM",
+        "source_caption": "Current baseline fallback"
+      }
+    ],
+    "confidence_scope": [
+      "Top Picks use saved selected forecasts where available, with individually labeled current baseline fallbacks. They rank forecast-minus-sportsbook-line gaps using fixed category scales, for eligible players with established roles. Selections and lines are saved before kickoff and frozen afterward. These gaps are not win probabilities or expected returns. Without a validated new selection snapshot, the lists explicitly fall back to the current baseline picks. How it works"
+    ]
+  },
+  "served_app": {
+    "bytes": 370772,
+    "sha256": "bbf9c7d001214b693e1ba57d0c80c4f7a0a73fcc476444b9df4da1f3038adfe9",
+    "exact_prior_source_app_bytes": true
+  },
+  "correction_or_research_activation": false,
+  "new_attribution_panel_served": false,
+  "scope": "Direct live Pages physical bytes plus actual Chromium DOM at 320/390/1280. This verifies unchanged presence-strict-v2 baseline consumption; it does not deploy history-v3 or M3, authenticate offered quote clocks, or grade predictions."
+}

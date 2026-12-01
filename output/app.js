@@ -717,7 +717,7 @@ function syncGameFromSummary(id) {
   if (st) Object.assign(g, { state: st.state, detail: st.shortDetail || g.detail });
 }
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && S.data) { refreshMaeDisplayExpiry(); liveTick(); checkMeta(); }
+  if (!document.hidden && S.data) { refreshMaeDisplayExpiry(); liveTick(); checkMeta(); if (S.tab === "record") renderRecord(); }
 });
 
 async function checkMeta() {
@@ -739,6 +739,7 @@ function startWeeklyOverlay() {
   Promise.resolve().then(() => api.load(board, boardHash)).then(overlay => {
     if (S.data !== board || S.weeklyOverlayRequestBoard !== board || !S.weeklyOverlayReady) return;
     S.weeklyOverlay = overlay;
+    S.weeklyOverlayBoardHash = overlay?.boardHash || null;
     if (overlay && S.gameView) renderGame();
     else if (overlay && S.tab === "props") renderProps();
     if (overlay) startSelectedRankings(board, overlay, api);
@@ -828,7 +829,10 @@ globalThis.addEventListener("weekly-adaptive-overlay-ready", () => { startWeekly
 async function load() {
   S.data = await getJSON(`data/week.json?t=${Date.now()}`);
   S.weeklyOverlay = null; S.weeklyOverlayReady = false;
-  S.selectedRankings = null;
+  S.selectedRankings = null; S.selectedRankingsHash = null;
+  S.displayedAttribution = null; S.displayedAttributionRequest = null;
+  if (S.displayedAttributionTimer != null) globalThis.clearTimeout(S.displayedAttributionTimer);
+  S.displayedAttributionTimer = null;
   if (S.maeExpiryTimer != null) globalThis.clearTimeout(S.maeExpiryTimer);
   S.maeExpiryTimer = null;
   S.maeDisplay = null; S.maeBodyHash = null; S.maeRequestBoard = null; S.maeTargets = new Set();
@@ -1110,13 +1114,13 @@ function progress(st, line, dir, key) {
 
 // Shared with the serialized writer; fixed descriptive gap policy, no fitting.
 function isClassicBaseline(model) {
-  return ["sleeper-matchup-classic-fg-identity-v1", "sleeper-matchup-classic-presence-strict-v2"].includes(model);
+  return ["sleeper-matchup-classic-fg-identity-v1", "sleeper-matchup-classic-presence-strict-v2", "sleeper-matchup-classic-verified-history-v3"].includes(model);
 }
 
 function selectedRankingPolicy(board = S.data) {
   const original = {"version":"selected-projection-gap-v1","top_n":12,"minimum_score":0.35,"minimum_games":2,"minimum_snap_share":0.5,"minimum_projected_ppr":{"QB":10,"RB":6,"WR":6,"TE":6},"projection_line_ratio":[0.4,2.5],"categories":{"pass_yd":{"lean":8,"scale":30,"minimum_line":150.5},"pass_td":{"lean":0.15,"scale":0.6,"minimum_line":0.5},"pass_cmp":{"lean":0.8,"scale":2.5,"minimum_line":12.5},"pass_att":{"lean":1,"scale":3,"minimum_line":20.5},"pass_int":{"lean":0.12,"scale":0.5,"minimum_line":0.5},"rush_yd":{"lean":4,"scale":12,"minimum_line":15.5},"rush_att":{"lean":0.8,"scale":3,"minimum_line":6.5},"rec":{"lean":0.3,"scale":1.2,"minimum_line":1.5},"rec_yd":{"lean":4,"scale":12,"minimum_line":15.5},"rush_rec_yd":{"lean":5,"scale":15,"minimum_line":25.5}},"unavailable":["Out","IR","PUP","Suspended","NA","Doubtful","COV","DNR"],"fallback":"same-opportunity R0 reference; unavailable is never zero","meaning":"descriptive scaled forecast gap, not win probability or EV","tie_order":["absolute_score_desc","game_id","player_id","category"]};
   return isClassicBaseline(board.execution_model?.model) ? {...original,
-    version:board.execution_model?.model === "sleeper-matchup-classic-presence-strict-v2" ? "selected-projection-gap-classic-presence-v2" : "selected-projection-gap-classic-v1",fallback:"same-opportunity reference identified by forecast_source and model_version; unavailable is never zero"} : original;
+    version:["sleeper-matchup-classic-presence-strict-v2", "sleeper-matchup-classic-verified-history-v3"].includes(board.execution_model?.model) ? "selected-projection-gap-classic-presence-v2" : "selected-projection-gap-classic-v1",fallback:"same-opportunity reference identified by forecast_source and model_version; unavailable is never zero"} : original;
 }
 
 function rankingCanonical(value) {
@@ -1198,7 +1202,7 @@ async function validateSelectedRankings(doc, pointer, board, overlay) {
       || pointer.path !== 'weekly-selected-rankings/' + pointer.sha256 + '.json'
       || !Number.isInteger(pointer.bytes) || pointer.bytes<1 || pointer.bytes>262144) throw Error('Ranking closed fields');
   const prepared=clock(doc.prepared_at),published=clock(pointer.published_at);
-  if (!doc || doc.schema_version !== 'weekly-selected-rankings-v1' || doc.policy_sha256 !== (board.execution_model?.model === 'sleeper-matchup-classic-presence-strict-v2' ? '551ee07861774ba2c90ad0e8097136c359807f92843dde5cd4b96ecffbe958ed' : isClassicBaseline(board.execution_model?.model) ? 'd56088350b8adf123816e4162e868aaecfd9e5181cd2f0780bb1053bd135e72f' : 'e8cebeadaa5debd04c06cad9c19e72485618c0f43f29a9b4553122cfeeed0696')
+  if (!doc || doc.schema_version !== 'weekly-selected-rankings-v1' || doc.policy_sha256 !== (['sleeper-matchup-classic-presence-strict-v2', 'sleeper-matchup-classic-verified-history-v3'].includes(board.execution_model?.model) ? '551ee07861774ba2c90ad0e8097136c359807f92843dde5cd4b96ecffbe958ed' : isClassicBaseline(board.execution_model?.model) ? 'd56088350b8adf123816e4162e868aaecfd9e5181cd2f0780bb1053bd135e72f' : 'e8cebeadaa5debd04c06cad9c19e72485618c0f43f29a9b4553122cfeeed0696')
       || rankingCanonical(doc.policy) !== rankingCanonical(policy) || doc.season !== board.season || doc.week !== board.week
       || pointer.schema_version !== 'weekly-selected-rankings-pointer-v1' || pointer.display_board_sha256 !== overlay.boardHash
       || doc.display_board_sha256 !== overlay.boardHash || doc.overlay_sha256 !== pointer.overlay_sha256
@@ -1260,8 +1264,9 @@ async function startSelectedRankings(board, overlay, api) {
     if (saved.hash !== pointer.sha256 || saved.bytes !== pointer.bytes || S.data !== board || S.weeklyOverlay !== overlay) return;
     const doc = await validateSelectedRankings(saved.value, pointer, board, overlay);
     if (S.data !== board || S.weeklyOverlay !== overlay) return;
-    S.selectedRankings = doc;
+    S.selectedRankings = doc; S.selectedRankingsHash = saved.hash;
     if (S.gameView) renderGame(); else if (S.tab === 'props') renderProps();
+    else if (S.tab === 'record' && typeof renderRecord === 'function') renderRecord();
   } catch (_) { /* Explicit R0 Top fallback; selected forecasts remain visible. */ }
 }
 
@@ -3097,10 +3102,52 @@ function mountOriginalSideRecord() {
   } else host.textContent = "Original category-by-side archive history is unavailable. Existing recorded results retain their original labels.";
 }
 
+// Grading evidence is shown only for the exact validated typed display list.
+// This reader never changes the archive, forecasts, rankings or grade records.
+function displayedSelectionAttributionContext() {
+  if (!S.data || !S.selectedRankings || !S.selectedRankingsHash || !S.weeklyOverlayBoardHash) return null;
+  return {board:S.data, ranking:S.selectedRankings, boardHash:S.weeklyOverlayBoardHash,
+    rankingHash:S.selectedRankingsHash, policyHash:S.selectedRankings.policy_sha256,
+    visible:{over:visibleTopPicks("over"), under:visibleTopPicks("under")}, now:Date.now()};
+}
+
+function startDisplayedSelectionAttribution() {
+  const api = globalThis.DisplayedSelectionAttributionV1, transport = globalThis.WeeklyAdaptiveOverlay;
+  const context = displayedSelectionAttributionContext();
+  if (S.tab !== "record" || !context || typeof api?.load !== "function" || typeof transport?.bound !== "function") return;
+  const board = context.board, ranking = context.ranking, hash = context.rankingHash;
+  const request = S.displayedAttributionRequest;
+  if (request?.board === board && request.ranking === ranking && request.hash === hash) return;
+  S.displayedAttributionRequest = {board, ranking, hash}; S.displayedAttribution = null;
+  api.load(context, transport, fetch).then(saved => {
+    if (S.data !== board || S.selectedRankings !== ranking || S.selectedRankingsHash !== hash
+      || S.weeklyOverlayBoardHash !== context.boardHash || S.displayedAttributionRequest?.ranking !== ranking) return;
+    S.displayedAttribution = saved;
+    if (S.tab === "record") renderRecord();
+  }).catch(() => { /* Missing or mismatched evidence leaves the archived record usable. */ });
+}
+
+function displayedSelectionAttributionHtml() {
+  const api = globalThis.DisplayedSelectionAttributionV1, saved = S.displayedAttribution;
+  const context = displayedSelectionAttributionContext();
+  if (!saved || !context || typeof api?.validate !== "function" || typeof api?.render !== "function") return "";
+  try {
+    const view = api.validate(saved.report, saved.pointer, context);
+    if (S.displayedAttributionTimer != null) globalThis.clearTimeout(S.displayedAttributionTimer);
+    const delay = api.nextExpiryDelay(context.ranking, context.now);
+    S.displayedAttributionTimer = delay === null ? null : globalThis.setTimeout(() => {
+      if (S.data === context.board && S.selectedRankings === context.ranking && S.tab === "record") renderRecord();
+    }, delay);
+    return api.render(view);
+  } catch (_) { return ""; }
+}
+
 function renderRecord() {
+  if (typeof startDisplayedSelectionAttribution === "function") startDisplayedSelectionAttribution();
+  const displayed = typeof displayedSelectionAttributionHtml === "function" ? displayedSelectionAttributionHtml() : "";
   const t = S.track;
   if (!t || !t.weeks.length) {
-    $("#main").innerHTML = `<h2>Track record</h2><div class="card note">Nothing graded yet.</div>`;
+    $("#main").innerHTML = `${displayed}<h2>Archived track record</h2><div class="card note">Nothing graded yet.</div>`;
     mountOriginalSideRecord();
     return;
   }
@@ -3121,8 +3168,8 @@ function renderRecord() {
     </details>`;
   }).join("");
   const nothing = graded(c.top_over) + graded(c.top_under) + graded(c.leans) === 0;
-  $("#main").innerHTML = `
-    <h2>Earlier recorded forecasts <small>${c.weeks} week${c.weeks === 1 ? "" : "s"}</small></h2><p class="note">Earlier saved forecasts are graded under their recorded statistical contract, with original issued reports preserved. Historical attribution comes from each saved record; missing model or policy identities remain unknown. These totals are not the performance record of the current baseline or newly selected methods.</p>
+  $("#main").innerHTML = `${displayed}
+    <h2>Earlier recorded forecasts <small>${c.weeks} week${c.weeks === 1 ? "" : "s"}</small></h2><p class="note">Earlier saved forecasts are graded under their recorded statistical contract, with original issued reports preserved. This section grades archived list membership, which may differ from the typed list displayed in Props. Historical attribution comes from each saved record; missing model or policy identities remain unknown. These totals are not the performance record of the current baseline or newly selected methods.</p>
     <p class="note">${t.grading_version ? `Statistical grading ${esc(t.grading_version)}: unresolved data and pushes are excluded from hit-rate denominators. Historical regrading is not new prospective evidence.` : "Legacy grading snapshot: these totals have not yet been rebuilt by the upgraded grader."} ${t.grading_version === "statistical-presence-strict-v5-20261106" ? "Unknown or absent required statistics remain unresolved. Older compacted source rows cannot prove whether an omitted value was zero or missing. Prior published reports and forecasts are preserved; a grading correction is not a forecasting improvement." : ""} ${t.grading_version === "statistical-presence-verified-int-v6-20261112" ? 'Interception outcomes for 2026 Weeks 5–9 use independently checked final passing box scores, including explicitly reported zeros. The original selections are unchanged; this is an outcome/denominator correction, not a forecasting improvement. <a href="data/verified-int-v1/index.json" target="_blank" rel="noopener">Case ledger and source versions</a>. Earlier grades remain preserved.' : ""} ${t.grading_version === "statistical-presence-verified-int-v7-20261112" ? 'Interception outcomes for 2026 Weeks 4–9 use independently checked final passing box scores and explicit zeros. Week 4 adds two losses; the Week 5–9 record remains 47–39/86. These are stored leans, with coverage reported separately, not full-board or prospective accuracy. Original selections and earlier grades are preserved; this corrects measurement, not forecasting. <a href="data/verified-int-v1/index-v2.json" target="_blank" rel="noopener">Versioned case ledger</a> · <a href="data/verified-int-v1/README.md" target="_blank" rel="noopener">Evidence and coverage</a>.' : ""} This is not a sportsbook-settled profit record.</p>
     <p class="note">Historical picks and results from before this edition was created came from <a href="https://github.com/joshuam0y/joshua-moy-expert-nfl-picks" target="_blank" rel="noopener">Joshua Moy's original project</a>. The forecasting code is retained as the original benchmark; statistical grading is versioned separately. Inherited historical picks are not new prospective forecasts from this edition.</p>
     ${nothing ? `<div class="card note" style="margin-bottom:10px">Grading started with week ${t.weeks[t.weeks.length - 1].week} of ${t.weeks[t.weeks.length - 1].season}. Only picks and leans saved before kickoff count, so this fills in as games go final. There's no backfill: Sleeper updates past weeks' projections after the games, so grading old weeks would look far better than it really is.</div>` : ""}

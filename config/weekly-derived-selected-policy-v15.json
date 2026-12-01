@@ -1,0 +1,198 @@
+{
+  "authority_kind": "AUTOMATED_REGISTERED_POLICY",
+  "current_execution": {
+    "capture_schema": "baseline-capture-classic-verified-history-v3",
+    "correction_kind": "verified-history-input-and-membership-v1",
+    "correction_of_model": "sleeper-matchup-classic-presence-strict-v2",
+    "correction_of_source": "ab10cbe2dd3e1d3dbd20fb6d54e45902a1e5cd6f",
+    "engine_sha256": {
+      "pull/books.py": "0b89744960136a4f2e594b61e6df754d357706d8c66a8ae359d8eb02bbfa53f8",
+      "pull/build.py": "2e21a75c016ad97597c3456c5ff7cdcc9e9926ab4e845f8da5673c5873143f55",
+      "pull/gamemodel.py": "2a2519a12ad4993da02ae6bdcdb6c86f2b5a6554ce93a702b550ecde17fb7d1f",
+      "pull/grade.py": "59b1c6b0044c8571f5695b178ede5469b34e6db77c46a75eb98b7780cd184d1e",
+      "pull/history_admission_v1.py": "1ff3dc1c320a8bccaa4fad0711aa84aa1313e11edc06371c0e351f0a1281a3b9",
+      "pull/history_source_anchors_v1.json": "0c416bafec3dd8a33150814f964323fd3703fea657f24b6a4e758d64c8838c5d",
+      "pull/matchup.py": "9c986ed1a96f0cc805a14a1778ad9c33f4b679367928236f0ba7b8a368da1118",
+      "pull/news.py": "17ce1b3b6b72694e6b543bd767e287c26a9d1f6dd5dba2de6c873543036842e9",
+      "pull/scoring.py": "2f99a10341024de523853d71011737d40b88edde1781bb45d2b9dadf5ae617a9",
+      "pull/sources.py": "36555cdbc55d73ba632d5adae1130288f4f532073857c642ac3ebc7e626b0061"
+    },
+    "grading_version": "statistical-presence-verified-int-v7-20261112",
+    "historical_feature_view": "verified-history-admission-v1",
+    "historical_source_index_sha256": "89d755d633f6d3e939b997c2ee7cf638c56be8f3f2ad263e0506d3fce58c1164",
+    "matchup_strength": 1,
+    "model": "sleeper-matchup-classic-verified-history-v3",
+    "normalized_stats_cache": "stat-keys-presence-strict-v3",
+    "original_shadow_model": "original_sleeper_matchup_baseline",
+    "original_shadow_procedure": "original-builder-default-refresh-v1",
+    "original_shadow_source": "89512ed952308dacc1f6a930915ddbcdccd460d9",
+    "schema_version": "weekly-classic-verified-history-execution-v3"
+  },
+  "engine_sha256": {
+    "pull/books.py": "0b89744960136a4f2e594b61e6df754d357706d8c66a8ae359d8eb02bbfa53f8",
+    "pull/build.py": "75bf99c55b5f2561a60a120c82db368ad3b996a8a64e9ab08828b586a9314419",
+    "pull/gamemodel.py": "2a2519a12ad4993da02ae6bdcdb6c86f2b5a6554ce93a702b550ecde17fb7d1f",
+    "pull/matchup.py": "15b1739b203e1757b0ebaefa3a6994034d56bb4a92a9e07572527ef1a90e914c",
+    "pull/news.py": "17ce1b3b6b72694e6b543bd767e287c26a9d1f6dd5dba2de6c873543036842e9",
+    "pull/scoring.py": "31672c10d526d591db8951157b0ecd669b4d02b412a75deec337618bff18dab2",
+    "pull/sources.py": "36555cdbc55d73ba632d5adae1130288f4f532073857c642ac3ebc7e626b0061"
+  },
+  "expected_categories": [
+    "anytime_td",
+    "pass_att",
+    "pass_cmp",
+    "pass_int",
+    "pass_td",
+    "pass_yd",
+    "rec",
+    "rec_yd",
+    "rush_att",
+    "rush_rec_yd",
+    "rush_yd"
+  ],
+  "human_approval": false,
+  "identity_scope_witnesses": [
+    {
+      "bytes": 2000122,
+      "commit": "dbf4a05de77e3abcd497125fa0cb0479ac4c327a",
+      "git_blob_sha1": "c55dd23406f238bae4a2a103a4659b924e7bd7a7",
+      "path": "output/data/week.json",
+      "schema_version": "weekly-identity-scope-git-witness-v1",
+      "sha256": "5997049de49551c2d0588336ea04cbf08ee89cae36f18bddfe50f60be7dc6faa"
+    }
+  ],
+  "jobs": {
+    "consume": "audit-weekly-export-v1",
+    "produce": "audit-weekly-produce-v1",
+    "restore": "audit-weekly-restore-v1"
+  },
+  "lab_public_policy_sha256": "34f76676acb2590a388446b9498896c12900255c1be3451687ab34bb1810651b",
+  "lab_recipe_registered_at_utc": "2026-11-02T21:45:08.099495+00:00",
+  "producer_policy_sha256": "f5b74b181934e26cb33a717897fdbfe10ddef5212f0dde80d0dac30759f06592",
+  "public_fields": [
+    "player_id",
+    "game_id",
+    "category",
+    "method_id",
+    "model_version",
+    "procedure_version",
+    "product",
+    "prediction_functional",
+    "forecast_value",
+    "horizon",
+    "source_cutoff_utc",
+    "issued_at",
+    "persistence_completed_at",
+    "kickoff_utc",
+    "valid_until_utc",
+    "selection_sha256",
+    "source_policy_sha256",
+    "query_source_sha256"
+  ],
+  "public_raw_or_model_weights": false,
+  "public_ref": "lab-state",
+  "public_roles": {
+    "anytime_td": [
+      "RB",
+      "WR",
+      "TE"
+    ],
+    "pass_att": [
+      "QB"
+    ],
+    "pass_cmp": [
+      "QB"
+    ],
+    "pass_int": [
+      "QB"
+    ],
+    "pass_td": [
+      "QB"
+    ],
+    "pass_yd": [
+      "QB"
+    ],
+    "rec": [
+      "RB",
+      "WR",
+      "TE"
+    ],
+    "rec_yd": [
+      "RB",
+      "WR",
+      "TE"
+    ],
+    "rush_att": [
+      "RB"
+    ],
+    "rush_rec_yd": [
+      "RB",
+      "WR",
+      "TE"
+    ],
+    "rush_yd": [
+      "RB"
+    ]
+  },
+  "publication_authority": {
+    "catalog_freezer_sha256": "6b2fbb371f7c1881beb473484a8d1e568409b4ccda93a0d049c5753e6d4a90cd",
+    "catalog_registration_rule": "DECLARED_EPOCH_METADATA_PROJECTION_ONLY_NO_VALUES_OR_RESELECTION",
+    "catalog_schema": "weekly-generic-future-producer-v1-selected-version-catalog",
+    "event": "workflow_dispatch",
+    "export_job": "audit-weekly-export-v1",
+    "public_ref": "lab-state",
+    "recipe_registration_sha256": "f5b74b181934e26cb33a717897fdbfe10ddef5212f0dde80d0dac30759f06592",
+    "repository": "NickNicky19/NFL-forecasting",
+    "run_attempt": 1,
+    "schema_version": "audit-weekly-publication-authority-v3",
+    "source_branch": "research/weekly-storage-probe-v1",
+    "source_sha": "dad58d459951bdb77ef852b8ca88860ffb0bce60",
+    "state": "ROOT_REGISTERED",
+    "workflow_path": ".github/workflows/lab.yml"
+  },
+  "r0_identities": [
+    "a21ccd21ad395da3487c5e084ab2865c54a357a191419cc4da9ce31c19f83660"
+  ],
+  "recipe_registration_sha256": "f5b74b181934e26cb33a717897fdbfe10ddef5212f0dde80d0dac30759f06592",
+  "registered_at_utc": "2026-12-01T19:40:52.546114+00:00",
+  "registration_id": "weekly-adaptive-release-v1",
+  "rights_authorities": [
+    "e88955f3bfb4496180851c803a17bd8b5a25f39df3bdcbf34458659bdcc49069"
+  ],
+  "schema_version": "weekly-derived-selected-policy-v4",
+  "source_policy_sha256": "e7f54213218031c978c766af7a1a3b22a57c2a424b51f62056742162154fe441",
+  "state": "ROOT_REGISTERED",
+  "static_registration_sha256": "e8e037a00a22d3e0e07e41ed5816f2374e8f162a7fa78ea8cc45888ed2e2f094",
+  "website_code_sha256": {
+    "config/release-mode.json": "02b5954e1b2c5139d683a2872262ad1e274df21120617d13fed3ee06a7605ce9",
+    "config/weekly-comparison-v1.json": "a61abd89416a75026c7bbf9670015aa1b0708e452544c409e64e71340801085c",
+    "output/app.js": "0f93bc372ab3866aef259ade2a0fc3a3f06bf0e2e5dedd0a6854c0292900943a",
+    "output/displayed-selection-attribution-v1.js": "68c4d2ed35fa360c9e02f9bd2d10612ea2a1018165bf4777307f87aad0400d21",
+    "output/index.html": "03d307a7ee5e426536944fc58e8bdfa5484d9b6fc453b862e38a6b60535e298b",
+    "output/weekly-adaptive-overlay.js": "e8df2cf8772088a56462d8833af39eda189d0215969dc40029ef1dda4bbd5478",
+    "pull/books.py": "0b89744960136a4f2e594b61e6df754d357706d8c66a8ae359d8eb02bbfa53f8",
+    "pull/build.py": "2e21a75c016ad97597c3456c5ff7cdcc9e9926ab4e845f8da5673c5873143f55",
+    "pull/gamemodel.py": "2a2519a12ad4993da02ae6bdcdb6c86f2b5a6554ce93a702b550ecde17fb7d1f",
+    "pull/grade.py": "59b1c6b0044c8571f5695b178ede5469b34e6db77c46a75eb98b7780cd184d1e",
+    "pull/history_admission_v1.py": "1ff3dc1c320a8bccaa4fad0711aa84aa1313e11edc06371c0e351f0a1281a3b9",
+    "pull/history_source_anchors_v1.json": "0c416bafec3dd8a33150814f964323fd3703fea657f24b6a4e758d64c8838c5d",
+    "pull/matchup.py": "9c986ed1a96f0cc805a14a1778ad9c33f4b679367928236f0ba7b8a368da1118",
+    "pull/news.py": "17ce1b3b6b72694e6b543bd767e287c26a9d1f6dd5dba2de6c873543036842e9",
+    "pull/scoring.py": "2f99a10341024de523853d71011737d40b88edde1781bb45d2b9dadf5ae617a9",
+    "pull/sources.py": "36555cdbc55d73ba632d5adae1130288f4f532073857c642ac3ebc7e626b0061",
+    "tools/classic_build_pair_v1.py": "0c1e1b59e188a25c2c21d89fc8516894bbccc6848de2db29b2a0316a0a711489",
+    "tools/classic_failure_v1.py": "b80f6adde87b0e9c18c1395d6c2608a4f64e8528d8ec571575c2094a5f1e4138",
+    "tools/classic_model_v1.py": "07f35d758266cc9faf7ad37427d4987161bd642e79919a0df2a0d7610da0b044",
+    "tools/classic_model_v2.py": "4491fc2c050b5ecbbabc03ca7a4429c86c71ef62a7d4d0ecb662115533d71010",
+    "tools/classic_model_v3.py": "9a8858cb9d374ad3535d2887a00edaa713707ea60c7c75530b0abbb770cb4f35",
+    "tools/classic_source_replay_v1.py": "00e84c810c96e9fc4e4a3e9f9ba3b76502edc51e1c02a36aa80ea5327bc879d6",
+    "tools/publication_guard_v1.py": "8ea4e77944824cc5de96f1e7bca9ee2cdf539ae394415136aec03281de39f919",
+    "tools/reliability.py": "1737e09d1c7a1b9b635a46d61362657278f2964957dec1ff80a4d2021879649d",
+    "tools/weekly_adaptive_overlay.py": "6835d58efa3ccc88cff57a0cd55abea349387c49902d3bedd4d57b92274918cb",
+    "tools/weekly_comparison_v1.py": "12d73a9a94b688ce17073eaaa8303644ad3bcb8a77454ced7544fbda75e27a9a",
+    "tools/weekly_public_feed.py": "723465ff6fd5c272ab08828c07d34e3516c31b67a3959f4d6db8c96957144c4d",
+    "tools/weekly_public_feed_v4.py": "b3515c61d7264f74e073ef9204a41e9f0829ff9cca973d8e4199d03d57acf575",
+    "tools/weekly_selected_rankings.py": "18c4f7387cdab5d7f37c0e9909024439e234adefce579cba1f1052cddc747dd5"
+  },
+  "workflow_sha256": "2e29390bb8bfc4ca9919618d9a1facd094e70496c58c09103f626bd38a850384"
+}

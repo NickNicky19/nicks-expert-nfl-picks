@@ -472,18 +472,29 @@ def historical_policy_v2(root=None):
 def current_execution_contract(root=None):
     import classic_model_v1 as classic
     import classic_model_v2 as presence
+    import classic_model_v3 as history_corrected
     root = Path(root) if root is not None else Path(__file__).resolve().parents[1]
     # Closed source dispatch; neither profile accepts changed bytes under an
-    # older identity. An unknown source must fail both exact manifests.
+    # older identity. An unknown source must fail every exact manifest.
     try:
         return classic.contract(root)
     except (OSError, ValueError):
-        return presence.contract(root)
+        try:
+            return presence.contract(root)
+        except (OSError, ValueError):
+            return history_corrected.contract(root)
 
 
 def current_code_files(root=None):
-    from classic_model_v2 import MODEL
-    return CURRENT_CODE_FILES | {"tools/classic_model_v2.py"} if current_execution_contract(root)["model"] == MODEL else CURRENT_CODE_FILES
+    from classic_model_v2 import MODEL as PRESENCE_MODEL
+    from classic_model_v3 import MODEL as HISTORY_MODEL
+    model = current_execution_contract(root)["model"]
+    if model == HISTORY_MODEL:
+        return CURRENT_CODE_FILES | {"tools/classic_model_v2.py", "tools/classic_model_v3.py",
+                                     "pull/history_admission_v1.py", "pull/history_source_anchors_v1.json",
+                                     "output/displayed-selection-attribution-v1.js", "tools/weekly_comparison_v1.py",
+                                     "config/weekly-comparison-v1.json"}
+    return CURRENT_CODE_FILES | {"tools/classic_model_v2.py"} if model == PRESENCE_MODEL else CURRENT_CODE_FILES
 
 
 def policy_check_v3(policy,*,root=None):

@@ -27,6 +27,7 @@ import weekly_adaptive_overlay as overlay
 import weekly_selected_rankings as ranking
 from test_grading_identity_v3 import fixture as grade_fixture
 from test_weekly_selected_rankings import fixture as ranking_fixture, make, NOW, PERSIST
+import retained_presence_source as retained
 
 
 def source_rows(stats):
@@ -135,7 +136,8 @@ class PresenceAuditTests(unittest.TestCase):
     def test_old_and_new_profiles_reject_crossed_sources_without_changing_old_identity(self):
         self.assertEqual(old_model.MODEL, 'sleeper-matchup-classic-fg-identity-v1')
         self.assertEqual(old_model.CACHE, 'stat-keys-fgm-v1')
-        self.assertEqual(model.contract(ROOT)['model'], model.MODEL)
+        with retained.engine_root() as historical:
+            self.assertEqual(model.contract(historical)['model'], model.MODEL)
         with self.assertRaisesRegex(ValueError, 'UNRECOGNIZED_CLASSIC_CURRENT_SOURCE'):
             old_model.contract(ROOT)
         with tempfile.TemporaryDirectory() as directory:
@@ -176,7 +178,7 @@ class PresenceAuditTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             receipt = ranking.write_public(previous, directory, reliability.atomic_json, clock=lambda: PERSIST)
             frozen_before = overlay.canonical(previous['picks'])
-            board['execution_model'] = model.contract(ROOT)
+            board['execution_model'] = retained.descriptor()
             doc['display_board_sha256'] = doc['canonical_board_sha256'] = overlay.digest(board)
             successor = make(board, doc, now='2031-10-25T18:00:00Z', previous=previous, previous_receipt=receipt)
             self.assertEqual(successor['policy'], ranking.PRESENCE_POLICY)

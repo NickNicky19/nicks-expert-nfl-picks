@@ -80,6 +80,55 @@ def component(stats, key, *, projection=False):
     return {"value": None, "state": "unsupported_absence"}
 
 
+
+def anytime_td_event(stats, *, projection=False):
+    """Separate observed rushing-or-receiving TD event, never a full TD count.
+
+    A qualified explicit positive component proves YES. NO requires both
+    components explicitly known zero. The caller must separately qualify source,
+    identity, participation and time; this helper supplies no sparse-zero rule.
+    Positive-only recovery is not a complete scoring-frequency denominator.
+    Projected fractional counts stay in their existing numerical product.
+    """
+    parts = {key: component(stats, key, projection=projection)
+             for key in ("rush_td", "rec_td")}
+    values = [part["value"] for part in parts.values()]
+    complete = all(value is not None for value in values)
+    if projection:
+        value, state = None, "PROJECTION_IS_NOT_OBSERVED_EVENT"
+    elif any(value is not None and value > 0 for value in values):
+        value, state = True, "YES"
+    elif complete and all(value == 0 for value in values):
+        value, state = False, "NO"
+    else:
+        value, state = None, "UNKNOWN"
+    return {"version": "rush-or-rec-td-event-presence-v1", "value": value,
+            "state": state, "components": parts,
+            "full_count": None if not complete else sum(values),
+            "complete_component_contract": complete,
+            "frequency_denominator_eligible": complete and not projection}
+
+
+def snap_share_component(stats):
+    """A qualified ratio requires compatible finite player/team snap counts.
+
+    Conflicting retained numbers stay untouched and unqualified; no clipping,
+    guessed team total or DNP inference is permitted.
+    """
+    player, team = component(stats, "off_snp"), component(stats, "tm_off_snp")
+    p, t = player["value"], team["value"]
+    if p is None or t is None:
+        state, value = "MISSING_OR_INVALID_COMPONENT", None
+    elif t <= 0:
+        state, value = "UNQUALIFIED_TEAM_DENOMINATOR", None
+    elif p > t:
+        state, value = "PLAYER_TEAM_DEFINITION_OR_IDENTITY_CONFLICT", None
+    else:
+        state, value = "KNOWN", p / t
+    return {"version": "snap-share-qualified-ratio-v1", "state": state,
+            "value": value, "player": player, "team": team}
+
+
 def _sum_components(stats, weights, *, projection=False):
     values = [component(stats, key, projection=projection)["value"] for key in weights]
     return None if any(value is None for value in values) else sum(
