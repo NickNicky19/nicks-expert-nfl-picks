@@ -1,0 +1,668 @@
+{
+  "ATD_storage_clarification": {
+    "fullboard_anytime_props": 627,
+    "fullboard_uncalibrated_event_probabilities": 197,
+    "native_row_probability_field": "NULL;these are ATD-related projected-TD-count rows, not encoded probability rows",
+    "native_rows": 197,
+    "prior_v2_clarification": "Earlier v2 ATD-related native rows similarly did not encode the associated fullboard probabilities. Do not change the original packet or interpret them as actual-line wins.",
+    "probability_source": "bound fullboard input output/data/week.json; not native probability field"
+  },
+  "B_disposition": "PENDING; internal Website verification does not substitute for actual B review",
+  "active_model": "sleeper-matchup-classic-verified-history-v3",
+  "advisories": {
+    "historical_comparison": "success",
+    "legacy_detail": {
+      "missing_requirements": [
+        "Exact retained builder roster",
+        "Same observed source-input closure"
+      ],
+      "model": "sleeper-matchup-classic-verified-history-v3",
+      "normalized_stats_cache": "stat-keys-presence-strict-v3",
+      "numerical_parity_passed": false,
+      "provider_requests": 0,
+      "required_checks": "Mandatory current source/integrity/capture checks are separate; no accuracy claim.",
+      "schema_version": "legacy-diagnostic-scope-v2",
+      "status": "NOT_EVALUATED_CURRENT_MODEL_INPUT_CLOSURE_REQUIRED"
+    },
+    "legacy_verifier": "failure"
+  },
+  "approved_head": "3375803feac7fe05341140e11594e76e9319086d",
+  "authorized_pr": 27,
+  "clocks": {
+    "code_source": "420fb9d390a1c84d11ed5a67d027d75fcf031117",
+    "forecast_generated_at": "2026-12-01T21:18:48.704593+00:00",
+    "history_cutoff": "2026-12-01T21:18:42.166390+00:00",
+    "native_captured_at": "2026-12-01T21:18:51.369176Z",
+    "persistence": "Native original capture clock is not server persistence. Actual successful workflow and immutable data commit establish a bound; root separately verifies server-Date readback and served bytes.",
+    "run_reported_completed_at": "2026-12-01T21:19:33Z"
+  },
+  "cost_and_authority": {
+    "A_B_C_scientific_accounts_used": false,
+    "account": "existing Website writer/production/capture/reporting authority",
+    "full_preparation_overhead_metered": false,
+    "scheduling_reliability": "One successful push-triggered run; next configured daily trigger is not an observed unattended success",
+    "wall_measures": "153-second hosted job;158 seconds created-to-complete; not CPU charges"
+  },
+  "engine_files_sha256": {
+    "pull/books.py": "0b89744960136a4f2e594b61e6df754d357706d8c66a8ae359d8eb02bbfa53f8",
+    "pull/build.py": "2e21a75c016ad97597c3456c5ff7cdcc9e9926ab4e845f8da5673c5873143f55",
+    "pull/gamemodel.py": "2a2519a12ad4993da02ae6bdcdb6c86f2b5a6554ce93a702b550ecde17fb7d1f",
+    "pull/grade.py": "59b1c6b0044c8571f5695b178ede5469b34e6db77c46a75eb98b7780cd184d1e",
+    "pull/history_admission_v1.py": "1ff3dc1c320a8bccaa4fad0711aa84aa1313e11edc06371c0e351f0a1281a3b9",
+    "pull/history_source_anchors_v1.json": "0c416bafec3dd8a33150814f964323fd3703fea657f24b6a4e758d64c8838c5d",
+    "pull/matchup.py": "9c986ed1a96f0cc805a14a1778ad9c33f4b679367928236f0ba7b8a368da1118",
+    "pull/news.py": "17ce1b3b6b72694e6b543bd767e287c26a9d1f6dd5dba2de6c873543036842e9",
+    "pull/scoring.py": "2f99a10341024de523853d71011737d40b88edde1781bb45d2b9dadf5ae617a9",
+    "pull/sources.py": "36555cdbc55d73ba632d5adae1130288f4f532073857c642ac3ebc7e626b0061"
+  },
+  "engine_sha256": "34e15646a5abe808c0ed0b4eb49acd1a57364c6fd71114cd473fbe2516173194",
+  "execution_contract": {
+    "capture_schema": "baseline-capture-classic-verified-history-v3",
+    "correction_kind": "verified-history-input-and-membership-v1",
+    "correction_of_model": "sleeper-matchup-classic-presence-strict-v2",
+    "correction_of_source": "ab10cbe2dd3e1d3dbd20fb6d54e45902a1e5cd6f",
+    "engine_sha256": {
+      "pull/books.py": "0b89744960136a4f2e594b61e6df754d357706d8c66a8ae359d8eb02bbfa53f8",
+      "pull/build.py": "2e21a75c016ad97597c3456c5ff7cdcc9e9926ab4e845f8da5673c5873143f55",
+      "pull/gamemodel.py": "2a2519a12ad4993da02ae6bdcdb6c86f2b5a6554ce93a702b550ecde17fb7d1f",
+      "pull/grade.py": "59b1c6b0044c8571f5695b178ede5469b34e6db77c46a75eb98b7780cd184d1e",
+      "pull/history_admission_v1.py": "1ff3dc1c320a8bccaa4fad0711aa84aa1313e11edc06371c0e351f0a1281a3b9",
+      "pull/history_source_anchors_v1.json": "0c416bafec3dd8a33150814f964323fd3703fea657f24b6a4e758d64c8838c5d",
+      "pull/matchup.py": "9c986ed1a96f0cc805a14a1778ad9c33f4b679367928236f0ba7b8a368da1118",
+      "pull/news.py": "17ce1b3b6b72694e6b543bd767e287c26a9d1f6dd5dba2de6c873543036842e9",
+      "pull/scoring.py": "2f99a10341024de523853d71011737d40b88edde1781bb45d2b9dadf5ae617a9",
+      "pull/sources.py": "36555cdbc55d73ba632d5adae1130288f4f532073857c642ac3ebc7e626b0061"
+    },
+    "grading_version": "statistical-presence-verified-int-v7-20261112",
+    "historical_feature_view": "verified-history-admission-v1",
+    "historical_source_index_sha256": "89d755d633f6d3e939b997c2ee7cf638c56be8f3f2ad263e0506d3fce58c1164",
+    "matchup_strength": 1,
+    "model": "sleeper-matchup-classic-verified-history-v3",
+    "normalized_stats_cache": "stat-keys-presence-strict-v3",
+    "original_shadow_model": "original_sleeper_matchup_baseline",
+    "original_shadow_procedure": "original-builder-default-refresh-v1",
+    "original_shadow_source": "89512ed952308dacc1f6a930915ddbcdccd460d9",
+    "schema_version": "weekly-classic-verified-history-execution-v3"
+  },
+  "execution_contract_sha256": "843054d5fcb47c9249b9b382dc7fee6e7f28e8c11c7f86556a580f231a53ada2",
+  "later_persistence_attestation": "PERSISTENCE_READBACK_V1.json; original local capture payload is not retrospectively relabeled",
+  "legacy_step_scope": "GitHub step returned success while health explicitly records legacy_verifier=failure with NOT_EVALUATED_CURRENT_MODEL_INPUT_CLOSURE_REQUIRED. No numerical parity PASS is claimed.",
+  "merge_method": "merge_commit",
+  "native_capture": {
+    "anytime_related_count_projection_rows": 197,
+    "base_sources": {
+      "provider_projection": 1218,
+      "qualified_history_average": 277
+    },
+    "binding": {
+      "bytes": 112423,
+      "path": "data/current-classic-verified-history/2026/w13/6a8dbfde470dab956cf3af943318f90de456cf852338ba477ed0511a2365223e.json.gz",
+      "sha256": "33c07e73eb4bb475bf75e4409ed46d77902ecab9589c915f45a50259ac5f9ce2"
+    },
+    "by_category": {
+      "anytime_td": 197,
+      "pass_att": 49,
+      "pass_cmp": 48,
+      "pass_int": 39,
+      "pass_td": 41,
+      "pass_yd": 48,
+      "rec": 393,
+      "rec_yd": 393,
+      "rush_att": 113,
+      "rush_rec_yd": 210,
+      "rush_yd": 161
+    },
+    "games": 14,
+    "learned_model_and_prior_only": "N/A deterministic provider/history-average website procedure",
+    "native_explicit_anytime_probability_rows": 0,
+    "numerical_point_rows": 1495,
+    "payload_sha256": "dc955d206e5c8f6895e0450763730abf120f4b44fd04f134609183a1fd039fab",
+    "rows": 1692,
+    "unique_player_games": 447
+  },
+  "native_capture_original_label_preserved": "LOCAL_PRE_GAME_CAPTURE_PUBLICATION_NOT_VERIFIED",
+  "next_registered_website_origin": {
+    "date_local": "2026-12-02",
+    "existing_daily_trigger": "2026-12-02T14:06:00Z",
+    "input_cutoff": "2026-12-02T14:30:00Z",
+    "issuance_deadline": "2026-12-02T16:00:00Z",
+    "missing_peers": "Do not block valid Website issuance; preserve expected/missing/late states",
+    "native_Dec1_capture": "Genuine current pregame baseline; not the Wednesday registered strength packet",
+    "timezone": "America/Chicago"
+  },
+  "original_grades_and_predictions": "Append-only historical versions retained; W12 statistical DNP distinguished from venue settlement; no original loss replaced",
+  "original_preservation_audit": "ORIGINAL_PRESERVATION_V1.json",
+  "output_bindings": [
+    {
+      "bytes": 5317099,
+      "path": "output/data/week.json",
+      "sha256": "5835f3f3db3ea9225f23fbb8c4ec4145c04627f2a3fa06136782011802749256"
+    },
+    {
+      "bytes": 1860,
+      "path": "output/data/meta.json",
+      "sha256": "e881623f7776538f6a6850b4be48c0144041846bcb1cfd532c2e1bdb3d14a455"
+    },
+    {
+      "bytes": 1365,
+      "path": "output/data/health.json",
+      "sha256": "93a56f08ef947de5dbe833b8e8414aa5d552dbdcd1d1b8d80e38519486aaf7db"
+    },
+    {
+      "bytes": 474,
+      "path": "output/data/weekly-selected-rankings.json",
+      "sha256": "34aa80f69e56e77373703eed4872314f108dcf3457ef84e3baa839f7e2e6bbfd"
+    },
+    {
+      "bytes": 11986,
+      "path": "output/data/weekly-selected-rankings/b573fd405e50f2857b029c5a8847adbb22c0539f4de77f5eb186f50d1d963833.json",
+      "sha256": "b573fd405e50f2857b029c5a8847adbb22c0539f4de77f5eb186f50d1d963833"
+    },
+    {
+      "bytes": 374657,
+      "path": "output/app.js",
+      "sha256": "6ad5190aff98011f579e06b5618ae91ba1879b7d162a37f9cc3ce1563c2fbb17"
+    },
+    {
+      "bytes": 3857,
+      "path": "output/index.html",
+      "sha256": "743259251bb0047bd4321e99e6596feef37e39e8131105ead15bafabe55110e3"
+    },
+    {
+      "bytes": 19196,
+      "path": "output/displayed-selection-attribution-v1.js",
+      "sha256": "d5ce0a20b9973d8d01ca24f56af23f4a05c2e9ae059b6d09a47807deccf45d6f"
+    }
+  ],
+  "preservation": {
+    "native_source_revisions": [
+      {
+        "current_sha256": "f8594efcd9043b69727ebbcc8ce1919df439e96f340d6fc2ed0b0c6edea04294",
+        "exact_previous_body_retained": true,
+        "path": "data/cache/stat-keys-presence-strict-v3/stats_2026_11.json",
+        "previous_body_path": "data/history-admission-v1/inputs/c346b67471c0062a23ef2b45a78ff1a7fbb42547f850bea6c6068c531ba5d3a6.json",
+        "previous_sha256": "c346b67471c0062a23ef2b45a78ff1a7fbb42547f850bea6c6068c531ba5d3a6"
+      },
+      {
+        "current_sha256": "bcaaac51be896585621534d7afd92deed69ef0ea989584de6c8edd3f1cb6bfbb",
+        "exact_previous_body_retained": true,
+        "path": "data/cache/stat-keys-presence-strict-v3/stats_2026_12.json",
+        "previous_body_path": "data/history-admission-v1/inputs/3c693adad23735c7bec7e3d16c7d6dc559f9fe39e27bebe195c130b7b3402a49.json",
+        "previous_sha256": "3c693adad23735c7bec7e3d16c7d6dc559f9fe39e27bebe195c130b7b3402a49"
+      }
+    ],
+    "old_typed_ranking": {
+      "bytes": 16249,
+      "path": "output/data/weekly-selected-rankings/0a47da22ce385e9b8048630b93fb59e4735998e4176c413903e654a8fc2fac72.json",
+      "sha256": "0a47da22ce385e9b8048630b93fb59e4735998e4176c413903e654a8fc2fac72"
+    },
+    "old_v2_capture": {
+      "bytes": 37605,
+      "path": "data/current-classic/2026/w13/c691d72692db13e15900be39634aed5419c1fc57d6720ab7520eb82bd5803f98.json.gz",
+      "sha256": "4ccef7c92d740c0bd84dc728db87a6a5676fe36fa71103c687b0823f7234a1a8"
+    }
+  },
+  "previous_model": "sleeper-matchup-classic-presence-strict-v2",
+  "products": {
+    "M3_activation": false,
+    "Top_Picks": "same selector policy; changed corrected input values explicitly bound to new immutable ranking, not old accuracy",
+    "direction_and_margin": "existing Website rules on corrected inputs; no new research side policy",
+    "experimental_strengths": "alpha0,alpha0.5,alpha1 prospective comparison all SHADOW; no promotion",
+    "nick-chart-ppr-v1": "UNSUPPORTED_WEBSITE_CONTRACT;legacy fpts is not a substitute",
+    "numerical": "corrected legacy reference points; provider and qualified-history bases retained; not M3 means",
+    "probability": "only existing qualified product-specific values; no point-gap probability or calibrated confidence claim",
+    "research_overlay_rows": 0,
+    "strength_alpha": 1
+  },
+  "published_data_commit": "446a20316363bdf851902d607c35121e6bfd9b6c",
+  "recorded_at": "2026-12-01T21:35:19.509020+00:00",
+  "release_kind": "VERSIONED_SOURCE_INPUT_AND_MEMBERSHIP_CORRECTION;not predictive-policy promotion",
+  "repair_scope": {
+    "both_target_and_peer_history_paths": true,
+    "complete_league_history": false,
+    "consistent_positives": 40,
+    "current_roster_proxy_and_unknown_membership_exposed": true,
+    "no_historical_availability_backdating": true,
+    "source_bodies_validated": 63,
+    "supplemental_verified_INT_zeros": 48
+  },
+  "repository": "NickNicky19/nicks-expert-nfl-picks",
+  "review_route": "https://github.com/NickNicky19/nicks-expert-nfl-picks/pull/1",
+  "rollback_contract": {
+    "path": "output/data/verified-history-repair-v1/ROLLBACK_CONTRACT_V1.json",
+    "rule": "Retain already-issued v3 values and started-game picks; restore prior engine only through pinned inventory/source guard with compatible v3 readers; no hosted rollback was performed",
+    "source_commit": "420fb9d390a1c84d11ed5a67d027d75fcf031117"
+  },
+  "run": {
+    "attempt": 1,
+    "conclusion": "success",
+    "created_at": "2026-12-01T21:16:55Z",
+    "event": "push",
+    "id": 46747087502,
+    "job_completed_at": "2026-12-01T21:19:33Z",
+    "job_elapsed_seconds": 153,
+    "job_id": 142999708836,
+    "job_started_at": "2026-12-01T21:17:00Z",
+    "run_created_to_complete_seconds": 158,
+    "steps": [
+      {
+        "completed_at": "2026-12-01T21:17:03Z",
+        "conclusion": "success",
+        "name": "Set up job",
+        "started_at": "2026-12-01T21:17:01Z"
+      },
+      {
+        "completed_at": "2026-12-01T21:17:20Z",
+        "conclusion": "success",
+        "name": "Run actions/checkout@v4",
+        "started_at": "2026-12-01T21:17:03Z"
+      },
+      {
+        "completed_at": "2026-12-01T21:17:21Z",
+        "conclusion": "success",
+        "name": "Bind the trigger workflow and checkout to current main",
+        "started_at": "2026-12-01T21:17:20Z"
+      },
+      {
+        "completed_at": "2026-12-01T21:17:21Z",
+        "conclusion": "success",
+        "name": "Run actions/setup-python@v5",
+        "started_at": "2026-12-01T21:17:21Z"
+      },
+      {
+        "completed_at": "2026-12-01T21:17:25Z",
+        "conclusion": "success",
+        "name": "Run actions/setup-node@v4",
+        "started_at": "2026-12-01T21:17:21Z"
+      },
+      {
+        "completed_at": "2026-12-01T21:17:25Z",
+        "conclusion": "success",
+        "name": "Read release mode",
+        "started_at": "2026-12-01T21:17:25Z"
+      },
+      {
+        "completed_at": "2026-12-01T21:17:42Z",
+        "conclusion": "success",
+        "name": "Install existing dependencies",
+        "started_at": "2026-12-01T21:17:25Z"
+      },
+      {
+        "completed_at": "2026-12-01T21:18:08Z",
+        "conclusion": "success",
+        "name": "Required offline regression tests",
+        "started_at": "2026-12-01T21:17:42Z"
+      },
+      {
+        "completed_at": "2026-12-01T21:18:08Z",
+        "conclusion": "success",
+        "name": "Preserve original grading output",
+        "started_at": "2026-12-01T21:18:08Z"
+      },
+      {
+        "completed_at": "2026-12-01T21:18:56Z",
+        "conclusion": "success",
+        "name": "Run default original R0 then current model with qualified history acquisition",
+        "started_at": "2026-12-01T21:18:08Z"
+      },
+      {
+        "completed_at": "2026-12-01T21:18:57Z",
+        "conclusion": "success",
+        "name": "Install validated data without changing source or old R0 caches",
+        "started_at": "2026-12-01T21:18:56Z"
+      },
+      {
+        "completed_at": "2026-12-01T21:19:02Z",
+        "conclusion": "success",
+        "name": "Required integrity checks and pregame capture",
+        "started_at": "2026-12-01T21:18:57Z"
+      },
+      {
+        "completed_at": "2026-12-01T21:19:02Z",
+        "conclusion": "success",
+        "name": "Legacy diagnostic verification (advisory)",
+        "started_at": "2026-12-01T21:19:02Z"
+      },
+      {
+        "completed_at": "2026-12-01T21:19:11Z",
+        "conclusion": "success",
+        "name": "Historical DraftKings comparison (advisory)",
+        "started_at": "2026-12-01T21:19:02Z"
+      },
+      {
+        "completed_at": "2026-12-01T21:19:11Z",
+        "conclusion": "success",
+        "name": "Record advisory outcomes",
+        "started_at": "2026-12-01T21:19:11Z"
+      },
+      {
+        "completed_at": "2026-12-01T21:19:12Z",
+        "conclusion": "success",
+        "name": "Prepare isolated provisional overlay (default R0)",
+        "started_at": "2026-12-01T21:19:11Z"
+      },
+      {
+        "completed_at": "2026-12-01T21:19:12Z",
+        "conclusion": "success",
+        "name": "Prepare independently typed MAE point display",
+        "started_at": "2026-12-01T21:19:12Z"
+      },
+      {
+        "completed_at": "2026-12-01T21:19:12Z",
+        "conclusion": "success",
+        "name": "Freeze the registered weekly reference without replacing earlier tickets",
+        "started_at": "2026-12-01T21:19:12Z"
+      },
+      {
+        "completed_at": "2026-12-01T21:19:13Z",
+        "conclusion": "success",
+        "name": "Append qualified weekly grades and expected-versus-issued records",
+        "started_at": "2026-12-01T21:19:12Z"
+      },
+      {
+        "completed_at": "2026-12-01T21:19:17Z",
+        "conclusion": "success",
+        "name": "Commit validated data and immutable receipts",
+        "started_at": "2026-12-01T21:19:13Z"
+      },
+      {
+        "completed_at": "2026-12-01T21:19:17Z",
+        "conclusion": "success",
+        "name": "Read back the immutable weekly reference from the published revision",
+        "started_at": "2026-12-01T21:19:17Z"
+      },
+      {
+        "completed_at": "2026-12-01T21:19:18Z",
+        "conclusion": "success",
+        "name": "Retain weekly server-proof metadata in this existing writer run",
+        "started_at": "2026-12-01T21:19:17Z"
+      },
+      {
+        "completed_at": "2026-12-01T21:19:19Z",
+        "conclusion": "success",
+        "name": "Bind the published data head and complete output inventory",
+        "started_at": "2026-12-01T21:19:18Z"
+      },
+      {
+        "completed_at": "2026-12-01T21:19:20Z",
+        "conclusion": "success",
+        "name": "Run actions/configure-pages@v5",
+        "started_at": "2026-12-01T21:19:19Z"
+      },
+      {
+        "completed_at": "2026-12-01T21:19:21Z",
+        "conclusion": "success",
+        "name": "Refuse superseded or changed output before upload",
+        "started_at": "2026-12-01T21:19:20Z"
+      },
+      {
+        "completed_at": "2026-12-01T21:19:23Z",
+        "conclusion": "success",
+        "name": "Run actions/upload-pages-artifact@v3",
+        "started_at": "2026-12-01T21:19:21Z"
+      },
+      {
+        "completed_at": "2026-12-01T21:19:23Z",
+        "conclusion": "success",
+        "name": "Refuse superseded or changed output before deployment",
+        "started_at": "2026-12-01T21:19:23Z"
+      },
+      {
+        "completed_at": "2026-12-01T21:19:30Z",
+        "conclusion": "success",
+        "name": "Deploy validated output",
+        "started_at": "2026-12-01T21:19:23Z"
+      },
+      {
+        "completed_at": "2026-12-01T21:19:30Z",
+        "conclusion": "success",
+        "name": "Verify the successful deployment still has current source and assets",
+        "started_at": "2026-12-01T21:19:30Z"
+      },
+      {
+        "completed_at": "2026-12-01T21:19:30Z",
+        "conclusion": "skipped",
+        "name": "Wait before deployment retry",
+        "started_at": "2026-12-01T21:19:30Z"
+      },
+      {
+        "completed_at": "2026-12-01T21:19:30Z",
+        "conclusion": "skipped",
+        "name": "Refuse a superseded deployment retry",
+        "started_at": "2026-12-01T21:19:30Z"
+      },
+      {
+        "completed_at": "2026-12-01T21:19:30Z",
+        "conclusion": "skipped",
+        "name": "Deploy validated output (retry)",
+        "started_at": "2026-12-01T21:19:30Z"
+      },
+      {
+        "completed_at": "2026-12-01T21:19:30Z",
+        "conclusion": "skipped",
+        "name": "Verify successful retry still has current source and assets",
+        "started_at": "2026-12-01T21:19:30Z"
+      },
+      {
+        "completed_at": "2026-12-01T21:19:30Z",
+        "conclusion": "skipped",
+        "name": "Preserve terminal failures without publishing a partial forecast",
+        "started_at": "2026-12-01T21:19:30Z"
+      }
+    ],
+    "url": "https://github.com/NickNicky19/nicks-expert-nfl-picks/actions/runs/46747087502"
+  },
+  "schema_version": "website-verified-history-v3-first-production-release-v1",
+  "source_clocks": "Actual observation/cutoff/issue/native-capture and server readback clocks are distinct; original venue quote/publication clocks remain unknown where not recorded.",
+  "source_feature_factor": {
+    "admission_states": {
+      "CORROBORATED_NATIVE_KNOWN": 40,
+      "SUPPLEMENTAL_KNOWN": 48
+    },
+    "factor_bundle": {
+      "bytes": 1705447,
+      "path": "data/history-admission-v1/runs/6c465d828c8ba920b59be06a74cece012b3a95129249985e5b2cbb463c5a919c.json.gz",
+      "raw_bytes": 18903448,
+      "raw_sha256": "ba885d1e017f063fde111390fbcf371917132374498ea673f559f969fd449391",
+      "sha256": "6c465d828c8ba920b59be06a74cece012b3a95129249985e5b2cbb463c5a919c"
+    },
+    "feature_input": {
+      "bytes": 1942165,
+      "path": "data/history-admission-v1/inputs/925d07235a63477d80077f54fb3b71589fff3b4f628912a614e416e0c27afa16.json",
+      "sha256": "925d07235a63477d80077f54fb3b71589fff3b4f628912a614e416e0c27afa16"
+    },
+    "forecast_cutoff_utc": "2026-12-01T21:18:42.166390+00:00",
+    "population_coverage": {
+      "anytime_td": {
+        "all_native_universe_rows": 8784,
+        "eligible_rows": 6775,
+        "membership_conflict_rows": 1,
+        "native_known": 22,
+        "participation_unknown": 2564,
+        "played_rows": 4211,
+        "role_current_roster_proxy": 1350,
+        "role_excluded_or_unknown": 2009,
+        "role_retained_event_record": 5425,
+        "still_unknown": 4189
+      },
+      "fpts": {
+        "all_native_universe_rows": 8784,
+        "eligible_rows": 7724,
+        "membership_conflict_rows": 1,
+        "participation_unknown": 3079,
+        "played_rows": 4645,
+        "role_current_roster_proxy": 1727,
+        "role_excluded_or_unknown": 1060,
+        "role_retained_event_record": 5997,
+        "still_unknown": 4645
+      },
+      "pass_att": {
+        "all_native_universe_rows": 8784,
+        "eligible_rows": 949,
+        "membership_conflict_rows": 1,
+        "native_known": 402,
+        "participation_unknown": 515,
+        "played_rows": 434,
+        "role_current_roster_proxy": 377,
+        "role_excluded_or_unknown": 7835,
+        "role_retained_event_record": 572,
+        "still_unknown": 32
+      },
+      "pass_cmp": {
+        "all_native_universe_rows": 8784,
+        "eligible_rows": 949,
+        "membership_conflict_rows": 1,
+        "native_known": 391,
+        "participation_unknown": 515,
+        "played_rows": 434,
+        "role_current_roster_proxy": 377,
+        "role_excluded_or_unknown": 7835,
+        "role_retained_event_record": 572,
+        "still_unknown": 43
+      },
+      "pass_int": {
+        "all_native_universe_rows": 8784,
+        "eligible_rows": 949,
+        "membership_conflict_rows": 1,
+        "native_known": 200,
+        "participation_unknown": 515,
+        "played_rows": 434,
+        "role_current_roster_proxy": 377,
+        "role_excluded_or_unknown": 7835,
+        "role_retained_event_record": 572,
+        "still_unknown": 186,
+        "supplemental_known": 48
+      },
+      "pass_td": {
+        "all_native_universe_rows": 8784,
+        "eligible_rows": 949,
+        "membership_conflict_rows": 1,
+        "native_known": 285,
+        "participation_unknown": 515,
+        "played_rows": 434,
+        "role_current_roster_proxy": 377,
+        "role_excluded_or_unknown": 7835,
+        "role_retained_event_record": 572,
+        "still_unknown": 149
+      },
+      "pass_yd": {
+        "all_native_universe_rows": 8784,
+        "eligible_rows": 949,
+        "membership_conflict_rows": 1,
+        "native_known": 389,
+        "participation_unknown": 515,
+        "played_rows": 434,
+        "role_current_roster_proxy": 377,
+        "role_excluded_or_unknown": 7835,
+        "role_retained_event_record": 572,
+        "still_unknown": 45
+      },
+      "rec": {
+        "all_native_universe_rows": 8784,
+        "eligible_rows": 6775,
+        "membership_conflict_rows": 1,
+        "native_known": 2510,
+        "participation_unknown": 2564,
+        "played_rows": 4211,
+        "role_current_roster_proxy": 1350,
+        "role_excluded_or_unknown": 2009,
+        "role_retained_event_record": 5425,
+        "still_unknown": 1701
+      },
+      "rec_yd": {
+        "all_native_universe_rows": 8784,
+        "eligible_rows": 6775,
+        "membership_conflict_rows": 1,
+        "native_known": 2491,
+        "participation_unknown": 2564,
+        "played_rows": 4211,
+        "role_current_roster_proxy": 1350,
+        "role_excluded_or_unknown": 2009,
+        "role_retained_event_record": 5425,
+        "still_unknown": 1720
+      },
+      "rush_att": {
+        "all_native_universe_rows": 8784,
+        "eligible_rows": 1829,
+        "membership_conflict_rows": 1,
+        "native_known": 829,
+        "participation_unknown": 691,
+        "played_rows": 1138,
+        "role_current_roster_proxy": 360,
+        "role_excluded_or_unknown": 6955,
+        "role_retained_event_record": 1469,
+        "still_unknown": 309
+      },
+      "rush_rec_yd": {
+        "all_native_universe_rows": 8784,
+        "eligible_rows": 4935,
+        "membership_conflict_rows": 1,
+        "native_known": 706,
+        "participation_unknown": 1962,
+        "played_rows": 2973,
+        "role_current_roster_proxy": 1011,
+        "role_excluded_or_unknown": 3849,
+        "role_retained_event_record": 3924,
+        "still_unknown": 2267
+      },
+      "rush_yd": {
+        "all_native_universe_rows": 8784,
+        "eligible_rows": 2778,
+        "membership_conflict_rows": 1,
+        "native_known": 1179,
+        "participation_unknown": 1206,
+        "played_rows": 1572,
+        "role_current_roster_proxy": 737,
+        "role_excluded_or_unknown": 6006,
+        "role_retained_event_record": 2041,
+        "still_unknown": 393
+      }
+    },
+    "schema_version": "verified-history-admission-v1",
+    "source_index_sha256": "89d755d633f6d3e939b997c2ee7cf638c56be8f3f2ad263e0506d3fce58c1164",
+    "source_validation": {
+      "explicit_zero_cases": 48,
+      "first_verified_available_at": "2026-12-01T19:01:52.625543+00:00",
+      "index_sha256": "89d755d633f6d3e939b997c2ee7cf638c56be8f3f2ad263e0506d3fce58c1164",
+      "population_limit": "Selected-case collected partial88; population reporting separately covers native history rows.",
+      "positive_cases": 40,
+      "reopened_at": "2026-12-01T21:18:32.405261+00:00",
+      "schema_version": "verified-history-admission-v1",
+      "source_bodies": 63,
+      "source_clock_scope": "Conservative actual availability now; no original W4-W9 backdating.",
+      "validated_cases": 88
+    },
+    "view_version": "verified-history-admission-v1-event-membership"
+  },
+  "source_merge_commit": "420fb9d390a1c84d11ed5a67d027d75fcf031117",
+  "source_policy": {
+    "bytes": 9272,
+    "path": "config/weekly-derived-selected-policy-v17.json",
+    "sha256": "d8cdc3a14884e89167bebfabc4f9f2bfd8bd3861859c7a9ff5b20e74a55593c5"
+  },
+  "state": {
+    "B_independent_disposition": "PENDING",
+    "deployed": true,
+    "direct_browser_consumed": true,
+    "exact_head_merged": true,
+    "http_readback_verified": true,
+    "implemented": true,
+    "predictive_improvement": "NOT_ESTABLISHED",
+    "produced": true,
+    "published": true
+  },
+  "typed_ranking": {
+    "models": {
+      "sleeper-matchup-classic-verified-history-v3": 24
+    },
+    "policy_sha256": "551ee07861774ba2c90ad0e8097136c359807f92843dde5cd4b96ecffbe958ed",
+    "selected": {
+      "over": 12,
+      "under": 12
+    },
+    "sha256": "b573fd405e50f2857b029c5a8847adbb22c0539f4de77f5eb186f50d1d963833",
+    "sources": {
+      "CURRENT_BASELINE": 24
+    }
+  }
+}

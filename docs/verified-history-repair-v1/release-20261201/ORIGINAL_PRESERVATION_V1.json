@@ -1,0 +1,71 @@
+{
+  "after": "446a20316363bdf851902d607c35121e6bfd9b6c",
+  "before": "420fb9d390a1c84d11ed5a67d027d75fcf031117",
+  "current_working_boards": [
+    {
+      "current_sha256": "5835f3f3db3ea9225f23fbb8c4ec4145c04627f2a3fa06136782011802749256",
+      "original_exact_revision": "420fb9d390a1c84d11ed5a67d027d75fcf031117",
+      "path": "output/data/week.json",
+      "previous_sha256": "ad0f6c9b26d7d6050682b2e549b5962c87dde7aac41871828f72b1e53b4b619e",
+      "scope": "Mutable current unstarted-week working board legitimately refreshed; prior original numerical issue preserved in original Git revision and immutable v2 capture, not replaced in old issued packet"
+    },
+    {
+      "current_sha256": "09b7070d1025fef4cc47a9982ceab42e9b46af6902f436e6e590844294643dd8",
+      "original_exact_revision": "420fb9d390a1c84d11ed5a67d027d75fcf031117",
+      "path": "output/data/archive/2026_w13.json",
+      "previous_sha256": "f92054de7644625081756656bddd64fb7a842e739b67329ed9ce9b1e082645dc",
+      "scope": "Mutable current unstarted-week working board legitimately refreshed; prior original numerical issue preserved in original Git revision and immutable v2 capture, not replaced in old issued packet"
+    }
+  ],
+  "historical_archive_weeks_4_through_12_exact_blobs_unchanged": true,
+  "historical_view_metadata_enrichment": [
+    {
+      "added_presence_metadata_fields": 1167,
+      "current_sha256": "7dbe506c8270034090a24b30d5895db3860e955fa58874d66bce39d70d91812d",
+      "original_exact_bytes_at": "420fb9d390a1c84d11ed5a67d027d75fcf031117",
+      "path": "output/data/weeks/2026_w11.json",
+      "previous_sha256": "fc95a79f29893641886ab9f7f7c22b6f04aaab99d2e6e4405078b61ccc0f1236",
+      "scope": "Additional event-position, actual new source-observation timestamp and exact prior-cache binding only; not authenticated original pregame role-vintage evidence",
+      "statistics_and_forecast_values_unchanged": true
+    },
+    {
+      "added_presence_metadata_fields": 1434,
+      "current_sha256": "190cf6f1b0d8e1bcce2cb89c26f261aaafc0d4977869300a53f3e5d6d4bea6a2",
+      "original_exact_bytes_at": "420fb9d390a1c84d11ed5a67d027d75fcf031117",
+      "path": "output/data/weeks/2026_w12.json",
+      "previous_sha256": "c0aa4076973850fd63afa92f9c3f4852bcb4b7360263ecf0c6f1f91b10eb82b5",
+      "scope": "Additional event-position, actual new source-observation timestamp and exact prior-cache binding only; not authenticated original pregame role-vintage evidence",
+      "statistics_and_forecast_values_unchanged": true
+    }
+  ],
+  "no_regrading_or_forecast_regeneration": true,
+  "old_source_cache_versions": "Two refreshed W11/W12 native cache bodies have exact previous bytes retained in new content-addressed inputs, bound in OWNED_NATIVE_CHECK_V1.json",
+  "schema_version": "verified-history-v3-original-preservation-v1",
+  "unchanged_immutable_roots": [
+    {
+      "exact_original_git_blobs_unchanged": true,
+      "preexisting_files": 61,
+      "prefix": "data/current-classic"
+    },
+    {
+      "exact_original_git_blobs_unchanged": true,
+      "preexisting_files": 1,
+      "prefix": "data/history"
+    },
+    {
+      "exact_original_git_blobs_unchanged": true,
+      "preexisting_files": 431,
+      "prefix": "data/forward"
+    },
+    {
+      "exact_original_git_blobs_unchanged": true,
+      "preexisting_files": 30,
+      "prefix": "output/data/grading-history"
+    },
+    {
+      "exact_original_git_blobs_unchanged": true,
+      "preexisting_files": 126,
+      "prefix": "output/data/weekly-selected-rankings"
+    }
+  ]
+}

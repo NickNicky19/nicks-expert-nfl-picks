@@ -1,0 +1,34 @@
+{
+  "bindings": [
+    {
+      "body_identical_to_published_git": true,
+      "bytes": 112423,
+      "path": "data/current-classic-verified-history/2026/w13/6a8dbfde470dab956cf3af943318f90de456cf852338ba477ed0511a2365223e.json.gz",
+      "published_commit": "446a20316363bdf851902d607c35121e6bfd9b6c",
+      "readback_completed_at": "2026-12-01T21:27:12.392657+00:00",
+      "readback_started_at": "2026-12-01T21:27:11.949362+00:00",
+      "server_age": null,
+      "server_date": "Tue, 01 Dec 2026 21:27:12 GMT",
+      "sha256": "33c07e73eb4bb475bf75e4409ed46d77902ecab9589c915f45a50259ac5f9ce2",
+      "url": "https://api.github.com/repos/NickNicky19/nicks-expert-nfl-picks/contents/data/current-classic-verified-history/2026/w13/6a8dbfde470dab956cf3af943318f90de456cf852338ba477ed0511a2365223e.json.gz?ref=446a20316363bdf851902d607c35121e6bfd9b6c"
+    },
+    {
+      "body_identical_to_published_git": true,
+      "bytes": 5317099,
+      "path": "output/data/week.json",
+      "published_commit": "446a20316363bdf851902d607c35121e6bfd9b6c",
+      "readback_completed_at": "2026-12-01T21:27:13.206721+00:00",
+      "readback_started_at": "2026-12-01T21:27:12.392781+00:00",
+      "server_age": null,
+      "server_date": "Tue, 01 Dec 2026 21:27:12 GMT",
+      "sha256": "5835f3f3db3ea9225f23fbb8c4ec4145c04627f2a3fa06136782011802749256",
+      "url": "https://api.github.com/repos/NickNicky19/nicks-expert-nfl-picks/contents/output/data/week.json?ref=446a20316363bdf851902d607c35121e6bfd9b6c"
+    }
+  ],
+  "data_commit": "446a20316363bdf851902d607c35121e6bfd9b6c",
+  "original_issue_clocks_unchanged": true,
+  "run_id": 46747087502,
+  "schema_version": "website-v3-production-persistence-readback-v1",
+  "source_commit": "420fb9d390a1c84d11ed5a67d027d75fcf031117",
+  "venue_quote_publication_clocks": "UNKNOWN;not replaced by GitHub or capture clocks"
+}

@@ -1,0 +1,17 @@
+{
+  "admitted_overlay_rows": 0,
+  "check": "actual_current_adaptive_and_typed_ranking_closed_graph",
+  "closed_paths": 6,
+  "overlay_sha256": "95210a70afbc1387411ed70277680d4c0e17fe709db06d93c1135a899ef96fd3",
+  "published_commit": "446a20316363bdf851902d607c35121e6bfd9b6c",
+  "ranking_counts": {
+    "over": 12,
+    "under": 12
+  },
+  "ranking_sha256": "b573fd405e50f2857b029c5a8847adbb22c0539f4de77f5eb186f50d1d963833",
+  "ranking_sources": [
+    "CURRENT_BASELINE"
+  ],
+  "scope": "Existing production validators reopened actual published output; no football source requests, fits, grading, HTTP/browser or B disposition.",
+  "status": "PASS"
+}

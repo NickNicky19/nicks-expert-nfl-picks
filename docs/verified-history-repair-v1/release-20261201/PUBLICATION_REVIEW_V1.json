@@ -1,0 +1,61 @@
+{
+  "actual_B_review": "PENDING",
+  "content_review": "Website owner reviewed final finite metadata payload; internal read-only verifier confirmed original nine-file counts/bindings/scopes and no protected contents; coordinator reviewer confirmed timing/separation and requested explicit missing-snapshot/account/earlier-expiry wording, now included. Actual B review remains pending.",
+  "destination_branch": "receipts/verified-history-v3-20261201",
+  "destination_repository": "NickNicky19/nicks-expert-nfl-picks",
+  "files": [
+    {
+      "bytes": 5313,
+      "path": "docs/verified-history-repair-v1/release-20261201/B_REVIEW_HANDOFF_V1.json",
+      "sha256": "891fbad3f27cf191ca8cc8615e6ed245d79f481d4bb2e3d53800d22dc8a15389"
+    },
+    {
+      "bytes": 10518,
+      "path": "docs/verified-history-repair-v1/release-20261201/COMMON_ORIGIN_WEBSITE_ACCEPTANCE_V1.json",
+      "sha256": "1f8989e8b0fe32cfd98676f749f22d7520ad96be0acdf5e271500830ccece88a"
+    },
+    {
+      "bytes": 3543,
+      "path": "docs/verified-history-repair-v1/release-20261201/ORIGINAL_PRESERVATION_V1.json",
+      "sha256": "1e6f1f2f19a9bcf82b716c543e14a733018653f229b0af635790131638327aa6"
+    },
+    {
+      "bytes": 8741,
+      "path": "docs/verified-history-repair-v1/release-20261201/OWNED_NATIVE_CHECK_V1.json",
+      "sha256": "0a61d116da2a13bc0a4d2f7f3916e6fff91aba9cfd006ef53bfdb9c3af1cbf1e"
+    },
+    {
+      "bytes": 1855,
+      "path": "docs/verified-history-repair-v1/release-20261201/PERSISTENCE_READBACK_V1.json",
+      "sha256": "3d584724ab2ed3d0c07a51c1aac4ba8f633768d6ebc7535ef6c6a961af33642e"
+    },
+    {
+      "bytes": 5801,
+      "path": "docs/verified-history-repair-v1/release-20261201/README.md",
+      "sha256": "7dd65d62396fcdb8dce8b907bc7a68ed60733296e03874b9d4f1e0ebbd15b945"
+    },
+    {
+      "bytes": 27813,
+      "path": "docs/verified-history-repair-v1/release-20261201/RELEASE_RECEIPT_V1.json",
+      "sha256": "05f35436117c01594d7ee3642ce755f85fe8a78b304cf8a5ceb35f884e556d07"
+    },
+    {
+      "bytes": 6706,
+      "path": "docs/verified-history-repair-v1/release-20261201/SERVED_CONSUMPTION_V1.json",
+      "sha256": "473369fd6e6fcb6e6ea8f0e4d725f8826fcc7870727772c461330d23244764ad"
+    },
+    {
+      "bytes": 649,
+      "path": "docs/verified-history-repair-v1/release-20261201/TYPED_CONSUMER_CHECK_V1.json",
+      "sha256": "2b87e2de4a96987be4bfc77deec5e01ac2406562caf787eaf2cb53db1af5a991"
+    }
+  ],
+  "no_new_main_deployment": true,
+  "parent_commit": "446a20316363bdf851902d607c35121e6bfd9b6c",
+  "schema_version": "verified-history-v3-release-receipt-publication-review-v1",
+  "scope": "Only these public-safe scientific/release/coordination metadata files plus this review manifest. Existing parent ancestry already public; no recursive archive upload. No runtime/source/workflow changes.",
+  "withheld": [
+    "Raw browser responses and screenshots remain private; safe summaries published.",
+    "External source bodies, protected model/training data, credentials and private locators are not added."
+  ]
+}

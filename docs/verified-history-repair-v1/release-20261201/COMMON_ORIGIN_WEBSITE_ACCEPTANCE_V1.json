@@ -1,0 +1,168 @@
+{
+  "C_protocol": "COMMON-ASOF-T30-ISSUE-T15-v1",
+  "acceptance_handoff": "https://github.com/NickNicky19/nicks-expert-nfl-picks/pull/1#issuecomment-7326161268",
+  "accepted_by": "retained Website owner",
+  "anchor_event": {
+    "event_id": "401873096",
+    "qualification": "Verify genuine event identities, kickoff and offered sources at actual execution; no future observations prefilled",
+    "scheduled_kickoff_America_Chicago": "2026-12-03T19:15:00-06:00",
+    "scheduled_kickoff_utc": "2026-12-04T01:15:00Z",
+    "teams": [
+      "KC",
+      "LAR"
+    ]
+  },
+  "capture_contract_id": "ABC-COMMON-W13-20261204T004500Z-v1",
+  "coordinator": "C",
+  "explicit_conflicts": {
+    "C_alpha0_5_primary": "NOT_ACCEPTED;Website registered primaryalpha0vs1 retained",
+    "C_first_six_order_unresolved": "Website order already registered as firstsixUnders; any separate common-origin list needs its own identity"
+  },
+  "missing_late_rules": "Inputs after cutoff or persistence after deadline are LATE_ORIGIN_SHADOW; absent packets visible; unqualified offers are forecast-only; no backdating or outcome-based snapshot choice",
+  "missing_snapshot_states": {
+    "MISSED_SNAPSHOT": "No genuine snapshot persisted within the registered snapshot window",
+    "NO_TICKET": "Complete board evaluated; fewer than six valid eligible choices",
+    "UNAVAILABLE": "Required complete evaluated board or source evidence not available",
+    "retention": "All states retained; no forced legs or later backfill"
+  },
+  "operator_and_capture_status": "Not scheduled or executed; existing daily08:06Chicago trigger is insufficient for this Thursday origin. Bind actual authorized same-writer manual trigger/dispatcher before calling capture operating. No new scheduler or peer workflow dispatch.",
+  "other_owner_adoption": {
+    "A": "UNCONFIRMED exact product/update/conditioning/horizon/fallback/account and direct route",
+    "B": "UNCONFIRMED exact product/update/conditioning/horizon/fallback/account and direct route",
+    "C": "Thursday timing protocol received; explicit adoption of this capture identity and funded current producer/route not confirmed"
+  },
+  "received_C_commit": "39955f55b4eb4de2c74763b845330551a9af934b",
+  "received_C_directory": "reports/abc-championship/weekly-forecast-20261201",
+  "remaining_dependencies": [
+    {
+      "completion": "Immutable acknowledged participant contracts before cutoff; missing owners stay missing rather than delaying Website native issuance",
+      "item": "Record explicit prospective owner acceptances for this separate capture identity and pin each current exact contract/direct packet route",
+      "owner": "C coordinator"
+    },
+    {
+      "completion": "Applicable exact execution account covers current producer before any fit; no revival of old allowance",
+      "item": "Existing coordinated W13-W16 uncovered package remains a request, not an allowance; closed DEN-PIT authority remains zero",
+      "owner": "C and applicable resource approver"
+    },
+    {
+      "completion": "Fresh qualified immutable packet by01:00UTC; late inputs/persistence are LATE_ORIGIN_SHADOW, not primary common-origin",
+      "item": "Bind actual authorized manual execution/dispatcher and actual resulting native/run/offer/server-proof bytes for Thursday",
+      "owner": "Website"
+    }
+  ],
+  "route_limit": "This is a prospective baseline participant contract, not PUBLISHED_OWNER_ROUTES_V1 for M3 and not proof of model/query verification, primary activation, recurring automation or all-four agreement",
+  "schema_version": "website-separate-common-origin-acceptance-v1",
+  "state": "WEBSITE_ACCEPTED;ALL_FOUR_ADOPTION_UNCONFIRMED;NO_DELIVERY_CLAIM",
+  "times": {
+    "C_stated_maximum_M3_expiry_utc": "2026-12-04T01:10:00Z",
+    "draft_target_utc": "2026-12-04T00:30:00Z",
+    "expiry_rule": "01:10UTC is only C stated maximum; any earlier actual producer or source expiry controls and is never extended",
+    "immutable_issuance_server_persistence_deadline_utc": "2026-12-04T01:00:00Z",
+    "input_offer_cutoff_utc": "2026-12-04T00:45:00Z",
+    "local_dates": "Thursday December3,18:15/18:30/18:40/18:45/19:00/19:10 CST",
+    "preissue_admission_target_utc": "2026-12-04T00:40:00Z",
+    "preparation_utc": "2026-12-04T00:15:00Z",
+    "timezone": "America/Chicago"
+  },
+  "unchanged_website_study": {
+    "all_alpha_arms": "SHADOW",
+    "config": {
+      "bytes": 3721,
+      "path": "config/weekly-comparison-v1.json",
+      "sha256": "a61abd89416a75026c7bbf9670015aa1b0708e452544c409e64e71340801085c"
+    },
+    "cutoff_local": "08:30CST",
+    "dates": [
+      "2026-12-02",
+      "2026-12-09",
+      "2026-12-16",
+      "2026-12-23"
+    ],
+    "deadline_local": "10:00CST",
+    "distinct_identity": "This Thursday origin does not overwrite Wednesday REFERENCE, first-six ticket or strength origin; repeated cases are not new games/weeks",
+    "first_six": "website-ordered-under-first-six-v1;no replacement;NO_TICKET when insufficient",
+    "no_ticket_scope": "NO_TICKET only from a genuine complete evaluated board with fewer than six valid eligible Under selections; no complete board is UNAVAILABLE or MISSED_SNAPSHOT, not insufficient picks",
+    "primary": "alpha0 versusalpha1;passing-INT MAE",
+    "secondary": "alpha0.5",
+    "strength_preregistration": {
+      "bytes": 5598,
+      "path": "docs/matchup-strength-v1/PREREGISTRATION_V1.json",
+      "sha256": "af4ad8ee3e542604c235d46ef94ee207afc0675538b89cf9c0d6d37ba1b93dfd"
+    }
+  },
+  "website_owner_contract": {
+    "account": "Existing Website writer/capture/reporting authority, no new CPU allowance created",
+    "account_binding": {
+      "Thursday_dispatcher": "NOT_YET_BOUND",
+      "id": "NFL-WEB-PRODUCTION-REPORT-INTEGRATION-20261025-122500Z",
+      "owner": "NickNicky19",
+      "owner_id": 208912933,
+      "receipt_revision": "420fb9d390a1c84d11ed5a67d027d75fcf031117",
+      "retained_own_account_receipt": {
+        "bytes": 8193,
+        "path": "docs/m3-rec-mean-current-delivery-v1/CONSUMER_READINESS_V1.json",
+        "sha256": "07c84a0ad83b018408697025dc7e528d32bf5138700c3895c9eab0e0a5e97878"
+      },
+      "scope": "Actual retained Website writer identity/account, extended only by applicable user-authorized Website production/capture/reporting work; no new numeric allowance or revival of a closed C/B attempt",
+      "writer_lease_revision": 178
+    },
+    "categories": [
+      "pass_yd",
+      "pass_td",
+      "pass_cmp",
+      "pass_att",
+      "pass_int",
+      "rush_yd",
+      "rush_att",
+      "rec",
+      "rec_yd",
+      "rush_rec_yd",
+      "anytime_td",
+      "nick-chart-ppr-v1"
+    ],
+    "conditioning": "Exact category/native source product contract, explicit participation and missingness; absence is not zero",
+    "consumer_admission": "Challenger source/model/query registration and product/expiry validation remain required before issuance; general-origin acceptance is not M3 admission",
+    "direct_output_route": "Actual future immutable data commit/native capture/fullboard/typed ranking and run identity published via existing PR1 CODEX_RESULT route; no present Dec1 body relabeled as Thursday",
+    "engine_sha256": "34e15646a5abe808c0ed0b4eb49acd1a57364c6fd71114cd473fbe2516173194",
+    "execution_contract": {
+      "capture_schema": "baseline-capture-classic-verified-history-v3",
+      "correction_kind": "verified-history-input-and-membership-v1",
+      "correction_of_model": "sleeper-matchup-classic-presence-strict-v2",
+      "correction_of_source": "ab10cbe2dd3e1d3dbd20fb6d54e45902a1e5cd6f",
+      "engine_sha256": {
+        "pull/books.py": "0b89744960136a4f2e594b61e6df754d357706d8c66a8ae359d8eb02bbfa53f8",
+        "pull/build.py": "2e21a75c016ad97597c3456c5ff7cdcc9e9926ab4e845f8da5673c5873143f55",
+        "pull/gamemodel.py": "2a2519a12ad4993da02ae6bdcdb6c86f2b5a6554ce93a702b550ecde17fb7d1f",
+        "pull/grade.py": "59b1c6b0044c8571f5695b178ede5469b34e6db77c46a75eb98b7780cd184d1e",
+        "pull/history_admission_v1.py": "1ff3dc1c320a8bccaa4fad0711aa84aa1313e11edc06371c0e351f0a1281a3b9",
+        "pull/history_source_anchors_v1.json": "0c416bafec3dd8a33150814f964323fd3703fea657f24b6a4e758d64c8838c5d",
+        "pull/matchup.py": "9c986ed1a96f0cc805a14a1778ad9c33f4b679367928236f0ba7b8a368da1118",
+        "pull/news.py": "17ce1b3b6b72694e6b543bd767e287c26a9d1f6dd5dba2de6c873543036842e9",
+        "pull/scoring.py": "2f99a10341024de523853d71011737d40b88edde1781bb45d2b9dadf5ae617a9",
+        "pull/sources.py": "36555cdbc55d73ba632d5adae1130288f4f532073857c642ac3ebc7e626b0061"
+      },
+      "grading_version": "statistical-presence-verified-int-v7-20261112",
+      "historical_feature_view": "verified-history-admission-v1",
+      "historical_source_index_sha256": "89d755d633f6d3e939b997c2ee7cf638c56be8f3f2ad263e0506d3fce58c1164",
+      "matchup_strength": 1,
+      "model": "sleeper-matchup-classic-verified-history-v3",
+      "normalized_stats_cache": "stat-keys-presence-strict-v3",
+      "original_shadow_model": "original_sleeper_matchup_baseline",
+      "original_shadow_procedure": "original-builder-default-refresh-v1",
+      "original_shadow_source": "89512ed952308dacc1f6a930915ddbcdccd460d9",
+      "schema_version": "weekly-classic-verified-history-execution-v3"
+    },
+    "execution_contract_sha256": "843054d5fcb47c9249b9b382dc7fee6e7f28e8c11c7f86556a580f231a53ada2",
+    "execution_route": "existing .github/workflows/hourly.yml workflow_dispatch on main with same concurrency and publication guards",
+    "fallback": "Actual provider_projection or qualified_history_average base attribution; missing components remain unavailable; no hybrid silently counted as native",
+    "freshness": "Existing maximum-board-age limit plus native source freshness; actual source observation must be at/before cutoff and persistence by issue deadline",
+    "horizon": "player_game;this separate common-asof capture only",
+    "maximum_board_age_seconds": 3600,
+    "model": "sleeper-matchup-classic-verified-history-v3",
+    "policy_sha256": "551ee07861774ba2c90ad0e8097136c359807f92843dde5cd4b96ecffbe958ed",
+    "repository": "NickNicky19/nicks-expert-nfl-picks",
+    "source_implementation": "420fb9d390a1c84d11ed5a67d027d75fcf031117",
+    "unsupported": "Exact nick-chart-ppr-v1 unsupported; legacy fpts retained separately; native availability per category, not forced complete coverage",
+    "weekly_rule": "Existing native build; prior-week-only history; actual model/source clocks and retained event membership"
+  }
+}

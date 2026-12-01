@@ -1,0 +1,203 @@
+{
+  "schema_version": "owned-v3-served-consumption-safe-summary-v1",
+  "published_commit": "446a20316363bdf851902d607c35121e6bfd9b6c",
+  "production_run_id": 46747087502,
+  "model": "sleeper-matchup-classic-verified-history-v3",
+  "season": 2026,
+  "week": 13,
+  "generated_at": "2026-12-01T21:18:48.704593+00:00",
+  "default_pages_http": {
+    "all_eight_requested_bytes_identical": true,
+    "interval_utc": [
+      "2026-12-01T21:24:46.518479+00:00",
+      "2026-12-01T21:24:48.244157+00:00"
+    ],
+    "server_age_seconds": [
+      0
+    ],
+    "assets": [
+      {
+        "path": "data/week.json",
+        "bytes": 5317099,
+        "sha256": "5835f3f3db3ea9225f23fbb8c4ec4145c04627f2a3fa06136782011802749256",
+        "status": 200
+      },
+      {
+        "path": "data/meta.json",
+        "bytes": 1860,
+        "sha256": "e881623f7776538f6a6850b4be48c0144041846bcb1cfd532c2e1bdb3d14a455",
+        "status": 200
+      },
+      {
+        "path": "data/health.json",
+        "bytes": 1365,
+        "sha256": "93a56f08ef947de5dbe833b8e8414aa5d552dbdcd1d1b8d80e38519486aaf7db",
+        "status": 200
+      },
+      {
+        "path": "data/weekly-selected-rankings.json",
+        "bytes": 474,
+        "sha256": "34aa80f69e56e77373703eed4872314f108dcf3457ef84e3baa839f7e2e6bbfd",
+        "status": 200
+      },
+      {
+        "path": "data/weekly-selected-rankings/b573fd405e50f2857b029c5a8847adbb22c0539f4de77f5eb186f50d1d963833.json",
+        "bytes": 11986,
+        "sha256": "b573fd405e50f2857b029c5a8847adbb22c0539f4de77f5eb186f50d1d963833",
+        "status": 200
+      },
+      {
+        "path": "app.js",
+        "bytes": 374657,
+        "sha256": "6ad5190aff98011f579e06b5618ae91ba1879b7d162a37f9cc3ce1563c2fbb17",
+        "status": 200
+      },
+      {
+        "path": "index.html",
+        "bytes": 3857,
+        "sha256": "743259251bb0047bd4321e99e6596feef37e39e8131105ead15bafabe55110e3",
+        "status": 200
+      },
+      {
+        "path": "displayed-selection-attribution-v1.js",
+        "bytes": 19196,
+        "sha256": "d5ce0a20b9973d8d01ca24f56af23f4a05c2e9ae059b6d09a47807deccf45d6f",
+        "status": 200
+      }
+    ]
+  },
+  "direct_browser": {
+    "interval_utc": [
+      "2026-12-01T21:28:37.018Z",
+      "2026-12-01T21:28:40.310Z"
+    ],
+    "mode": "DIRECT_PAGES_NETWORK",
+    "disposition": "DIRECT_LIVE_V3_CONSUMED_VERIFIED",
+    "board_sha256": "5835f3f3db3ea9225f23fbb8c4ec4145c04627f2a3fa06136782011802749256",
+    "ranking_sha256": "b573fd405e50f2857b029c5a8847adbb22c0539f4de77f5eb186f50d1d963833",
+    "policy_sha256": "551ee07861774ba2c90ad0e8097136c359807f92843dde5cd4b96ecffbe958ed",
+    "full_ordered_typed_identity_line_value_source_model_parity": true,
+    "width_checks": [
+      {
+        "width": 320,
+        "document_width": 320,
+        "over_count": 12,
+        "under_count": 12
+      },
+      {
+        "width": 390,
+        "document_width": 390,
+        "over_count": 12,
+        "under_count": 12
+      },
+      {
+        "width": 1280,
+        "document_width": 1280,
+        "over_count": 12,
+        "under_count": 12
+      }
+    ],
+    "page_errors": [],
+    "external_services_intentionally_blocked": [
+      "https://fonts.googleapis.com",
+      "https://site.api.espn.com",
+      "https://sleepercdn.com"
+    ],
+    "browser_environment": "Headless Chromium direct live Pages, desktop browser responsive viewport sizes; not physical mobile hardware. External images/fonts and live ESPN services blocked."
+  },
+  "representative_consumed_values": [
+    {
+      "name": "Jordan Love",
+      "player_id": "6804",
+      "category": "pass_int",
+      "forecast": 0.5,
+      "provider_projection": 0.51,
+      "forecast_base": 0.51,
+      "forecast_base_source": "provider_projection",
+      "factor": 0.977,
+      "line": 0.5,
+      "line_source": "ours",
+      "lean": null,
+      "kind": "changed_INT_provider"
+    },
+    {
+      "name": "Davis Allen",
+      "player_id": "10214",
+      "category": "rec",
+      "forecast": 2.14,
+      "provider_projection": null,
+      "forecast_base": 1.875,
+      "forecast_base_source": "qualified_history_average",
+      "factor": 1.139,
+      "line": 2.5,
+      "line_source": "ours",
+      "lean": null,
+      "kind": "history_fallback_missing_provider"
+    },
+    {
+      "name": "Gregory Desrosiers Jr.",
+      "player_id": "13603",
+      "category": "rec",
+      "forecast": 0,
+      "provider_projection": 0,
+      "forecast_base": 0,
+      "forecast_base_source": "provider_projection",
+      "factor": 1.163,
+      "line": 0.5,
+      "line_source": "ours",
+      "lean": null,
+      "kind": "genuine_zero_projection"
+    },
+    {
+      "name": "Davis Allen",
+      "player_id": "10214",
+      "category": "anytime_td",
+      "forecast": null,
+      "provider_projection": null,
+      "forecast_base": null,
+      "forecast_base_source": null,
+      "factor": null,
+      "line": 0.5,
+      "line_source": null,
+      "lean": null,
+      "kind": "unavailable_probability"
+    }
+  ],
+  "historical_record": {
+    "current_week": 13,
+    "displayed_historical_week": 12,
+    "mode": "HISTORICAL_SNAPSHOT",
+    "ranking_sha256": "0a47da22ce385e9b8048630b93fb59e4735998e4176c413903e654a8fc2fac72",
+    "historical_board_reopened": false,
+    "overs": {
+      "selected": 12,
+      "hit": 6,
+      "miss": 5,
+      "dnp": 1,
+      "push": 0,
+      "unresolved": 0,
+      "n_decided": 11
+    },
+    "unders": {
+      "selected": 12,
+      "hit": 10,
+      "miss": 2,
+      "dnp": 0,
+      "push": 0,
+      "unresolved": 0,
+      "n_decided": 12
+    },
+    "first_six": "Original November25 order retained,6hits/0misses; separate from final typed list. Statistical result; venue settlement unverified."
+  },
+  "saved_pick_check": {
+    "passed": true,
+    "scope": "A real local My Picks add/remove preserved player-game/stat/side/line/period/source identity. Baseline user-save has no point/model snapshot field; immutable typed ranking separately retains exact forecast/source/model bindings. No wager or remote write."
+  },
+  "limits": [
+    "Website-owner deployed-consumer verification only, not B independent scientific review.",
+    "No new source-outcome verification or fit parity. Historical helper validated published report and frozen ranking; historical full board not reopened in browser.",
+    "weekly-mae-display.json returned404; actual selected and independent display forecasts unavailable for checked cases, with current baseline explicitly labeled.",
+    "One first screenshot attempt hit transient normal DOM redraw; preserved separately, final direct check completed.",
+    "No M3 or experimental matchup-strength activation. No predictive accuracy improvement established."
+  ]
+}

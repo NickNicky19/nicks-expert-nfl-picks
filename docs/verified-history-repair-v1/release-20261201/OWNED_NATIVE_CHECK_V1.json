@@ -1,0 +1,199 @@
+{
+  "admission_states": {
+    "CORROBORATED_NATIVE_KNOWN": 40,
+    "SUPPLEMENTAL_KNOWN": 48
+  },
+  "advisory": {
+    "historical_comparison": "success",
+    "legacy_detail": {
+      "missing_requirements": [
+        "Exact retained builder roster",
+        "Same observed source-input closure"
+      ],
+      "model": "sleeper-matchup-classic-verified-history-v3",
+      "normalized_stats_cache": "stat-keys-presence-strict-v3",
+      "numerical_parity_passed": false,
+      "provider_requests": 0,
+      "required_checks": "Mandatory current source/integrity/capture checks are separate; no accuracy claim.",
+      "schema_version": "legacy-diagnostic-scope-v2",
+      "status": "NOT_EVALUATED_CURRENT_MODEL_INPUT_CLOSURE_REQUIRED"
+    },
+    "legacy_verifier": "failure"
+  },
+  "bindings": [
+    {
+      "bytes": 5317099,
+      "path": "output/data/week.json",
+      "sha256": "5835f3f3db3ea9225f23fbb8c4ec4145c04627f2a3fa06136782011802749256"
+    },
+    {
+      "bytes": 1860,
+      "path": "output/data/meta.json",
+      "sha256": "e881623f7776538f6a6850b4be48c0144041846bcb1cfd532c2e1bdb3d14a455"
+    },
+    {
+      "bytes": 1365,
+      "path": "output/data/health.json",
+      "sha256": "93a56f08ef947de5dbe833b8e8414aa5d552dbdcd1d1b8d80e38519486aaf7db"
+    },
+    {
+      "bytes": 474,
+      "path": "output/data/weekly-selected-rankings.json",
+      "sha256": "34aa80f69e56e77373703eed4872314f108dcf3457ef84e3baa839f7e2e6bbfd"
+    },
+    {
+      "bytes": 11986,
+      "path": "output/data/weekly-selected-rankings/b573fd405e50f2857b029c5a8847adbb22c0539f4de77f5eb186f50d1d963833.json",
+      "sha256": "b573fd405e50f2857b029c5a8847adbb22c0539f4de77f5eb186f50d1d963833"
+    },
+    {
+      "bytes": 374657,
+      "path": "output/app.js",
+      "sha256": "6ad5190aff98011f579e06b5618ae91ba1879b7d162a37f9cc3ce1563c2fbb17"
+    },
+    {
+      "bytes": 3857,
+      "path": "output/index.html",
+      "sha256": "743259251bb0047bd4321e99e6596feef37e39e8131105ead15bafabe55110e3"
+    },
+    {
+      "bytes": 19196,
+      "path": "output/displayed-selection-attribution-v1.js",
+      "sha256": "d5ce0a20b9973d8d01ca24f56af23f4a05c2e9ae059b6d09a47807deccf45d6f"
+    }
+  ],
+  "bound_board_anytime": {
+    "available_uncalibrated_event_probabilities": 197,
+    "fullboard_input_sha256": "5835f3f3db3ea9225f23fbb8c4ec4145c04627f2a3fa06136782011802749256",
+    "probability_values_not_in_native_row_probability_field": true,
+    "total_anytime_props": 627
+  },
+  "checked_at_utc": "2026-12-01T21:25:11.014204+00:00",
+  "checks": {
+    "closed_feature_factor_graph_reopened": true,
+    "execution_meta_board_binding": true,
+    "full_native_reconstruction_equal": true,
+    "fullboard_canonical_input_binding": true,
+    "native_payload_digest": true,
+    "old_v2_and_historical_typed_capture_unchanged": true,
+    "pre_refresh_native_versions_retained": true,
+    "source_commit_binding": true,
+    "source_engine_manifest": true,
+    "typed_consumer_board_and_policy_binding": true,
+    "unique_player_game_category_rows": true
+  },
+  "clocks": {
+    "code_source": "420fb9d390a1c84d11ed5a67d027d75fcf031117",
+    "forecast_generated_at": "2026-12-01T21:18:48.704593+00:00",
+    "history_cutoff": "2026-12-01T21:18:42.166390+00:00",
+    "native_captured_at": "2026-12-01T21:18:51.369176Z",
+    "persistence": "Native original capture clock is not server persistence. Actual successful workflow and immutable data commit establish a bound; root separately verifies server-Date readback and served bytes.",
+    "run_reported_completed_at": "2026-12-01T21:19:33Z"
+  },
+  "engine_sha256": {
+    "pull/books.py": "0b89744960136a4f2e594b61e6df754d357706d8c66a8ae359d8eb02bbfa53f8",
+    "pull/build.py": "2e21a75c016ad97597c3456c5ff7cdcc9e9926ab4e845f8da5673c5873143f55",
+    "pull/gamemodel.py": "2a2519a12ad4993da02ae6bdcdb6c86f2b5a6554ce93a702b550ecde17fb7d1f",
+    "pull/grade.py": "59b1c6b0044c8571f5695b178ede5469b34e6db77c46a75eb98b7780cd184d1e",
+    "pull/history_admission_v1.py": "1ff3dc1c320a8bccaa4fad0711aa84aa1313e11edc06371c0e351f0a1281a3b9",
+    "pull/history_source_anchors_v1.json": "0c416bafec3dd8a33150814f964323fd3703fea657f24b6a4e758d64c8838c5d",
+    "pull/matchup.py": "9c986ed1a96f0cc805a14a1778ad9c33f4b679367928236f0ba7b8a368da1118",
+    "pull/news.py": "17ce1b3b6b72694e6b543bd767e287c26a9d1f6dd5dba2de6c873543036842e9",
+    "pull/scoring.py": "2f99a10341024de523853d71011737d40b88edde1781bb45d2b9dadf5ae617a9",
+    "pull/sources.py": "36555cdbc55d73ba632d5adae1130288f4f532073857c642ac3ebc7e626b0061"
+  },
+  "model": "sleeper-matchup-classic-verified-history-v3",
+  "native": {
+    "anytime_related_count_projection_rows": 197,
+    "base_sources": {
+      "provider_projection": 1218,
+      "qualified_history_average": 277
+    },
+    "binding": {
+      "bytes": 112423,
+      "path": "data/current-classic-verified-history/2026/w13/6a8dbfde470dab956cf3af943318f90de456cf852338ba477ed0511a2365223e.json.gz",
+      "sha256": "33c07e73eb4bb475bf75e4409ed46d77902ecab9589c915f45a50259ac5f9ce2"
+    },
+    "by_category": {
+      "anytime_td": 197,
+      "pass_att": 49,
+      "pass_cmp": 48,
+      "pass_int": 39,
+      "pass_td": 41,
+      "pass_yd": 48,
+      "rec": 393,
+      "rec_yd": 393,
+      "rush_att": 113,
+      "rush_rec_yd": 210,
+      "rush_yd": 161
+    },
+    "games": 14,
+    "learned_model_and_prior_only": "N/A deterministic provider/history-average website procedure",
+    "native_explicit_anytime_probability_rows": 0,
+    "numerical_point_rows": 1495,
+    "payload_sha256": "dc955d206e5c8f6895e0450763730abf120f4b44fd04f134609183a1fd039fab",
+    "rows": 1692,
+    "unique_player_games": 447
+  },
+  "preserved": {
+    "native_source_revisions": [
+      {
+        "current_sha256": "f8594efcd9043b69727ebbcc8ce1919df439e96f340d6fc2ed0b0c6edea04294",
+        "exact_previous_body_retained": true,
+        "path": "data/cache/stat-keys-presence-strict-v3/stats_2026_11.json",
+        "previous_body_path": "data/history-admission-v1/inputs/c346b67471c0062a23ef2b45a78ff1a7fbb42547f850bea6c6068c531ba5d3a6.json",
+        "previous_sha256": "c346b67471c0062a23ef2b45a78ff1a7fbb42547f850bea6c6068c531ba5d3a6"
+      },
+      {
+        "current_sha256": "bcaaac51be896585621534d7afd92deed69ef0ea989584de6c8edd3f1cb6bfbb",
+        "exact_previous_body_retained": true,
+        "path": "data/cache/stat-keys-presence-strict-v3/stats_2026_12.json",
+        "previous_body_path": "data/history-admission-v1/inputs/3c693adad23735c7bec7e3d16c7d6dc559f9fe39e27bebe195c130b7b3402a49.json",
+        "previous_sha256": "3c693adad23735c7bec7e3d16c7d6dc559f9fe39e27bebe195c130b7b3402a49"
+      }
+    ],
+    "old_typed_ranking": {
+      "bytes": 16249,
+      "path": "output/data/weekly-selected-rankings/0a47da22ce385e9b8048630b93fb59e4735998e4176c413903e654a8fc2fac72.json",
+      "sha256": "0a47da22ce385e9b8048630b93fb59e4735998e4176c413903e654a8fc2fac72"
+    },
+    "old_v2_capture": {
+      "bytes": 37605,
+      "path": "data/current-classic/2026/w13/c691d72692db13e15900be39634aed5419c1fc57d6720ab7520eb82bd5803f98.json.gz",
+      "sha256": "4ccef7c92d740c0bd84dc728db87a6a5676fe36fa71103c687b0823f7234a1a8"
+    }
+  },
+  "published_data_commit": "446a20316363bdf851902d607c35121e6bfd9b6c",
+  "run_id": 46747087502,
+  "schema_version": "independent-website-v3-native-release-check-v1",
+  "scope": "Read-only published native reconstruction, typed feature/factor closure and unchanged-original checks using existing validators. Not B review, raw-source/fit reproduction, browser/HTTP served proof or forecasting-accuracy evidence.",
+  "source_commit": "420fb9d390a1c84d11ed5a67d027d75fcf031117",
+  "source_index_sha256": "89d755d633f6d3e939b997c2ee7cf638c56be8f3f2ad263e0506d3fce58c1164",
+  "source_validation": {
+    "explicit_zero_cases": 48,
+    "first_verified_available_at": "2026-12-01T19:01:52.625543+00:00",
+    "index_sha256": "89d755d633f6d3e939b997c2ee7cf638c56be8f3f2ad263e0506d3fce58c1164",
+    "population_limit": "Selected-case collected partial88; population reporting separately covers native history rows.",
+    "positive_cases": 40,
+    "reopened_at": "2026-12-01T21:18:32.405261+00:00",
+    "schema_version": "verified-history-admission-v1",
+    "source_bodies": 63,
+    "source_clock_scope": "Conservative actual availability now; no original W4-W9 backdating.",
+    "validated_cases": 88
+  },
+  "state": "PASS",
+  "typed_ranking": {
+    "models": {
+      "sleeper-matchup-classic-verified-history-v3": 24
+    },
+    "policy_sha256": "551ee07861774ba2c90ad0e8097136c359807f92843dde5cd4b96ecffbe958ed",
+    "selected": {
+      "over": 12,
+      "under": 12
+    },
+    "sha256": "b573fd405e50f2857b029c5a8847adbb22c0539f4de77f5eb186f50d1d963833",
+    "sources": {
+      "CURRENT_BASELINE": 24
+    }
+  }
+}
