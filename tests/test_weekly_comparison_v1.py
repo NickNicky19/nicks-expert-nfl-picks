@@ -154,6 +154,73 @@ class WeeklyReferenceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'SYMLINK'):w.immutable(self.root,'outside/wrong.json',{})
 
 
+class AnytimeProbabilityTests(unittest.TestCase):
+    def setUp(self):
+        self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup);self.root=Path(self.temp.name)
+        self.board,_,_=fixture(self.root)
+        captured=w.capture_reference(self.root,now=lambda:NOW)
+        self.packet=w.read(self.root,captured['packet_path'])[0]
+        for who in self.board['players']:
+            who['props'].append(dict(key='anytime_td',td_chance=.4,adj=None,line=.5,source='fixed',proj=.5))
+        self.packet['rows']=w.reference_rows(self.board,NOW)
+        self.packet['board']['canonical_sha256']=w.digest(self.board)
+
+    def entry(self,pid,components,**overrides):
+        body={'gp':1,**components}
+        original=dict(player_id=pid,team='AAA',opponent='BBB',position='WR',stats=copy.deepcopy(body))
+        body['_presence']=dict(version=w.scoring.PRESENCE_VERSION,kind='actual',original_row=original,
+            source_context=dict(adapter='sleeper-week-stats-v1',season=2026,week=13,observed_at_utc='2026-12-05T18:00:00Z'))
+        return dict(team='AAA',opp='BBB',pos='WR',stats=body,**overrides)
+
+    def test_partial_positive_and_complete_zero_differ_from_missing_components(self):
+        stats={'fictional-0':self.entry('fictional-0',{'rush_td':1}),
+               'fictional-1':self.entry('fictional-1',{'rush_td':0,'rec_td':0}),
+               'fictional-2':self.entry('fictional-2',{}),
+               'fictional-3':self.entry('fictional-3',{'rush_td':0}),
+               'fictional-4':self.entry('fictional-4',{'rec_td':1})}
+        result=w.grade_reference(self.packet,self.board,stats,{'fictional-game'})
+        event=result['event_probability']['anytime_td']
+        self.assertEqual((event['decided'],event['unknown'],event['dnp']),(3,3,0))
+        self.assertAlmostEqual(event['brier'],(.6**2+.4**2+.6**2)/3)
+        self.assertAlmostEqual(event['actual_event_rate'],2/3)
+        self.assertNotIn('anytime_td',result['numerical'])
+        self.assertNotIn('anytime_td',result['strict_direction'])
+        self.assertNotIn('anytime_td',result['ordinary_margin'])
+        self.assertFalse(event['offered_no_market_invented'])
+        report=w.expected_report(self.packet,grading=result)
+        cell=next(x for x in report['rows']if x['owner']=='Website'and x['category']=='anytime_td')
+        self.assertEqual((cell['decided'],cell['unknown'],cell['measured_product']),(3,3,'EVENT_PROBABILITY'))
+
+    def test_not_final_dnp_and_identity_role_source_conflicts_are_distinct(self):
+        entries={p['id']:self.entry(p['id'],{'rush_td':0,'rec_td':0})for p in self.board['players']}
+        pending=w.grade_anytime_probability(self.packet,self.board,entries,set())
+        self.assertEqual(pending['decided'],0)
+        self.assertTrue(all(x['status']=='NOT_CONFIRMED_FINAL'for x in pending['records']))
+        entries['fictional-0']=self.entry('fictional-0',{'gp':0,'rush_td':0,'rec_td':0},participation_status='dnp',participation_source='qualified-native-status')
+        entries['fictional-1']['team']='BBB'
+        entries['fictional-2'].pop('pos');entries['fictional-2']['stats']['_presence']['original_row'].pop('position')
+        entries['fictional-3']['stats']['_presence']['source_context']['adapter']='unregistered-source'
+        entries['fictional-4']['participation_status']='dnp';entries['fictional-4']['participation_source']='qualified-native-status'
+        entries['fictional-5']['stats']['_presence']['original_row']['player_id']='another-player'
+        event=w.grade_anytime_probability(self.packet,self.board,entries,{'fictional-game'})
+        self.assertEqual((event['decided'],event['unknown'],event['dnp']),(0,5,1))
+        statuses=[r['status']for r in event['records']]
+        self.assertEqual(statuses,['DNP','SOURCE_OR_IDENTITY_CONFLICT','OUTCOME_ROLE_UNAVAILABLE',
+            'QUALIFIED_NATIVE_SOURCE_BINDING_UNAVAILABLE','PARTICIPATION_UNRESOLVED_OR_CONFLICTING','SOURCE_OR_IDENTITY_CONFLICT'])
+
+    def test_probability_endpoints_preserve_infinite_proper_scores_without_clipping(self):
+        event_rows=[r for r in self.packet['rows']if r['native_category']=='anytime_td']
+        for row,p in zip(event_rows,(0.,1.,0.,1.,-.1,1.1)):row['forecast_value']=p
+        entries={p['id']:self.entry(p['id'],{'rush_td':1 if i in (0,3) else 0,'rec_td':0})for i,p in enumerate(self.board['players'])}
+        event=w.grade_anytime_probability(self.packet,self.board,entries,{'fictional-game'})
+        self.assertEqual((event['available'],event['unavailable'],event['decided']),(4,2,4))
+        self.assertEqual(event['infinite_log_loss_count'],2)
+        self.assertIsNone(event['log_loss']);self.assertEqual(event['log_loss_state'],'INFINITE')
+        self.assertEqual(event['brier'],.5)
+        self.assertEqual([x['log_loss']for x in event['records'][:4]],[None,None,0.,0.])
+        self.assertEqual(w.canonical(event),w.canonical(json.loads(w.canonical(event))))
+
+
 class EarlyAndGradingHookTests(unittest.TestCase):
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup);self.root=Path(self.temp.name)

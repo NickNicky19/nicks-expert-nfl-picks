@@ -364,12 +364,17 @@ def expected_report(packet, owner_packets=None, proof=None, grading=None):
             state = "MISSING_PACKET" if supplied is None else ("LOCAL_ISSUE_PENDING_SERVER_PROOF" if owner == "Website" and proof is None else "ISSUED_PENDING_GRADING" if owner == "Website" else "RECEIVED_UNVERIFIED_PENDING_COMMON_FRAME_ADMISSION")
             if owner == "Website" and category == "nick-chart-ppr-v1": state = "UNSUPPORTED_EXACT_CHART_CONTRACT"
             if supplied is not None and not available and category != "nick-chart-ppr-v1": state = "UNAVAILABLE_CATEGORY"
-            measured=(grading or {}).get("numerical",{}).get(category) if owner == "Website" else None
+            measured=((grading or {}).get("event_probability",{}).get(category) if category == "anytime_td" else
+                      (grading or {}).get("numerical",{}).get(category)) if owner == "Website" else None
             if measured and state not in ("UNSUPPORTED_EXACT_CHART_CONTRACT","UNAVAILABLE_CATEGORY"):
-                state="GRADED_COMPLETE" if measured["decided"] == len(available) else "GRADED_PARTIAL_UNKNOWN_RETAINED"
+                state=("GRADED_COMPLETE" if measured["decided"] == len(available) else
+                       "GRADED_COMPLETE_WITH_DNP_EXCLUSIONS" if measured["decided"]+measured.get("dnp",0) == len(available) else
+                       "GRADED_PARTIAL_UNKNOWN_RETAINED")
             rows.append(dict(owner=owner, category=category, state=state, eligible=len(eligible), available=len(available),
                 selected=sum(p["key"] == category for side in (supplied or {}).get("selection", {}).values() for p in side),
                 decided=measured["decided"] if measured else None, unknown=measured["unknown"] if measured else None,
+                dnp=measured.get("dnp") if measured else None,
+                measured_product="EVENT_PROBABILITY" if measured and category=="anytime_td" else "NUMERICAL_REFERENCE_POINT" if measured else None,
                 fallbacks=sum(r.get("source_type")=="average" for r in available) if owner=="Website" else None,
                 fallback_attribution_unknown=sum(r.get("source_type") not in ("model","average","fixed")for r in available) if owner=="Website" else None,
                 original_method=(supplied or {}).get("execution_model"),
@@ -378,6 +383,85 @@ def expected_report(packet, owner_packets=None, proof=None, grading=None):
     return dict(schema_version="weekly-comparison-expected-issued-graded-v1", season=packet["season"], week=packet["week"],
                 registration_id=packet["registration_id"], all_four_primary_common_comparison=False, rows=rows,
                 no_missing_delivery_is_a_forecasting_loss=True)
+
+
+def grade_anytime_probability(packet, board, stats, final_games):
+    """Grade native YES probabilities using existing source/presence contracts.
+
+    This is an event score, not a TD-count error or an offered NO recommendation.
+    DNP, unresolved participation, unsupported role and missing/conflicting source
+    identity remain separate. No probability is clipped to avoid an infinite
+    proper log score and no source omission supplies an implicit zero.
+    """
+    players={p["id"]:p for p in board["players"]};records=[]
+    native=[r for r in packet["rows"] if r["native_category"]=="anytime_td" and r["target_compatibility"]=="EXACT_NATIVE_TARGET"]
+    for row in native:
+        p=row.get("forecast_value")
+        item=dict(player_id=row["player_id"],game_id=row["game_id"],category="anytime_td",probability_yes=p,
+                  probability_state="VALID" if row.get("available") and number(p) and 0<=p<=1 else "UNAVAILABLE_OR_INVALID_PROBABILITY",
+                  actual_event=None,event_state="UNKNOWN",status="UNRESOLVED",participation=None,source_binding_sha256=None,
+                  brier=None,log_loss=None,log_loss_state="UNAVAILABLE")
+        who=players.get(row["player_id"]);raw=stats.get(row["player_id"])
+        role=row.get("position")
+        if row["game_id"] not in final_games:
+            item["status"]="NOT_CONFIRMED_FINAL"
+        elif not who or row["game_id"] != who.get("game_id") or role != who.get("pos") or "anytime_td" not in scoring.POSITION_CATEGORIES.get(role,()):
+            item["status"]="UNSUPPORTED_OR_UNKNOWN_ROLE_OR_QUERY_IDENTITY"
+        else:
+            entry=grade._bound_stats(board,who,raw,game_id=row["game_id"])
+            if entry is None and raw is not None:
+                item["status"]="SOURCE_OR_IDENTITY_CONFLICT"
+            elif not isinstance(entry,dict):
+                item["status"]="OUTCOME_SOURCE_UNAVAILABLE"
+            elif any(entry.get(k) is not None and entry[k]!=v for k,v in
+                     (("player_id",row["player_id"]),("game_id",row["game_id"]),("season",packet["season"]),("week",packet["week"]))):
+                item["status"]="SOURCE_OR_IDENTITY_CONFLICT"
+            else:
+                metadata=(entry.get("stats") or {}).get("_presence")
+                source=(metadata or {}).get("source_context") if isinstance(metadata,dict) else None
+                original=(metadata or {}).get("original_row") if isinstance(metadata,dict) else None
+                actual_role=entry.get("pos") or (original or {}).get("position") if isinstance(original,dict) else entry.get("pos")
+                if actual_role is None:
+                    item["status"]="OUTCOME_ROLE_UNAVAILABLE"
+                elif actual_role != role or entry.get("pos") is not None and entry["pos"]!=role or isinstance(original,dict) and original.get("position") is not None and original["position"]!=role:
+                    item["status"]="SOURCE_ROLE_CONFLICT"
+                elif not isinstance(metadata,dict) or metadata.get("version") != scoring.PRESENCE_VERSION or metadata.get("kind") != "actual" or not isinstance(source,dict) or source.get("adapter") != "sleeper-week-stats-v1":
+                    item["status"]="QUALIFIED_NATIVE_SOURCE_BINDING_UNAVAILABLE"
+                else:
+                    item["source_binding_sha256"]=digest(metadata)
+                    try:participation=grade.participation(entry)
+                    except (ValueError,TypeError):participation="unresolved"
+                    item["participation"]=participation
+                    if participation != "played":
+                        item["status"]="DNP" if participation=="dnp" else "PARTICIPATION_UNRESOLVED_OR_CONFLICTING"
+                    else:
+                        event=scoring.anytime_td_event(entry["stats"])
+                        item.update(event_state=event["state"],event_components=event["components"],actual_event=event["value"],
+                                    status="KNOWN_EVENT" if event["value"] is not None else "EVENT_COMPONENTS_UNKNOWN")
+        if item["probability_state"]=="VALID" and item["actual_event"] is not None:
+            y=int(item["actual_event"]);item["brier"]=(p-y)**2
+            if (p==0 and y==1) or (p==1 and y==0):
+                item["log_loss_state"]="INFINITE"
+            else:
+                item["log_loss"]=-math.log(p) if y else -math.log1p(-p)
+                item["log_loss_state"]="FINITE"
+        records.append(item)
+    available=[r for r in records if r["probability_state"]=="VALID"]
+    known=[r for r in available if r["actual_event"] is not None]
+    dnp=sum(r["status"]=="DNP" for r in available);n=len(known)
+    infinite=sum(r["log_loss_state"]=="INFINITE" for r in known)
+    return dict(schema_version="weekly-anytime-td-event-probability-grade-v1",event_contract="rush-or-rec-td-event-presence-v1",
+        probability_orientation="P(YES:rushing-or-receiving TD)",calibration="UNCALIBRATED_NATIVE_PROBABILITIES;NO_RELIABILITY_CLAIM",
+        evaluation_population="Qualified final-game statistical appearances; DNP excluded, missing/conflicting evidence unknown",
+        outcome_missingness="Known-case scores only; partial outcome coverage can be selective and does not establish broad-board calibration or accuracy",
+        eligible=len(native),available=len(available),unavailable=len(records)-len(available),decided=n,
+        unknown=len(available)-n-dnp,dnp=dnp,mean_prediction_available=sum(r["probability_yes"]for r in available)/len(available) if available else None,
+        mean_prediction_decided=sum(r["probability_yes"]for r in known)/n if n else None,
+        actual_event_rate=sum(int(r["actual_event"])for r in known)/n if n else None,
+        brier=sum(r["brier"]for r in known)/n if n else None,
+        log_loss=None if infinite or not n else sum(r["log_loss"]for r in known)/n,
+        log_loss_state="INFINITE" if infinite else "FINITE" if n else "UNAVAILABLE",infinite_log_loss_count=infinite,
+        records=records,actual_offer_direction_evaluated=False,offered_no_market_invented=False)
 
 
 def grade_reference(packet, board, stats, final_games, *, verified_int=None):
@@ -435,6 +519,7 @@ def grade_reference(packet, board, stats, final_games, *, verified_int=None):
     return dict(schema_version="weekly-comparison-grade-v1", grading_version=grade.GRADING_VERSION,
         original_packet_sha256=digest(packet), season=packet["season"], week=packet["week"], numerical=numerical,
         strict_direction=own_sides(directions), ordinary_margin=own_sides(ordinary), full_selection=selected,
+        event_probability={"anytime_td":grade_anytime_probability(packet,board,stats,final_games)},
         selection_coverage={side:dict(selected=len(packet["selection"][side]), decided=selected["top_"+side]["n_decided"],
             unknown_or_ungraded=len(packet["selection"][side])-sum(selected["top_"+side][k] for k in ("hit","miss","push","dnp")),
             not_final_or_ungraded=len(packet["selection"][side])-len(selected["top_"+side]["picks"])) for side in ("over","under")},
