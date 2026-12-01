@@ -11,9 +11,9 @@
       "sha256": "f97320e3c98a8792eb66fd1ef8549f5925538a4212c7fdda96ac3f4324e45fce"
     },
     {
-      "bytes": 12943,
+      "bytes": 13370,
       "path": "docs/verified-history-repair-v1/README.md",
-      "sha256": "6d7c2288be362adf15c591d5b1d2f63732298384af0f81e53d5c6addc4601a86"
+      "sha256": "42e5f5ecb1827e2510b39b0c96a6f8516c37ab0408d4a5b3a6b954cc907c8a9b"
     },
     {
       "bytes": 10337,
@@ -46,6 +46,7 @@
       "sha256": "431e697488d3944a7794b1fd7ee09d30b5ab80681a8984456f3d1900b39ed551"
     }
   ],
+  "metadata_review_correction": "Pre-publication README-only hash refreshed after adding the actual full-audit readiness receipt; scientific values and source/code bindings unchanged.",
   "old_V15_and_grader_unchanged": true,
   "previous_review": "docs/verified-history-repair-v1/PUBLICATION_REVIEW_AMENDMENT_V3.json",
   "protected_material_added": false,
