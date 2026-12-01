@@ -6,6 +6,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(ROOT/'tools'),str(ROOT/'pull')]
@@ -146,12 +147,147 @@ class WeeklyReferenceTests(unittest.TestCase):
         self.assertEqual(result['selection_coverage']['under']['selected'],6)
         self.assertFalse(result['original_forecasts_changed'])
 
+    def test_numerical_dnp_is_separate_from_unknown_and_never_zero_or_loss(self):
+        _,packet=self.capture()
+        stats={p['id']:dict(team='AAA',opp='BBB',stats={'gp':1,'rec':0})for p in self.board['players']}
+        stats['fictional-0']=dict(team='AAA',opp='BBB',stats={'gp':0},participation_status='dnp',participation_source='qualified-native-status')
+        result=w.grade_reference(packet,self.board,stats,{'fictional-game'})
+        self.assertEqual((result['numerical']['rec']['decided'],result['numerical']['rec']['unknown'],result['numerical']['rec']['dnp']),(5,0,1))
+        row=next(r for r in w.expected_report(packet,grading=result)['rows']if r['owner']=='Website'and r['category']=='rec')
+        self.assertEqual((row['unknown'],row['dnp'],row['state']),(0,1,'GRADED_COMPLETE_WITH_DNP_EXCLUSIONS'))
+
     def test_symlink_and_wrong_server_body_rejected(self):
         result,_=self.capture()
         with self.assertRaisesRegex(ValueError,'IMMUTABLE_SERVER_READBACK'):
             w.seal_reference(self.root,result['packet_path'],'a'*40,proof_root=self.root/'proof',fetch=lambda u,l:(b'{}',{}),now=lambda:NOW)
         (self.root/'outside').symlink_to('/tmp')
         with self.assertRaisesRegex(ValueError,'SYMLINK'):w.immutable(self.root,'outside/wrong.json',{})
+
+
+class StrengthShadowCaptureTests(unittest.TestCase):
+    def setUp(self):
+        self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup);self.root=Path(self.temp.name)
+        self.board,_,_=fixture(self.root)
+        (self.root/'docs/matchup-strength-v1').mkdir(parents=True)
+        (self.root/'docs/matchup-strength-v1/PREREGISTRATION_V1.json').write_bytes((ROOT/'docs/matchup-strength-v1/PREREGISTRATION_V1.json').read_bytes())
+        import classic_model_v3 as profile
+        self.board['execution_model']['model']=profile.MODEL
+        self.board['history_admission']=dict(schema_version=profile.HISTORY_VIEW,view_version=profile.HISTORY_VIEW+'-event-membership',source_index_sha256=profile.SOURCE_INDEX_SHA256)
+        for who in self.board['players']:
+            who['reference_model']=profile.MODEL
+            who['props'][0].update(mf=1.1,adj=3.3,history_view_version=self.board['history_admission']['view_version'])
+        cfg,_=w.registration(self.root);self.origin=w.origin_for(self.board,cfg)
+        self.binding=dict(path='shared-original-board.json',sha256=w.digest(self.board),canonical_sha256=w.digest(self.board),bytes=len(w.canonical(self.board)))
+
+    def capture(self):
+        return w.capture_strength_shadow(self.root,self.board,self.binding,SOURCE,self.origin,now=lambda:NOW)
+
+    def test_exact_three_arms_are_frozen_before_outcomes_without_mutating_control(self):
+        before=w.canonical(self.board);result=self.capture();body=(self.root/result['path']).read_bytes();packet=json.loads(body)
+        self.assertEqual([a['alpha']for a in packet['arms']],[0,.5,1])
+        self.assertEqual([a['points'][0]['point']for a in packet['arms']],[3.,3.15,3.3])
+        self.assertEqual(packet['arms'][2]['alpha1_point_and_selector_parity'],'PASS_ON_DECLARED_SUPPORTED_CONTROL')
+        self.assertEqual(packet['arms'][2]['ranking_sha256'],packet['supported_control_ranking_sha256'])
+        self.assertFalse(packet['outcome_join_performed']);self.assertFalse(packet['primary_activation'])
+        self.assertEqual(packet['assessment_scope'],'FIRST_FOUR_REGISTERED_CALENDAR_ORIGINS')
+        self.assertNotIn('players',packet);self.assertLessEqual(len(body),4<<20)
+        self.assertEqual(w.canonical(self.board),before)
+        self.assertEqual(result['sha256'],w.sha(body))
+
+    def test_missing_explicit_base_is_withheld_even_with_provider_and_rounded_values(self):
+        self.board['players'][0]['props'][0].pop('forecast_base')
+        before=w.canonical(self.board);result=self.capture();packet=w.read(self.root,result['path'])[0]
+        for arm in packet['arms']:
+            self.assertEqual(arm['availability']['unavailable'],1)
+            self.assertFalse(arm['points'][0]['available']);self.assertIsNone(arm['points'][0]['exact_base'])
+        self.assertEqual(w.canonical(self.board),before)
+
+    def test_uncorrected_early_and_started_controls_cannot_issue_strength_forecasts(self):
+        self.board['execution_model']['model']=r.PRESENCE_MODEL
+        self.assertEqual(self.capture()['state'],'UNAVAILABLE')
+        self.assertFalse(list(self.root.glob('output/data/weekly-comparison-v1/**/strength-shadow/*.json')))
+        import classic_model_v3 as profile
+        self.board['execution_model']['model']=profile.MODEL
+        self.board['games'][0]['state']='in'
+        self.assertIn('PRESLATE',self.capture()['reason'])
+
+    def test_alpha1_arithmetic_mismatch_does_not_force_a_forecast(self):
+        self.board['players'][0]['props'][0]['adj']=4.9
+        result=self.capture()
+        self.assertEqual(result['state'],'UNAVAILABLE')
+        self.assertIn('ALPHA1_DOES_NOT_REPRODUCE',result['reason'])
+
+    def test_failed_shadow_helper_does_not_suppress_valid_native_reference(self):
+        with patch.object(w,'capture_strength_shadow',side_effect=ValueError('WEEKLY_COMPARISON_FROZEN_STRENGTH_HELPER')):
+            result=w.capture_reference(self.root,now=lambda:NOW)
+        packet=w.read(self.root,result['packet_path'])[0]
+        self.assertEqual(result['state'],'PENDING_PRIMARY_SERVER_PROOF')
+        self.assertEqual(packet['strength_shadow']['state'],'BLOCKED')
+        self.assertFalse(packet['strength_shadow']['primary_activation'])
+        self.assertEqual(packet['reference_forecast_rows'],6)
+        self.assertIn('cpu_seconds',packet['strength_shadow']['cost'])
+
+    def frozen_context(self):
+        binding=self.capture();document,body=w.read(self.root,binding['path'])
+        packet=dict(schema_version=w.VERSION,season=2026,week=13,registration_id='fictional',execution_model=self.board['execution_model'],
+            board=self.binding,strength_shadow=binding,rows=w.reference_rows(self.board,NOW),selection={'over':[],'under':[]},first_six=document['arms'][2]['first_six'])
+        return packet,document,body,dict(packet_sha256=w.digest(packet),native_stats_sha256='a'*64,final_games_sha256='b'*64,qualified_final_games=['fictional-game'])
+
+    def test_frozen_arm_grades_use_saved_points_own_lists_and_immutable_sources(self):
+        packet,document,body,bindings=self.frozen_context();original=w.canonical(self.board)
+        # A later native/control board cannot become the frozen arm's forecast.
+        later=copy.deepcopy(self.board);later['players'][0]['props'][0]['adj']=999
+        (self.root/'output/data/week.json').write_bytes(w.canonical(later))
+        stats={p['id']:dict(team='AAA',opp='BBB',stats={'gp':1,'rec':0})for p in self.board['players']}
+        stats['fictional-0']['stats'].pop('rec')
+        result=w.grade_frozen_strength(self.root,packet,self.board,stats,{'fictional-game'},input_bindings=bindings)
+        self.assertEqual(result['state'],'GRADED_FROZEN_POINTS')
+        self.assertEqual(result['arms'][0]['numerical']['rec']['decided'],5)
+        self.assertEqual(result['arms'][0]['numerical']['rec']['unknown'],1)
+        self.assertEqual(result['arms'][0]['numerical']['rec']['mae'],3.)
+        self.assertEqual(result['arms'][2]['numerical']['rec']['mae'],3.3)
+        delta=next(x for x in result['same_case_numerical_contrasts']if x['candidate_alpha']==0 and x['category']=='rec')
+        self.assertEqual(delta['decided'],5);self.assertAlmostEqual(delta['candidate_minus_control']['mae'],-.3)
+        for measured,saved in zip(result['arms'],document['arms']):
+            self.assertNotIn('event_probability',measured)
+            self.assertEqual([p['player_id']for p in measured['full_selection']['top_under']['picks']],
+                [p['player_id']for p in saved['ranking']['picks']['under']])
+            self.assertEqual(measured['source_first_six'],saved['first_six'])
+        self.assertEqual((self.root/packet['strength_shadow']['path']).read_bytes(),body)
+        self.assertEqual(w.canonical(self.board),original)
+
+    def test_nonfinal_frozen_strength_outcomes_remain_pending_not_zero(self):
+        packet,_,_,bindings=self.frozen_context()
+        stats={p['id']:dict(team='AAA',opp='BBB',stats={'gp':1,'rec':0})for p in self.board['players']}
+        result=w.grade_frozen_strength(self.root,packet,self.board,stats,set(),input_bindings=bindings)
+        self.assertEqual(result['state'],'PENDING_CONFIRMED_FINAL_OUTCOMES')
+        for arm in result['arms']:
+            self.assertEqual((arm['numerical']['rec']['decided'],arm['numerical']['rec']['unknown']),(0,6))
+            self.assertIsNone(arm['numerical']['rec']['mae'])
+            self.assertEqual(arm['selection_coverage']['under']['unknown_or_ungraded'],6)
+
+    def test_own_frozen_membership_is_not_refilled_or_replaced_by_control(self):
+        packet,document,body,bindings=self.frozen_context()
+        original_path=packet['strength_shadow']['path']
+        # A separate synthetic frozen policy fixture deliberately selected fewer
+        # cases; grading must retain that list instead of reranking to capacity.
+        document['arms'][0]['ranking']['picks']['under']=document['arms'][0]['ranking']['picks']['under'][1:]
+        document['arms'][0]['first_six']=w.first_six(document['arms'][0]['ranking'],NOW)
+        changed=w.canonical(document);path='output/data/weekly-comparison-v1/2026/w13/strength-shadow/'+w.sha(changed)+'.json'
+        w.immutable_body(self.root,path,changed)
+        packet['strength_shadow'].update(path=path,sha256=w.sha(changed),bytes=len(changed))
+        bindings['packet_sha256']=w.digest(packet)
+        stats={p['id']:dict(team='AAA',opp='BBB',stats={'gp':1,'rec':0})for p in self.board['players']}
+        result=w.grade_frozen_strength(self.root,packet,self.board,stats,{'fictional-game'},input_bindings=bindings)
+        self.assertEqual([a['selection_coverage']['under']['selected']for a in result['arms']],[5,6,6])
+        self.assertEqual(result['arms'][0]['first_six']['state'],'NO_TICKET_INSUFFICIENT_PICKS')
+        self.assertEqual((self.root/original_path).read_bytes(),body)
+
+    def test_frozen_grade_rejects_changed_shadow_bytes(self):
+        packet,_,_,bindings=self.frozen_context()
+        (self.root/packet['strength_shadow']['path']).write_bytes(b'{}')
+        with self.assertRaisesRegex(ValueError,'SOURCE_BINDING'):
+            w.grade_frozen_strength(self.root,packet,self.board,{},set(),input_bindings=bindings)
 
 
 class AnytimeProbabilityTests(unittest.TestCase):

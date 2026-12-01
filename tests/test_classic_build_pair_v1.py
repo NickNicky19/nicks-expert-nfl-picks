@@ -39,7 +39,8 @@ class ActualBuildPairTests(unittest.TestCase):
                  'config/weekly-derived-selected-policy-v13.json':'weekly-derived-selected-policy-v4',
                  'config/weekly-derived-selected-policy-v14.json':'weekly-derived-selected-policy-v4',
                  'config/weekly-derived-selected-policy-v15.json':'weekly-derived-selected-policy-v4',
-                 'config/weekly-derived-selected-policy-v16.json':'weekly-derived-selected-policy-v4'}
+                 'config/weekly-derived-selected-policy-v16.json':'weekly-derived-selected-policy-v4',
+                 'config/weekly-derived-selected-policy-v17.json':'weekly-derived-selected-policy-v4'}
         self.assertIn(path,schemas)
         body=(ROOT/path).read_bytes()if candidate_policy is None else candidate_policy
         self.assertEqual(command[command.index('--feed-policy-sha256')+1],hashlib.sha256(body).hexdigest())
@@ -107,7 +108,7 @@ class ActualBuildPairTests(unittest.TestCase):
         import weekly_public_feed_v4 as feed
         old_body=(ROOT/'config/weekly-derived-selected-policy-v14.json').read_bytes()
         old=json.loads(old_body)
-        new=json.loads((ROOT/'config/weekly-derived-selected-policy-v16.json').read_bytes())
+        new=json.loads((ROOT/'config/weekly-derived-selected-policy-v17.json').read_bytes())
         self.assertEqual({key for key in old if old[key]!=new[key]},
                          {'registered_at_utc','current_execution','website_code_sha256'})
         self.assertEqual(old['current_execution']['model'],model.MODEL)
@@ -130,8 +131,24 @@ class ActualBuildPairTests(unittest.TestCase):
                 path=historical/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(raw)
             feed.policy_check(old,root=historical)
         with self.assertRaisesRegex(ValueError,'V4_CURRENT_EXECUTION_OR_INVENTORY'):feed.policy_check(old,root=ROOT)
-        feed.policy_check(new,root=ROOT)
+        with tempfile.TemporaryDirectory() as directory:
+            historical=Path(directory)
+            for name in set(new['website_code_sha256'])|{'config/weekly-derived-selected-policy-v2.json'}:
+                raw=subprocess.check_output(['git','-C',str(ROOT),'show','874398f96971d570f32287513b0a81506d395d88:'+name])
+                path=historical/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(raw)
+            feed.policy_check(new,root=historical)
+        with self.assertRaisesRegex(ValueError,'V4_CURRENT_EXECUTION_OR_INVENTORY'):feed.policy_check(new,root=ROOT)
         self.assertEqual((ROOT/'config/weekly-derived-selected-policy-v15.json').read_bytes(),old_body)
+
+    def test_historical_display_and_shadow_capture_rebinding_preserves_V16(self):
+        import weekly_public_feed_v4 as feed
+        old_body=(ROOT/'config/weekly-derived-selected-policy-v16.json').read_bytes()
+        old=json.loads(old_body);new=json.loads((ROOT/'config/weekly-derived-selected-policy-v17.json').read_bytes())
+        self.assertEqual({k for k in old if old[k]!=new[k]}, {'registered_at_utc','website_code_sha256'})
+        self.assertEqual({k for k in old['website_code_sha256'] if old['website_code_sha256'][k]!=new['website_code_sha256'][k]},
+                         {'output/app.js','output/index.html','output/displayed-selection-attribution-v1.js','tools/weekly_comparison_v1.py'})
+        feed.policy_check(new,root=ROOT)
+        self.assertEqual((ROOT/'config/weekly-derived-selected-policy-v16.json').read_bytes(),old_body)
 
     def test_workflow_installs_pair_before_current_policy_and_publishes_both_lanes(self):
         import re

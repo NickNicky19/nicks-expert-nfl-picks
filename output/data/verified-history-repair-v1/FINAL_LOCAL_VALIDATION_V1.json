@@ -1,0 +1,51 @@
+{
+  "checks": {
+    "actual_B_independent_review": "NOT_RECEIVED; separate existing owner route",
+    "actual_original_and_v3_worker_subprocess": "PASS",
+    "compileall": "PASS",
+    "diff_whitespace": "PASS",
+    "exact_V17_source_code_manifest": "PASS",
+    "internal_source_and_cutoff_review": "PASS",
+    "syntax": "PASS"
+  },
+  "cost_scope": "Measured final regression invocation only; all prior failures, preparation, serialization, agent/browser and coordination overhead are not retrospectively presented as a metered total; no scientific-account transfer",
+  "failures_preserved": {
+    "cause": "W12 display regression incorrectly followed changing live-week file; strict consumer correctly rejected mismatch",
+    "csv": "Original CRLF CSV and its LF-only correction trail retained in Git",
+    "first_hosted_runs": [
+      46730147792,
+      46730249187
+    ],
+    "repair": "Reopen exact pinned W12 bytes and assert rejection of current W13; consumer guard unchanged"
+  },
+  "forecasting_skill": "No claimed gain from tests, data repair, factor changes or publication",
+  "future_ABC": "Exact recurring producer/account/inbox bindings remain with C; no peer execution claimed",
+  "mae_pytest": {
+    "deselected": 7,
+    "passed": 52
+  },
+  "node": {
+    "browser_primary_cases": 193,
+    "browser_viewports": [
+      320,
+      390,
+      1280
+    ],
+    "displayed_attribution_assertions": 72,
+    "mae_display_cases": 32,
+    "producer_consumer_cases": 5,
+    "selected_rankings_assertions": 43,
+    "weekly_overlay_cases": 31
+  },
+  "python_unittest": {
+    "cpu_seconds": 11.411952,
+    "elapsed_seconds": 11.904571635001048,
+    "exit_code": 0,
+    "failed": 0,
+    "passed": 401,
+    "scope": "this final full regression invocation only; preparation, other agents and browser overhead excluded"
+  },
+  "schema_version": "history-repair-final-local-validation-v1",
+  "served_verification": "Existing live strict-v2 only; new v3 not deployed",
+  "source_base": "eeb055285fb994f22ca4bd2d8766bd3db83f2328"
+}

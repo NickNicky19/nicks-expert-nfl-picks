@@ -3114,12 +3114,12 @@ function displayedSelectionAttributionContext() {
 function startDisplayedSelectionAttribution() {
   const api = globalThis.DisplayedSelectionAttributionV1, transport = globalThis.WeeklyAdaptiveOverlay;
   const context = displayedSelectionAttributionContext();
-  if (S.tab !== "record" || !context || typeof api?.load !== "function" || typeof transport?.bound !== "function") return;
+  if (S.tab !== "record" || !context || typeof api?.loadRecord !== "function" || typeof transport?.bound !== "function") return;
   const board = context.board, ranking = context.ranking, hash = context.rankingHash;
   const request = S.displayedAttributionRequest;
   if (request?.board === board && request.ranking === ranking && request.hash === hash) return;
   S.displayedAttributionRequest = {board, ranking, hash}; S.displayedAttribution = null;
-  api.load(context, transport, fetch).then(saved => {
+  api.loadRecord(context, transport, fetch).then(saved => {
     if (S.data !== board || S.selectedRankings !== ranking || S.selectedRankingsHash !== hash
       || S.weeklyOverlayBoardHash !== context.boardHash || S.displayedAttributionRequest?.ranking !== ranking) return;
     S.displayedAttribution = saved;
@@ -3132,6 +3132,12 @@ function displayedSelectionAttributionHtml() {
   const context = displayedSelectionAttributionContext();
   if (!saved || !context || typeof api?.validate !== "function" || typeof api?.render !== "function") return "";
   try {
+    if (saved.historicalView) {
+      const view = saved.historicalView;
+      if (view.mode !== "HISTORICAL_SNAPSHOT" || view.current_season !== context.board.season || view.current_week !== context.board.week
+        || !(view.season < context.board.season || view.season === context.board.season && view.week < context.board.week)) return "";
+      return api.render(view);
+    }
     const view = api.validate(saved.report, saved.pointer, context);
     if (S.displayedAttributionTimer != null) globalThis.clearTimeout(S.displayedAttributionTimer);
     const delay = api.nextExpiryDelay(context.ranking, context.now);

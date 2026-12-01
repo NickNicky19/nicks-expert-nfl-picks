@@ -93,15 +93,49 @@ const app = read("output/app.js").toString(), extract = name => {
   check(fetched.every(([,options])=>options.redirect==="error" && options.credentials==="same-origin"),true,"redirects disabled and same-origin credentials");
   check(await api.load(context,{bound:async url=>url.endsWith("pointer.json")?{value:pointer}:{value:report,hash:"a".repeat(64),bytes:raw.length}},()=>{}),null,"wrong physical hash withholds evidence");
   check(await api.load(context,{bound:async url=>url.endsWith("pointer.json")?{value:pointer}:{value:report,hash:pointer.sha256,bytes:raw.length+1}},()=>{}),null,"wrong physical size withholds evidence");
+  // Explicit historical audit mode verifies the real frozen ranking, not a
+  // forged W12 current context or a current-board/historical-member mixture.
+  const currentBoard={...board,season:pointer.season,week:pointer.week+1};
+  const laterContext={...context,board:currentBoard};
+  rejects(() => api.validate(report,pointer,laterContext));
+  const historical=await api.validateHistorical(report,pointer,ranking,pointer.ranking_sha256,currentBoard);
+  check(historical.mode,"HISTORICAL_SNAPSHOT","separate historical mode");
+  check(historical.historical_board_reopened,false,"no claim to historical board reopening");
+  const historicalHtml=api.render(historical);
+  check(historicalHtml.includes("Historical displayed Top Picks — 2026 Week 12"),true,"historical period explicit");
+  check(historicalHtml.includes("not the current 2026 Week 13 list"),true,"historical totals never labeled current");
+  check(historicalHtml.includes("historical board was not reopened by this browser"),true,"browser verification scope explicit");
+  check(historical.displayed.under.picks.find(row=>row.player_id==="4984"&&row.key==="pass_td").actual,0,"historical qualified zero");
+  check(historical.displayed.over.dnp,1,"historical statistical DNP");
+  for (const edit of [r=>r.picks.over[0].adj+=1,r=>r.picks.over[0].model_version="different-model",r=>r.picks.over[0].forecast_source="SELECTED",r=>r.picks.over.reverse(),r=>r.policy.top_n=11]) {
+    const wrong=clone(ranking);edit(wrong);await assert.rejects(()=>api.validateHistorical(report,pointer,wrong,pointer.ranking_sha256,currentBoard));checks++;
+  }
+  await assert.rejects(()=>api.validateHistorical(report,pointer,ranking,"a".repeat(64),currentBoard));checks++;
+  await assert.rejects(()=>api.validateHistorical(report,pointer,ranking,pointer.ranking_sha256,board));checks++;
+  const historicalCalls=[];
+  const historicalTransport={bound:async (url,cap) => {historicalCalls.push([url,cap]);return url.endsWith("pointer.json")?{value:pointer}:url===pointer.path?{value:report,hash:pointer.sha256,bytes:raw.length}:{value:ranking,hash:pointer.ranking_sha256,bytes:12000};}};
+  const historicalSaved=await api.loadRecord(laterContext,historicalTransport,()=>{});
+  check(historicalSaved.historicalView.mode,"HISTORICAL_SNAPSHOT","Record loader admits older snapshot explicitly");
+  check(historicalCalls,[["data/displayed-selection-attribution-v1/pointer.json",4096],[pointer.path,1048576],["data/weekly-selected-rankings/"+pointer.ranking_sha256+".json",262144]],"only exact immutable historical ranking fetched; no board request");
+  check(await api.loadRecord(laterContext,{bound:async url=>url.endsWith("pointer.json")?{value:pointer}:url===pointer.path?{value:report,hash:pointer.sha256,bytes:raw.length}:{value:ranking,hash:"a".repeat(64),bytes:12000}},()=>{}),null,"wrong physical historical ranking hash withheld");
+  const unknownReport=clone(report), unknownSide=unknownReport.displayed.over;
+  unknownSide.picks[0].actual=null;unknownSide.picks[0].result="unresolved";unknownSide.hit--;unknownSide.unresolved++;unknownSide.n_decided--;unknownSide.pct=100*unknownSide.hit/unknownSide.n_decided;
+  const unknownHistorical=await api.validateHistorical(unknownReport,pointer,ranking,pointer.ranking_sha256,currentBoard);
+  check(unknownHistorical.displayed.over.unresolved,1,"historical unknown not zero-filled");
   const state={data:board,selectedRankings:ranking,selectedRankingsHash:pointer.ranking_sha256,weeklyOverlayBoardHash:pointer.display_board_sha256,tab:"record",track:{unchanged:true}};
   let resolve;const wait=new Promise(r=>{resolve=r;});let renders=0;
   const box={S:state,Date,fetch:()=>{},visibleTopPicks:side=>state.selectedRankings.picks[side],
-    DisplayedSelectionAttributionV1:{...api,load:()=>wait},WeeklyAdaptiveOverlay:{bound(){}},renderRecord:()=>{renders++;},setTimeout,clearTimeout};
+    DisplayedSelectionAttributionV1:{...api,loadRecord:()=>wait},WeeklyAdaptiveOverlay:{bound(){}},renderRecord:()=>{renders++;},setTimeout,clearTimeout};
   vm.createContext(box);vm.runInContext(["displayedSelectionAttributionContext","startDisplayedSelectionAttribution","displayedSelectionAttributionHtml","isClassicBaseline","selectedRankingPolicy"].map(extract).join("\n"),box);
   box.startDisplayedSelectionAttribution();state.data={...board,week:13};resolve(result);await wait;await Promise.resolve();
   check(state.displayedAttribution,null,"late asynchronous response cannot cross boards");check(renders,0,"no stale board rendering");
   state.data=board;state.displayedAttribution=result;
   check(box.displayedSelectionAttributionHtml().includes("Displayed Top Picks"),true,"actual app bound panel seam");
+  const originalBoard=state.data;
+  state.data=currentBoard;state.displayedAttribution=historicalSaved;
+  check(box.displayedSelectionAttributionHtml().includes("Historical displayed Top Picks"),true,"actual app displays bound historical mode");
+  state.data={...currentBoard,week:currentBoard.week+1};check(box.displayedSelectionAttributionHtml(),"","historical async result cannot cross current periods");
+  state.data=originalBoard;state.displayedAttribution=result;
   state.selectedRankingsHash="a".repeat(64);check(box.displayedSelectionAttributionHtml(),"","app withholds wrong actual ranking hash");
   check(JSON.stringify(state.track),'{"unchanged":true}',"archive totals remain untouched");
   const v2=JSON.stringify(box.selectedRankingPolicy({execution_model:{model:"sleeper-matchup-classic-presence-strict-v2"}}));

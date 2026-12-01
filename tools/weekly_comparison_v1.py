@@ -16,6 +16,7 @@ import os
 from pathlib import Path, PurePosixPath
 import re
 import sys
+import time
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
@@ -195,6 +196,74 @@ def reference_rows(board, at, *, source_available_not_after=None):
     return rows
 
 
+def capture_strength_shadow(root, board, board_binding, source, origin, *, now=None):
+    """Issue the three frozen strength arms from one repaired preslate control.
+
+    Shared immutable input board, compact point records and the real selector;
+    no fitting, outcome join, new source or production consumer substitution.
+    """
+    import classic_model_v3 as profile
+    clock=now or live_now;at=clock();history=board.get("history_admission") or {}
+    unavailable=lambda reason:dict(state="UNAVAILABLE",reason=reason,primary_activation=False)
+    if board.get("execution_model",{}).get("model") != profile.MODEL or history.get("schema_version") != profile.HISTORY_VIEW or history.get("view_version") != profile.HISTORY_VIEW+"-event-membership" or history.get("source_index_sha256") != profile.SOURCE_INDEX_SHA256:
+        return unavailable("EXACT_RELEASED_V3_REPAIRED_CONTROL_REQUIRED;older captures unchanged")
+    if any(g.get("state")!="pre" or instant(g["kickoff"])<=at for g in board["games"]):
+        return unavailable("COMPLETE_ORIGINAL_PRESLATE_BATCH_UNAVAILABLE;no invented prior slots")
+    helper_hash=sha((ROOT/"tools/matchup_strength_study_v1.py").read_bytes())
+    require(helper_hash=="f4388c6ebe1ce34c17fc28fe23732e5c7c4e6734f7ac77c97c043ab725a0af65","FROZEN_STRENGTH_HELPER")
+    from matchup_strength_study_v1 import strength_board,replay_strength_batches,replay_counterfactual_boards,NUMERIC
+    prereg_path="docs/matchup-strength-v1/PREREGISTRATION_V1.json"
+    prereg,prereg_raw=read(root,prereg_path)
+    require(sha(prereg_raw)=="af4ad8ee3e542604c235d46ef94ee207afc0675538b89cf9c0d6d37ba1b93dfd" and [a["alpha"]for a in prereg["arms"]]==[0,.5,1],"FROZEN_STRENGTH_PREREGISTRATION")
+    control=deepcopy(board);withheld=[]
+    for who in control["players"]:
+        for prop in who.get("props",[]):
+            if prop.get("key") not in NUMERIC:continue
+            # Future repaired control must retain its exact actual base. The
+            # historical helper's saved-average reconstruction is not used here.
+            if not number(prop.get("forecast_base")) or not number(prop.get("mf")) or not .75<=prop["mf"]<=1.25 or prop.get("history_view_version")!=history["view_version"]:
+                withheld.append(dict(game_id=who["game_id"],player_id=who["id"],category=prop["key"],reason="EXACT_BASE_OR_REPAIRED_HISTORY_BINDING_UNAVAILABLE"))
+                prop.pop("forecast_base",None);prop.pop("base_used",None);prop.pop("values",None);prop["source"]="UNAVAILABLE_CONTROL_BASE"
+    batch=dict(board=control,decision_at=stamp(at),complete_board=True,source_tier="GENUINE_PROSPECTIVE_REPAIRED_CONTROL;OWNED_WEEKLY_CAPTURE")
+    try:
+        supported,_=strength_board(control,1)
+        control_replay=replay_counterfactual_boards([dict(batch,board=supported)],method_id="qualified-repaired-control/supported-exact-base-mask",website_source_sha=source)[0]
+        arms=[]
+        for alpha in (0,.5,1):
+            _,points=strength_board(control,alpha)
+            replay=replay_strength_batches([batch],alpha=alpha,website_source_sha=source)[0]
+            if alpha==1:
+                # For missing exact bases alpha1's declared supported control is
+                # the same withheld mask, not the unavailable full live board.
+                require(control_replay["ranking"]["picks"]==replay["ranking"]["picks"],"STRENGTH_ALPHA1_SELECTOR_PARITY")
+            for point in points:
+                point["target_compatibility"]="RELATED_INCOMPATIBLE_LEAGUE_PPR" if point["category"]=="fpts" else "EXACT_NATIVE_TARGET"
+            arms.append(dict(alpha=alpha,method_id=replay["counterfactual_method"],lane="SHADOW_STRENGTH",points=points,
+                availability=dict(eligible=len(points),available=sum(p["available"]for p in points),unavailable=sum(not p["available"]for p in points)),
+                ranking=replay["ranking"],ranking_sha256=replay["raw_ranker_result_sha256"],first_six=first_six(replay["ranking"],at),
+                alpha1_point_and_selector_parity="PASS_ON_DECLARED_SUPPORTED_CONTROL" if alpha==1 else "NOT_APPLICABLE"))
+    except ValueError as error:
+        return unavailable(str(error))
+    issued=clock()
+    if any(instant(g["kickoff"])<=issued for g in board["games"]):return unavailable("GENERATION_CROSSED_FIRST_KICKOFF")
+    day=origin["input_cutoff_local"][:10];primary_dates=("2026-12-02","2026-12-09","2026-12-16","2026-12-23")
+    document=dict(schema_version="weekly-matchup-strength-shadow-forecast-v1",lane="SHADOW_STRENGTH",preregistration=dict(path=prereg_path,sha256=sha(prereg_raw)),
+        shared_board=board_binding,control_model=profile.MODEL,history_admission=deepcopy(history),website_source_sha=source,
+        executed_recipe_sha256=helper_hash,
+        issued_at=stamp(issued),decision_at=stamp(at),expires_at=stamp(min(instant(g["kickoff"])for g in board["games"])),origin=origin,
+        assessment_scope="FIRST_FOUR_REGISTERED_CALENDAR_ORIGINS" if day in primary_dates else "LATER_EXPLORATORY_ORIGIN",
+        primary_origin_eligible=issued<=instant(origin["input_cutoff_utc"]),arms=arms,withheld=withheld,
+        supported_control_ranking_sha256=control_replay["raw_ranker_result_sha256"],
+        later_sequential_replay="UNAVAILABLE;only this complete original preslate batch is captured, no later batch history invented",
+        outcome_join_performed=False,primary_activation=False,promotion="Four calendar assessments do not satisfy five-week promotion; all arms SHADOW",
+        rollback="No consumer modification; retain actual released alpha1 control and original references")
+    body=canonical(document)
+    if len(body)>4<<20:return unavailable("FOUR_MIB_ADDITIONAL_BYTE_CAP")
+    path=f"output/data/weekly-comparison-v1/{board['season']}/w{board['week']:02d}/strength-shadow/{sha(body)}.json"
+    immutable_body(root,path,body)
+    return dict(state="FROZEN_SHADOW_FORECASTS_PENDING_NORMAL_PUBLICATION_PROOF",path=path,sha256=sha(body),bytes=len(body),alphas=[0,.5,1],primary_activation=False)
+
+
 def capture_reference(root, config="config/weekly-comparison-v1.json", *, now=None):
     at = (now or live_now)()
     require(at.tzinfo is not None, "LIVE_CLOCK")
@@ -226,6 +295,19 @@ def capture_reference(root, config="config/weekly-comparison-v1.json", *, now=No
     snapshot_hash = immutable_body(root, folder+"/BOARD-"+sha(board_raw)+".json", board_raw)
     ranking_raw = read(root, "output/data/"+pointer["path"])[1]
     ranking_hash = immutable_body(root, folder+"/RANKING-"+sha(ranking_raw)+".json", ranking_raw)
+    board_binding=dict(path=folder+"/BOARD-"+snapshot_hash+".json",sha256=snapshot_hash,canonical_sha256=digest(board),bytes=len(board_raw))
+    strength_cpu=time.process_time();strength_wall=time.monotonic()
+    try:strength_shadow=capture_strength_shadow(root,board,board_binding,source,origin,now=now)
+    except (ValueError,KeyError,TypeError,OSError,ImportError) as error:
+        # An explicit missing/failed experimental origin cannot suppress valid
+        # native reference issuance. Existing baseline reliability guards ran
+        # independently; this does not turn a failed shadow check into PASS.
+        reason=str(error) if isinstance(error,ValueError) and str(error).startswith(("WEEKLY_COMPARISON_","STRENGTH_")) else "DETAIL_RETAINED_IN_EXISTING_WORKFLOW_LOG"
+        strength_shadow=dict(state="BLOCKED",reason=reason,error_type=type(error).__name__,primary_activation=False,
+            partials="Any create-only bytes remain under this origin's strength-shadow namespace; no automatic retry")
+    strength_shadow["execution_account"]="EXISTING_WEBSITE_WEEKLY_PRODUCTION_CAPTURE;NO_ABC_SCIENTIFIC_BUDGET"
+    strength_shadow["cost"]=dict(cpu_seconds=time.process_time()-strength_cpu,controlled_wall_seconds=time.monotonic()-strength_wall,
+        measurement="This shadow helper including local serialization/readback; excludes broader native build, final REFERENCE serialization and Git publication",new_source_requests=0,new_fits=0)
     at = (now or live_now)()
     require(at.tzinfo is not None and generated <= at and (at-generated).total_seconds() <= cfg["maximum_board_age_seconds"], "CAPTURE_COMPLETION_CLOCK")
     require(any(g.get("state") == "pre" and instant(g["kickoff"]) > at for g in board["games"]), "CAPTURE_CROSSED_LAST_KICKOFF")
@@ -233,7 +315,7 @@ def capture_reference(root, config="config/weekly-comparison-v1.json", *, now=No
     lane = "PENDING_PRIMARY_SERVER_PROOF" if at <= instant(origin["input_cutoff_utc"]) and at <= instant(origin["issuance_deadline_utc"]) else "LATE_ORIGIN_SHADOW"
     packet = dict(schema_version=VERSION, owner="Website", registration_id=cfg["registration_id"], registration_sha256=cfg_hash,
         origin=origin, season=board["season"], week=board["week"], lane=lane,
-        board=dict(path=folder+"/BOARD-"+snapshot_hash+".json", sha256=snapshot_hash, canonical_sha256=digest(board), bytes=len(board_raw)),
+        board=board_binding,strength_shadow=strength_shadow,
         ranking=dict(path=folder+"/RANKING-"+ranking_hash+".json", sha256=ranking_hash, policy_sha256=ranking["policy_sha256"]),
         execution_model=board.get("execution_model"), website_source_sha=source,
         input_available_not_after=stamp(at), comparison_packet_issued_at=stamp(at), local_write_started_at=stamp(at),
@@ -475,14 +557,15 @@ def grade_reference(packet, board, stats, final_games, *, verified_int=None):
     for row in packet["rows"]:
         if not row["available"] or row["target_compatibility"] != "EXACT_NATIVE_TARGET" or row["native_category"] == "anytime_td": continue
         category = row["native_category"]
-        record = numerical.setdefault(category, dict(available=0, decided=0, unknown=0, absolute_error=0., squared_error=0., signed_error=0.))
+        record = numerical.setdefault(category, dict(available=0, decided=0, unknown=0, dnp=0,
+            outcome_count_version="numerical-known-unknown-dnp-v2",absolute_error=0., squared_error=0., signed_error=0.))
         record["available"] += 1
         who = players[row["player_id"]]
         entry = grade._bound_stats(evaluation, who, stats.get(who["id"]), game_id=row["game_id"])
         prop = dict(key=category, line=row["line"])
         actual, actual_state = grade._prop_result(prop, "over", entry, (verified_int or {}).get((row["game_id"], row["player_id"])) if category == "pass_int" else None) if row["game_id"] in final_games else (None, "unresolved")
         if actual is None:
-            record["unknown"] += 1
+            record["dnp" if actual_state=="dnp" else "unknown"] += 1
         else:
             error = row["forecast_value"] - actual
             record["decided"] += 1; record["absolute_error"] += abs(error); record["squared_error"] += error**2; record["signed_error"] += error
@@ -528,6 +611,81 @@ def grade_reference(packet, board, stats, final_games, *, verified_int=None):
         original_forecasts_changed=False, outcome_grading_time_separate_from_input_time=True)
 
 
+def grade_frozen_strength(root, packet, board, stats, final_games, *, input_bindings):
+    """Use the canonical grader on exactly issued shadow bytes, never reselect.
+
+    The derived grading view is explicitly separate from its immutable original.
+    It substitutes saved arm points and saved own lists only. Exact chart PPR and
+    the bypassed anytime event are outside this ten-target strength product.
+    """
+    binding=packet.get("strength_shadow") or {}
+    require(binding.get("state")=="FROZEN_SHADOW_FORECASTS_PENDING_NORMAL_PUBLICATION_PROOF","FROZEN_STRENGTH_PACKET_REQUIRED")
+    saved,body=read(root,binding["path"],limit=4<<20)
+    require(sha(body)==binding["sha256"] and len(body)==binding["bytes"] and saved["schema_version"]=="weekly-matchup-strength-shadow-forecast-v1" and
+            saved["shared_board"]==packet["board"] and saved["primary_activation"] is False,"STRENGTH_GRADE_SOURCE_BINDING")
+    require([a["alpha"]for a in saved["arms"]]==[0,.5,1],"STRENGTH_GRADE_FIXED_ARMS")
+    allowed=set(CATEGORIES[:10]);source_rows={(r["game_id"],r["player_id"],r["native_category"]):r for r in packet["rows"]}
+    arms=[];masks={}
+    for arm in saved["arms"]:
+        points={(p["game_id"],p["player_id"],p["category"]):p for p in arm["points"] if p["category"] in allowed}
+        require(len(points)==sum(p["category"] in allowed for p in arm["points"]),"DUPLICATE_FROZEN_STRENGTH_POINT")
+        view=deepcopy(board);view_packet=deepcopy(packet);rows=[]
+        for who in view["players"]:
+            who["props"]=[p for p in who.get("props",[]) if p["key"] in allowed]
+            for prop in who["props"]:
+                key=(who["game_id"],who["id"],prop["key"]);original=source_rows.get(key)
+                require(original is not None,"FROZEN_STRENGTH_CASE_NOT_IN_REFERENCE")
+                point=points.get(key);available=bool(point and point.get("available"))
+                require(not available or number(point.get("point")),"INVALID_FROZEN_STRENGTH_POINT")
+                value=point["point"] if available else None
+                prop["adj"]=value;prop["lean"]=None
+                if prop.get("line_from") not in ("dk","sleeper"):prop["line"]=None
+                elif available and number(prop.get("line")):
+                    gap=value-prop["line"];margin=scoring.CATEGORIES[prop["key"]]["lean"]
+                    prop["lean"]="over" if gap>margin else "under" if gap < -margin else None
+                row=dict(original,forecast_value=value,available=original["eligible_pregame"] and available,method_id=arm["method_id"])
+                if row["line_from"] not in ("dk","sleeper"):row["line"]=None;row["offer_state"]="INTERNAL_REFERENCE_NOT_AN_ACTUAL_OFFER"
+                rows.append(row)
+        selected={};excluded=[]
+        for side in ("over","under"):
+            selected[side]=[]
+            for pick in arm["ranking"]["picks"][side]:
+                key=(pick["game_id"],pick["player_id"],pick["key"])
+                if pick["key"] not in allowed:
+                    excluded.append(dict(player_id=pick["player_id"],game_id=pick["game_id"],category=pick["key"],reason="OUTSIDE_TEN_NUMERICAL_STRENGTH_TARGETS"));continue
+                original=source_rows.get(key);point=points.get(key)
+                require(original and point and point.get("available") and pick["adj"]==point["point"] and
+                        pick.get("line_from")==original["line_from"] and pick["line"]==original["line"],"FROZEN_STRENGTH_SELECTED_VALUE_OR_OFFER_CONFLICT")
+                selected[side].append(deepcopy(pick))
+        view_packet.update(rows=rows,selection=selected,first_six=deepcopy(arm["first_six"]))
+        if any(p["key"] not in allowed for p in view_packet["first_six"]["legs"]):
+            view_packet["first_six"]["state"]="UNAVAILABLE_UNSUPPORTED_TARGET_COMPONENT;NO_REPLACEMENT"
+        view_packet["board"]=dict(packet["board"],canonical_sha256=digest(view))
+        result=grade_reference(view_packet,view,stats,final_games)
+        result.pop("event_probability",None)
+        result.update(alpha=arm["alpha"],method_id=arm["method_id"],lane="SHADOW_STRENGTH_FROZEN_VALUE_GRADING",source_first_six=deepcopy(arm["first_six"]),
+            frozen_availability=dict(eligible=len(points),available=sum(p.get("available",False)for p in points.values()),unavailable=sum(not p.get("available",False)for p in points.values())),
+            original_selected_counts={s:len(arm["ranking"]["picks"][s])for s in ("over","under")},excluded_selected=excluded,
+            grading_view_only=True,no_strength_recomputation=True,no_reselection=True)
+        masks[arm["alpha"]]={c:sorted((r["game_id"],r["player_id"],r["native_category"],r["line_from"],r["line"])
+            for r in rows if r["available"] and r["native_category"]==c)for c in CATEGORIES[:10]}
+        arms.append(result)
+    contrasts=[];control=arms[2]
+    for candidate in arms[:2]:
+        for category in CATEGORIES[:10]:
+            case_mask=masks[candidate["alpha"]][category]
+            a=candidate["numerical"].get(category);b=control["numerical"].get(category)
+            comparable=case_mask==masks[1][category] and a is not None and b is not None and a["decided"]==b["decided"]
+            contrasts.append(dict(candidate_alpha=candidate["alpha"],control_alpha=1,category=category,available_case_mask_sha256=digest(case_mask),
+                state="SAME_CASE_NUMERICAL_DELTA" if comparable and a["decided"] else "PENDING_KNOWN_OUTCOMES" if comparable else "UNAVAILABLE_DIFFERENT_OR_EMPTY_FROZEN_MASK",
+                decided=a["decided"] if comparable else None,
+                candidate_minus_control={m:a[m]-b[m] if a[m] is not None and b[m] is not None else None for m in ("mae","mse","rmse","bias")} if comparable else None))
+    return dict(schema_version="weekly-frozen-strength-grade-v1",state="GRADED_FROZEN_POINTS" if final_games else "PENDING_CONFIRMED_FINAL_OUTCOMES",
+        source_reference_sha256=input_bindings["packet_sha256"],frozen_strength_sha256=sha(body),shared_board=packet["board"],input_bindings=deepcopy(input_bindings),
+        arms=arms,same_case_numerical_contrasts=contrasts,primary_activation=False,original_forecasts_changed=False,
+        scope="Ten numerical targets only; original book thresholds, own frozen lists and firstsix retained; no probability replication or inferred NO market")
+
+
 def grade_saved_references(root, config="config/weekly-comparison-v1.json", *, now=None):
     """Bounded, cache-only grading on the existing writer's qualified outcomes.
 
@@ -535,7 +693,7 @@ def grade_saved_references(root, config="config/weekly-comparison-v1.json", *, n
     leaves an observable pending record. Results are append-only content-addressed
     versions; original points, lists, caches and earlier grades are untouched.
     """
-    cfg,_=registration(root,config);at=(now or live_now)();graded=[];expected=[];pending=[]
+    cfg,_=registration(root,config);at=(now or live_now)();graded=[];strength_graded=[];expected=[];pending=[]
     require(at.tzinfo is not None,"GRADING_CLOCK")
     for week in range(cfg["first_week"],cfg["last_week"]+1):
         folder=f"output/data/weekly-comparison-v1/{cfg['season']}/w{week:02d}"
@@ -571,9 +729,18 @@ def grade_saved_references(root, config="config/weekly-comparison-v1.json", *, n
                 "native_source_vintage":"Existing native cache; source observation clocks retained in native metadata where present, otherwise UNKNOWN",
                 "grader_code_sha256":sha(Path(grade.__file__).read_bytes())}
             result_path=folder+"/GRADE-"+digest(result)+".json";immutable(root,result_path,result);graded.append(result_path)
+            if (packet.get("strength_shadow") or {}).get("path"):
+                try:
+                    strength=grade_frozen_strength(root,packet,board,stats,finals,input_bindings=result["input_bindings"])
+                except (ValueError,KeyError,TypeError,OSError,ImportError) as error:
+                    strength=dict(schema_version="weekly-frozen-strength-grade-v1",state="BLOCKED",source_reference_sha256=sha(packet_raw),
+                        frozen_strength_binding=packet.get("strength_shadow"),input_bindings=result["input_bindings"],error_type=type(error).__name__,
+                        reason=str(error) if isinstance(error,ValueError) and str(error).startswith("WEEKLY_COMPARISON_") else "DETAIL_RETAINED_IN_EXISTING_WORKFLOW_LOG",primary_activation=False)
+                    pending.append(dict(packet_path=path,state="FROZEN_STRENGTH_GRADE_BLOCKED"))
+                strength_path=folder+"/STRENGTH-GRADE-"+digest(strength)+".json";immutable(root,strength_path,strength);strength_graded.append(strength_path)
             issued=expected_report(packet,grading=result)
             expected_path=folder+"/EXPECTED-"+digest(issued)+".json";immutable(root,expected_path,issued);expected.append(expected_path)
-    return dict(state="CACHE_ONLY_APPEND_ONLY_GRADING",grade_paths=graded,expected_paths=expected,pending=pending,
+    return dict(state="CACHE_ONLY_APPEND_ONLY_GRADING",grade_paths=graded,strength_grade_paths=strength_graded,expected_paths=expected,pending=pending,
         performed_at=stamp(at),new_source_requests=0,original_forecasts_changed=False)
 
 
