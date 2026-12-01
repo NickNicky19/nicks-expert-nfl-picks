@@ -178,6 +178,9 @@ jobs:
           if capture.get('packet_path'):
               head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
               proof = weekly.seal_reference('.', capture['packet_path'], head, proof_root=os.environ['WEEKLY_PROOF_ROOT'])
+              packet, _ = weekly.read('.', capture['packet_path'])
+              issued = weekly.expected_report(packet, proof=proof)
+              weekly.immutable(os.environ['WEEKLY_PROOF_ROOT'], 'EXPECTED-'+weekly.digest(issued)+'.json', issued)
               print(json.dumps(proof, sort_keys=True))
           else:
               print(json.dumps({'state':'NO_NEW_REGISTERED_REFERENCE', 'capture':capture}, sort_keys=True))

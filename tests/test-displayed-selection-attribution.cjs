@@ -2,13 +2,17 @@
 // Validate the bound derived ledger and actual consumer seams. These checks do
 // not reproduce source outcome collection or claim new forecasting evidence.
 const assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), vm = require("node:vm"), crypto = require("node:crypto");
+const {execFileSync} = require("node:child_process");
 const root = path.resolve(__dirname, ".."), api = require("../output/displayed-selection-attribution-v1.js");
 const read = name => fs.readFileSync(path.join(root, name));
 const clone = value => JSON.parse(JSON.stringify(value));
 const pointer = JSON.parse(read("output/data/displayed-selection-attribution-v1/pointer.json"));
 const raw = read("output/" + pointer.path), report = JSON.parse(raw);
 const ranking = JSON.parse(read("output/data/weekly-selected-rankings/" + pointer.ranking_sha256 + ".json"));
-const board = JSON.parse(read("output/data/week.json"));
+// This report grades the pinned W12 display. A later legitimate data refresh
+// must not become its fixture or be mislabeled with the old report's hash.
+const boardRaw = execFileSync("git", ["show", "ab10cbe2dd3e1d3dbd20fb6d54e45902a1e5cd6f:output/data/week.json"], {cwd:root, maxBuffer:8*1024*1024});
+const board = JSON.parse(boardRaw);
 const context = {board, ranking, boardHash:pointer.display_board_sha256, rankingHash:pointer.ranking_sha256,
   policyHash:pointer.policy_sha256, visible:ranking.picks, now:Date.parse("2026-12-01T20:00:00Z")};
 let checks = 0;
@@ -16,8 +20,13 @@ const check = (actual, expected, why) => { assert.deepEqual(actual, expected, wh
 const rejects = work => { assert.throws(work, /Displayed selection attribution/); checks++; };
 const before = JSON.stringify({board, ranking, report});
 check(raw.length, pointer.bytes, "physical report byte count");
+check(crypto.createHash("sha256").update(boardRaw).digest("hex"), pointer.display_board_sha256, "actual pinned board bytes");
 check(crypto.createHash("sha256").update(raw).digest("hex"), pointer.sha256, "physical report SHA");
 const view = api.validate(report, pointer, context), html = api.render(view);
+const liveBoard = JSON.parse(read("output/data/week.json"));
+if (liveBoard.week !== board.week || liveBoard.season !== board.season) {
+  rejects(() => api.validate(report,pointer,{...context,board:liveBoard}));
+}
 check([view.displayed.over.hit,view.displayed.over.miss,view.displayed.over.dnp,view.displayed.over.n_decided], [6,5,1,11], "exact typed Over population");
 check([view.displayed.under.hit,view.displayed.under.miss,view.displayed.under.n_decided], [10,2,12], "explicit-zero corrected typed Under population");
 const allen = view.displayed.under.picks.find(row => row.player_id === "4984" && row.key === "pass_td");
