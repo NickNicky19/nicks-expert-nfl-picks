@@ -1,0 +1,362 @@
+{
+  "base": "6894e30222fd6523c31a4bcc726deadd91375fb3",
+  "browser": {
+    "checked_at": "2026-12-02T23:51:43.613591+00:00",
+    "chromium": "154.0.8037.57",
+    "site": "https://nicknicky19.github.io/nicks-expert-nfl-picks/#/props",
+    "third_party_assets": "omitted",
+    "transport": "Live Pages HTTPS via OS certificate-validating request transport; Chromium direct navigation lacked the environment CA",
+    "typed_ranking": "7f84e7009007af519b7783e5487664fc59a49fc68cd91c31040bb12e5450562c",
+    "viewports": [
+      {
+        "consumer_full_objects_matched": true,
+        "first_under": {
+          "category": "pass_att",
+          "line": 34.5,
+          "player": "Bryce Young",
+          "point": 27.3
+        },
+        "over": 12,
+        "rendered_player_line_side_order_forecast_and_label_matched": true,
+        "under": 12,
+        "view": "desktop",
+        "viewport": {
+          "height": 900,
+          "width": 1366
+        }
+      },
+      {
+        "consumer_full_objects_matched": true,
+        "first_under": {
+          "category": "pass_att",
+          "line": 34.5,
+          "player": "Bryce Young",
+          "point": 27.3
+        },
+        "over": 12,
+        "rendered_player_line_side_order_forecast_and_label_matched": true,
+        "under": 12,
+        "view": "mobile",
+        "viewport": {
+          "height": 839,
+          "width": 412
+        }
+      }
+    ]
+  },
+  "checks": {
+    "Capture context and opportunity shadows after serving the baseline": "success",
+    "Commit validated data and immutable receipts": "success",
+    "Required integrity checks and pregame capture": "success",
+    "Required offline regression tests": "success",
+    "Retain original context and shadow packet for independent grading": "success",
+    "Verify the successful deployment still has current source and assets": "success"
+  },
+  "context": {
+    "O1_query_rows": 0,
+    "O1_track": "OUTSIDE_REGISTERED_FORECAST_ORIGIN",
+    "artifact_id": 15668796311,
+    "checked_source_body_references": 30,
+    "completed": "2026-12-02T23:48:33.353536+00:00",
+    "context_sha256": "6c0b46db90272debae764d65dd207a5006d0cca45dee10ec92a702e397e05e2b",
+    "coverage": {
+      "captured": 14,
+      "event": {
+        "QUALIFIED_EVENT_FIELDS": 14
+      },
+      "expected": 14,
+      "personnel": "Board-reported restrictions for the listed positions; complete team, offensive-line and defensive availability unknown",
+      "restriction_rows_by_position": {
+        "K": 1,
+        "QB": 13,
+        "RB": 43,
+        "TE": 36,
+        "WR": 69
+      },
+      "weather": {
+        "MISSING": 0,
+        "PARTIAL": 0,
+        "QUALIFIED_CONTEXT_ONLY": 10,
+        "STALE": 0,
+        "UNSUPPORTED": 4
+      }
+    },
+    "cpu_seconds": 0.312202063,
+    "created_at": "2026-12-02T23:48:34Z",
+    "expires_at": "2027-03-02T23:45:29Z",
+    "name": "context-shadow-46997482176-1",
+    "ranking_gap": "NO_QUALIFIED_FULL_PRE_SLATE_PACKET",
+    "relations": 51,
+    "restrictions": 162,
+    "scope": "LATE_ORIGIN_CONTEXT_ONLY",
+    "started": "2026-12-02T23:48:29.690688+00:00",
+    "wall_seconds": 3.666982,
+    "zip_sha256": "sha256:991d8206e355b5c4a7d13c7eb768a55da294bc927d4dc75c2ded9299b9d3db4e"
+  },
+  "data_commit": "f6238136ac4ea4c9d5c0e94d8244eba7e4ddbb0f",
+  "event": "push",
+  "full_rank_object_reproduced": true,
+  "generated_at": "2026-12-02T23:47:46.350613+00:00",
+  "historical_native_and_ranking_at_prior_revision_preserved": true,
+  "job": 143880719528,
+  "local_targeted_tests": 6,
+  "merge": "f922e10266353054ed1735a9418f598539e45526",
+  "model": "sleeper-matchup-classic-verified-history-v3",
+  "native_capture_path": "data/current-classic-verified-history/2026/w13/25087faafec70fa8e9b900f87f0dfdac35c96c71de74f5f7287439628b23357e.json.gz",
+  "native_capture_rows": 1692,
+  "native_capture_sha256": "9de640efab7b24f8e49aefa0f3bea3f193e9da976def94bf2d3b9a4c998e5b63",
+  "original_season": 2026,
+  "original_week": 13,
+  "pages_deployment_id": 8241799557,
+  "pages_success_status_id": 23788014871,
+  "pages_success_utc": "2026-12-02T23:48:39Z",
+  "phase": "CAPTURE_ONLY_RELEASE_VERIFIED",
+  "pr_head_check_run": 46984679795,
+  "regular_writer_job_steps": [
+    {
+      "conclusion": "success",
+      "name": "Set up job"
+    },
+    {
+      "conclusion": "success",
+      "name": "Run actions/checkout@v4"
+    },
+    {
+      "conclusion": "success",
+      "name": "Bind the trigger workflow and checkout to current main"
+    },
+    {
+      "conclusion": "success",
+      "name": "Run actions/setup-python@v5"
+    },
+    {
+      "conclusion": "success",
+      "name": "Run actions/setup-node@v4"
+    },
+    {
+      "conclusion": "success",
+      "name": "Read release mode"
+    },
+    {
+      "conclusion": "success",
+      "name": "Install existing dependencies"
+    },
+    {
+      "conclusion": "success",
+      "name": "Required offline regression tests"
+    },
+    {
+      "conclusion": "success",
+      "name": "Preserve original grading output"
+    },
+    {
+      "conclusion": "success",
+      "name": "Run default original R0 then current model with qualified history acquisition"
+    },
+    {
+      "conclusion": "success",
+      "name": "Install validated data without changing source or old R0 caches"
+    },
+    {
+      "conclusion": "success",
+      "name": "Required integrity checks and pregame capture"
+    },
+    {
+      "conclusion": "success",
+      "name": "Legacy diagnostic verification (advisory)"
+    },
+    {
+      "conclusion": "success",
+      "name": "Historical DraftKings comparison (advisory)"
+    },
+    {
+      "conclusion": "success",
+      "name": "Record advisory outcomes"
+    },
+    {
+      "conclusion": "success",
+      "name": "Prepare isolated provisional overlay (default R0)"
+    },
+    {
+      "conclusion": "success",
+      "name": "Prepare independently typed MAE point display"
+    },
+    {
+      "conclusion": "success",
+      "name": "Freeze the registered weekly reference without replacing earlier tickets"
+    },
+    {
+      "conclusion": "success",
+      "name": "Append qualified weekly grades and expected-versus-issued records"
+    },
+    {
+      "conclusion": "success",
+      "name": "Commit validated data and immutable receipts"
+    },
+    {
+      "conclusion": "success",
+      "name": "Read back the immutable weekly reference from the published revision"
+    },
+    {
+      "conclusion": "success",
+      "name": "Retain weekly server-proof metadata in this existing writer run"
+    },
+    {
+      "conclusion": "success",
+      "name": "Bind the published data head and complete output inventory"
+    },
+    {
+      "conclusion": "success",
+      "name": "Run actions/configure-pages@v5"
+    },
+    {
+      "conclusion": "success",
+      "name": "Refuse superseded or changed output before upload"
+    },
+    {
+      "conclusion": "success",
+      "name": "Run actions/upload-pages-artifact@v3"
+    },
+    {
+      "conclusion": "success",
+      "name": "Refuse superseded or changed output before deployment"
+    },
+    {
+      "conclusion": "success",
+      "name": "Deploy validated output"
+    },
+    {
+      "conclusion": "success",
+      "name": "Verify the successful deployment still has current source and assets"
+    },
+    {
+      "conclusion": "skipped",
+      "name": "Wait before deployment retry"
+    },
+    {
+      "conclusion": "skipped",
+      "name": "Refuse a superseded deployment retry"
+    },
+    {
+      "conclusion": "skipped",
+      "name": "Deploy validated output (retry)"
+    },
+    {
+      "conclusion": "skipped",
+      "name": "Verify successful retry still has current source and assets"
+    },
+    {
+      "conclusion": "success",
+      "name": "Capture context and opportunity shadows after serving the baseline"
+    },
+    {
+      "conclusion": "success",
+      "name": "Retain original context and shadow packet for independent grading"
+    },
+    {
+      "conclusion": "skipped",
+      "name": "Preserve terminal failures without publishing a partial forecast"
+    },
+    {
+      "conclusion": "success",
+      "name": "Post Run actions/setup-node@v4"
+    },
+    {
+      "conclusion": "success",
+      "name": "Post Run actions/setup-python@v5"
+    },
+    {
+      "conclusion": "success",
+      "name": "Post Run actions/checkout@v4"
+    },
+    {
+      "conclusion": "success",
+      "name": "Complete job"
+    }
+  ],
+  "reviewed_head": "4e82b3b4e829a86ab9b458f163398d6239845800",
+  "rollback": "Remove the two optional postdeployment steps through the normal Website review. Unchanged baseline/guards/recovery bytes verified against base. No rollback executed.",
+  "rollback_candidate_workflow_sha256": "ed48adf4167e24728b92dc7e2046bc63e0b1709e602dcfca448fb126298dfd7b",
+  "rollback_workflow_sha256": "ed48adf4167e24728b92dc7e2046bc63e0b1709e602dcfca448fb126298dfd7b",
+  "run_attempt": 1,
+  "run_finished": "2026-12-02T23:48:39Z",
+  "selected": {
+    "over": 12,
+    "under": 12
+  },
+  "selected_overlay_rows": 0,
+  "selector": "selected-projection-gap-classic-presence-v2",
+  "served": {
+    "app.js": {
+      "bytes": 374657,
+      "sha256": "6ad5190aff98011f579e06b5618ae91ba1879b7d162a37f9cc3ce1563c2fbb17"
+    },
+    "data/health.json": {
+      "bytes": 1364,
+      "sha256": "5eb3c1fad04f1f2c798a4442fb5a981264f4589d96a2c85040d6bf328de6d951"
+    },
+    "data/week.json": {
+      "bytes": 5355173,
+      "sha256": "d53e6a9ac763bfe3f956aa591222e6daab50abbc529104194d3918bdd1c55527"
+    },
+    "data/weekly-adaptive-overlay.json": {
+      "bytes": 333,
+      "sha256": "138c2a030db6e8e3e2faba0a3847ce66bda92be77d6fd9e222d342b29d97c299"
+    },
+    "data/weekly-adaptive/9c81c18051af23e60b7fba8fb0c6223c211875b2de39fe33d137876c8aa8e661.json": {
+      "bytes": 763,
+      "sha256": "9c81c18051af23e60b7fba8fb0c6223c211875b2de39fe33d137876c8aa8e661"
+    },
+    "data/weekly-selected-rankings.json": {
+      "bytes": 474,
+      "sha256": "dfb08f51f1cfbb32dcded1adb53befb4d03f30aaf587383d1cc544ea6b82e564"
+    },
+    "data/weekly-selected-rankings/7f84e7009007af519b7783e5487664fc59a49fc68cd91c31040bb12e5450562c.json": {
+      "bytes": 11979,
+      "sha256": "7f84e7009007af519b7783e5487664fc59a49fc68cd91c31040bb12e5450562c"
+    },
+    "index.html": {
+      "bytes": 3857,
+      "sha256": "743259251bb0047bd4321e99e6596feef37e39e8131105ead15bafabe55110e3"
+    },
+    "weekly-adaptive-overlay.js": {
+      "bytes": 12486,
+      "sha256": "e8df2cf8772088a56462d8833af39eda189d0215969dc40029ef1dda4bbd5478"
+    }
+  },
+  "server_activity_id": 52896202698,
+  "server_push": "2026-12-02T23:48:14Z",
+  "source_paths_verified_identical": {
+    "config/weekly-comparison-v1.json": "a61abd89416a75026c7bbf9670015aa1b0708e452544c409e64e71340801085c",
+    "docs/matchup-strength-v1/PREREGISTRATION_V1.json": "af4ad8ee3e542604c235d46ef94ee207afc0675538b89cf9c0d6d37ba1b93dfd",
+    "pull/build.py": "2e21a75c016ad97597c3456c5ff7cdcc9e9926ab4e845f8da5673c5873143f55",
+    "pull/grade.py": "59b1c6b0044c8571f5695b178ede5469b34e6db77c46a75eb98b7780cd184d1e",
+    "pull/matchup.py": "9c986ed1a96f0cc805a14a1778ad9c33f4b679367928236f0ba7b8a368da1118",
+    "pull/scoring.py": "2f99a10341024de523853d71011737d40b88edde1781bb45d2b9dadf5ae617a9",
+    "tools/weekly_adaptive_overlay.py": "6835d58efa3ccc88cff57a0cd55abea349387c49902d3bedd4d57b92274918cb",
+    "tools/weekly_comparison_v1.py": "f024bd64f685dd1d5f6df09b161df320c0525ee492369bd66d8d70486915e53f",
+    "tools/weekly_selected_rankings.py": "18c4f7387cdab5d7f37c0e9909024439e234adefce579cba1f1052cddc747dd5"
+  },
+  "strength": 1,
+  "thursday_operation_at_checkpoint": {
+    "actual_Thursday_issued": null,
+    "actual_Thursday_run": null,
+    "execution_route": "one manual dispatch of existing serialized hourly.yml on main",
+    "input_cutoff": "2026-12-04T00:45:00Z",
+    "issuance_deadline": "2026-12-04T01:00:00Z",
+    "origin": "ABC-COMMON-W13-20261204T004500Z-v1",
+    "owner": "Website",
+    "owner_return": "One time in retained Website conversation; verified active at December 3 18:15 America/Chicago",
+    "preparation": "2026-12-04T00:15:00Z",
+    "state": "BEFORE_WINDOW"
+  },
+  "verified_at": "2026-12-02T23:50:24.590623+00:00",
+  "w13_wednesday": {
+    "issue": "2026-12-02T23:48:07.043021Z",
+    "later_native_weekly_reference": "LATE_ORIGIN_SHADOW",
+    "reference_path": "output/data/weekly-comparison-v1/2026/w13/REFERENCE.json",
+    "sha256": "1ca251e554c4345ca14b3fd78c9f6a021e323501b34d503eb78a75e648eb8fbd",
+    "state": "MISSED_PRIMARY"
+  },
+  "writer_run": 46997482176
+}

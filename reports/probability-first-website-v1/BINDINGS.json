@@ -25,6 +25,16 @@
       "sha256": "3f045276f3e51e861cbd74986e6cc22817b76741a1838c224fb84f952166d25b",
       "url": "https://raw.githubusercontent.com/NickNicky19/NFL-forecasting-NGS-C/07afdb8db45b99516ad19744671663015822ae7b/reports/shared-game-sim-01/follow-through-v1/B_COMPARISON_RESULTS.json.gz"
     },
+    "B_HISTORICAL_RESULT_REVIEW_V1.json": {
+      "bytes": 103839,
+      "sha256": "19a38cb5d5a2a179c921a7c2db9ec9a1d3242fac3d15b94cd6b137a410ab1e49",
+      "url": "https://github.com/NickNicky19/NFL-forecasting-V2/blob/9bff986f6f2935050ec8f0a581cd8276dd34f09e/reports/probability-first-20261202/B/HISTORICAL_RESULT_REVIEW_V1.json"
+    },
+    "B_HISTORICAL_RESULT_REVIEW_V1.md": {
+      "bytes": 11305,
+      "sha256": "e88dc2453e94499deeafee5ccafbbbb008b0d51b98ebf504b37bfd394a3fac0a",
+      "url": "https://github.com/NickNicky19/NFL-forecasting-V2/blob/9bff986f6f2935050ec8f0a581cd8276dd34f09e/reports/probability-first-20261202/B/HISTORICAL_RESULT_REVIEW_V1.md"
+    },
     "CANDIDATES.json": {
       "bytes": 20816,
       "sha256": "a3792316c38390e9acb50aa204edd1961ad5f8fc8fdeb70b8de9c95144c72120",
@@ -156,9 +166,13 @@
       "bytes": 6151,
       "sha256": "4a7464fdd7217c2017543426336073b0a5f80902e836b757228de0ef24a0861c"
     },
+    "PR29_RELEASE_RECEIPT.json": {
+      "bytes": 12464,
+      "sha256": "44ee8b26156d17eb99803359712fb4174aa47b550e1b94229fafca613041f127"
+    },
     "README.md": {
-      "bytes": 13533,
-      "sha256": "89191290915ac6cab5d536c6a414adc0a7898608fc5a45c160c1f7aed8513ae8"
+      "bytes": 15557,
+      "sha256": "3917d46338a59a97f478e7bbdcf9c915b45cc9b711c30f5960881802aeb16d0d"
     },
     "thursday_readback.py": {
       "bytes": 10310,
