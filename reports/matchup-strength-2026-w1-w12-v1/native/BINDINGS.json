@@ -6,9 +6,9 @@
       "sha256": "ffbdfabda5e32a3afcf13913703a5dd36ffd3a4efa8b543ca122b7df764ef2f1"
     },
     "ORDERED_MEMBERSHIPS.csv": {
-      "bytes": 395462,
-      "git_blob": "609e49584986f2d389d15b1092ec27c9e5232d79",
-      "sha256": "bdc850f44c46a5e33e697d261b165fa605b9fd56f9a18bbbe8800fe298619e7f"
+      "bytes": 393793,
+      "git_blob": "c04dbb1c89243005cea73920cede0a06fa1ee2f0",
+      "sha256": "6d29eca57f0b1eb84d249f3d7456baa7004300119b3b2c148dc3154637ed3b77"
     },
     "PAIRED_WEEK_SELECTIONS.json": {
       "bytes": 54842,
@@ -26,9 +26,9 @@
       "sha256": "4e0f718743fcc5a598a1f87338c053fb5517e5b748f9816193f1bd52cebdc1f9"
     },
     "WEEKLY_SELECTIONS.csv": {
-      "bytes": 43024,
-      "git_blob": "337b736053c129c31da0579cc5cb1941bd0d6ead",
-      "sha256": "855c7e8b103c8ef3dd8fcb8023233981dc7f8757c5250ae0b773c4ff054ace23"
+      "bytes": 42879,
+      "git_blob": "4e5e596464734d656bfa53c447b96f2a44748545",
+      "sha256": "d5cdb882739a6a56d40d51f129b5d7d5c65136e76e7679882272d5f7d6ffff51"
     },
     "anytime.json.gz": {
       "bytes": 197069,
