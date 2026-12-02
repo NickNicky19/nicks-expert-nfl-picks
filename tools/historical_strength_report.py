@@ -103,11 +103,20 @@ def report(out,rows,lists,boards):
                 state="UNSUPPORTED_EXACT_CHART" if cat=="nick-chart-ppr-v1" else "FACTOR_BYPASS_SEE_ANYTIME" if cat=="anytime_td" else "NO_COMMON_BOARD" if not sel else "SEE_CASE_AND_BASE_PARTITIONS"))
     write(out,"coverage.json",matrix)
     summary=defaultdict(list)
-    for s in lists:summary[s["lane"],s["tier"],s["arm"],s["side"]].append(s)
+    origins={b["origin"]:b for b in boards}
+    for s in lists:
+        b=origins[s["origin"]]
+        if s["arm"]=="ORIGINAL_TYPED_DISPLAY":
+            policy=b["original_typed_display"]["policy"]
+        elif s["arm"]=="ORIGINAL_BOARD_LIST":
+            policy=f"ORIGINAL_UNVERIFIED_SELECTOR_W{s['week']:02d}"
+        else:
+            policy=b.get("policy_sha256")
+        summary[s["lane"],s["tier"],s["arm"],s["side"],b["model"],policy].append(s)
     selected=[]
     for key,ss in sorted(summary.items()):
         statuses=[p["result"] for s in ss for p in s["picks"]]
-        selected.append(dict(lane=key[0],tier=key[1],arm=key[2],side=key[3],weeks=[s["week"] for s in ss],
+        selected.append(dict(lane=key[0],tier=key[1],arm=key[2],side=key[3],historical_model=key[4],selector=key[5],weeks=[s["week"] for s in ss],
             tally=grade.tally(statuses),selected=len(statuses),tickets=dict(Counter(s["first_six"]["result"] for s in ss if "first_six" in s)),
             week_records=[dict(week=s["week"],tally=s["tally"],selected=s["selected"],overlap=s.get("overlap"),categories=s["categories"]) for s in ss],
             warning="Own lists. Compare within matching historical model/policy periods; exposure and unknown outcomes limit inference."))
