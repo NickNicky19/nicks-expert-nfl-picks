@@ -23,4 +23,4 @@ On that W12 snapshot the ordered Under lists scored 11–1, 12–0 and 11–0 wi
 
 The Dec 2 scheduled Website run 46880487570 generated a board at 12:24:12 UTC. The pinned W13 directory contains the early-origin body and no primary REFERENCE.json for the 14:30 UTC cutoff at the 16:00 UTC deadline. Preserve the missed common origin. Dec 9 is the next registered assessment date. The early baseline packet and the history contained here cannot replace a missed Wednesday issuance.
 
-B has the historical contract and input manifest through Website PR #1 comment 7353289342. Its independent result disposition for this experiment is pending.
+Website published the historical contract and input manifest through PR #1 comment 7353289342, followed by actual provider case bodies and the verification entry point in comment 7353964934. B’s independent result disposition is pending.
