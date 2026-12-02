@@ -1,0 +1,112 @@
+{
+    "@context": [
+        "https://geojson.org/geojson-ld/geojson-context.jsonld",
+        {
+            "@version": "1.1",
+            "wx": "https://api.weather.gov/ontology#",
+            "s": "https://schema.org/",
+            "geo": "http://www.opengis.net/ont/geosparql#",
+            "unit": "http://codes.wmo.int/common/unit/",
+            "@vocab": "https://api.weather.gov/ontology#",
+            "geometry": {
+                "@id": "s:GeoCoordinates",
+                "@type": "geo:wktLiteral"
+            },
+            "city": "s:addressLocality",
+            "state": "s:addressRegion",
+            "distance": {
+                "@id": "s:Distance",
+                "@type": "s:QuantitativeValue"
+            },
+            "bearing": {
+                "@type": "s:QuantitativeValue"
+            },
+            "value": {
+                "@id": "s:value"
+            },
+            "unitCode": {
+                "@id": "s:unitCode",
+                "@type": "@id"
+            },
+            "forecastOffice": {
+                "@type": "@id"
+            },
+            "forecastGridData": {
+                "@type": "@id"
+            },
+            "publicZone": {
+                "@type": "@id"
+            },
+            "county": {
+                "@type": "@id"
+            }
+        }
+    ],
+    "id": "https://api.weather.gov/points/42.091,-71.264",
+    "type": "Feature",
+    "geometry": {
+        "type": "Point",
+        "coordinates": [
+            -71.264,
+            42.091
+        ]
+    },
+    "properties": {
+        "@id": "https://api.weather.gov/points/42.091,-71.264",
+        "@type": "wx:Point",
+        "cwa": "BOX",
+        "type": "land",
+        "forecastOffice": "https://api.weather.gov/offices/BOX",
+        "gridId": "BOX",
+        "gridX": 67,
+        "gridY": 88,
+        "forecast": "https://api.weather.gov/gridpoints/BOX/67,88/forecast",
+        "forecastHourly": "https://api.weather.gov/gridpoints/BOX/67,88/forecast/hourly",
+        "forecastGridData": "https://api.weather.gov/gridpoints/BOX/67,88",
+        "observationStations": "https://api.weather.gov/gridpoints/BOX/67,88/stations",
+        "relativeLocation": {
+            "type": "Feature",
+            "geometry": {
+                "type": "Point",
+                "coordinates": [
+                    -71.2484011,
+                    42.0640242
+                ]
+            },
+            "properties": {
+                "city": "Foxborough",
+                "state": "MA",
+                "distance": {
+                    "unitCode": "wmoUnit:m",
+                    "value": 1659.2345478158
+                },
+                "bearing": {
+                    "unitCode": "wmoUnit:degree_(angle)",
+                    "value": 336
+                }
+            }
+        },
+        "forecastZone": "https://api.weather.gov/zones/forecast/MAZ013",
+        "county": "https://api.weather.gov/zones/county/MAC021",
+        "fireWeatherZone": "https://api.weather.gov/zones/fire/MAZ013",
+        "timeZone": "America/New_York",
+        "radarStation": "KBOX",
+        "astronomicalData": {
+            "sunrise": "2026-12-02T06:54:56-05:00",
+            "sunset": "2026-12-02T16:14:07-05:00",
+            "transit": "2026-12-02T11:34:31-05:00",
+            "civilTwilightBegin": "2026-12-02T06:23:48-05:00",
+            "civilTwilightEnd": "2026-12-02T16:45:14-05:00",
+            "nauticalTwilightBegin": "2026-12-02T05:49:00-05:00",
+            "nauticalTwilightEnd": "2026-12-02T17:20:03-05:00",
+            "astronomicalTwilightBegin": "2026-12-02T05:15:17-05:00",
+            "astronomicalTwilightEnd": "2026-12-02T17:53:46-05:00"
+        },
+        "nwr": {
+            "transmitter": "KHB35",
+            "sameCode": "025021",
+            "areaBroadcast": "https://api.weather.gov/radio/KHB35/broadcast",
+            "pointBroadcast": "https://api.weather.gov/points/42.091,-71.264/radio"
+        }
+    }
+}
