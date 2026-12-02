@@ -1,0 +1,35 @@
+{
+  "schema": "website-context-release-review-v1",
+  "reviewed_website_head": "bef89b8c8ebab5c6d059b23de681014af7921160",
+  "base": "6894e30222fd6523c31a4bcc726deadd91375fb3",
+  "B": {
+    "commit": "1319f60e62a23e97c3ffb9737f0a5dcd18b82ea2",
+    "path": "reports/website-context-review-20261202/B/REVIEW_V1.json",
+    "sha256": "3a14cf36e4006ce1639a354a54026d61e783cfe5f864b429434d66b3cf804dde",
+    "scope": "Received independent checks of O0/O1 points and lists, 10530 grade identities, 305 panels, 915 paired game-cluster records and 9 whole-week records; W13 late point and companion readback before kickoff. No upcoming outcome, original-time v3 history or bookmaker settlement claim."
+  },
+  "C": {
+    "commit": "07afdb8db45b99516ad19744671663015822ae7b",
+    "receipt": "reports/abc-championship/weekly-forecast-20261201/website-context-opportunity-shadow-v1/INDEPENDENT_RESULT_RECEIPT.json",
+    "sha256": "93f06c9cff15910899bfbf9b559729df99d1bb213aa943ddefab06d711fa96b7"
+  },
+  "erratum": {
+    "rows": 145,
+    "by_position": {
+      "QB": 13,
+      "WR": 58,
+      "RB": 41,
+      "TE": 32,
+      "K": 1
+    },
+    "applies_to": "Coverage description only; the W13 packet and all original relations retain their original hashes.",
+    "source_sha256": "823cd9e9867d039ef385086cd1d1b8695bb3cf4f801cab8ae025e4fecbc28331"
+  },
+  "change": "Post-deployment optional research capture and run artifact only. W14\u201318 O1 shadow; all new numerical context effects inactive.",
+  "rollout": {
+    "trigger": "Merge to main may trigger the existing production refresh. Sidebar/tab and probability lab work are separate.",
+    "owner": "Retained Website owner",
+    "success": "Normal validated deployment and postdeploy guard, successful context step, independently reopenable matching run artifact; existing production feed/selector remains verified-history-v3 full strength.",
+    "rollback": "Remove the two optional post-deployment context steps in hourly.yml through normal review. Keep immutable evidence and earlier run artifacts. Main workflow through deployment and terminal recovery must reproduce the pre-PR base."
+  }
+}

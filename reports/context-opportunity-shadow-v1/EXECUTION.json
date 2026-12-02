@@ -1,0 +1,162 @@
+{
+  "authority": "Website owner analysis and existing writer; no fit or peer allowance, recurring execution prepared on PR only",
+  "bindings": {
+    "PROTOCOL.md": "63bfb80919863238131a2b62b7805eacee0a8bf2527dfbb78d9be39983f2e5d5",
+    "README.md": "18f9bc96e2ba1d476513de78cd3b5e44a1cc51c1219911ddda0d73f82d260395",
+    "evidence/REMOTE_FREEZE_READBACK.json": "aa7c69586fc8174ca2db8c33733481c2b7d8035daf715934813c9005fdcb8ba6",
+    "evidence/REVIEW_FINDINGS.md": "4e919ce505f2b62eebdcaf9375f70ee83227a31c205a1f5df58b7778bbaa4427",
+    "evidence/admission-tests.log": "600d9d582709c09fc8579cdcc5b5c2966c9c7e311152d75d0a9df4d04243a3c2",
+    "evidence/factor-identity-scope.json": "7394fdddccad4c3884533d5b0a7862a96ac921ed04985b62b200beb30bf5af80",
+    "evidence/factor_audit_mismatches.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "evidence/factor_audit_summary.json": "24fd120f7f6d488069cd7f82b1a97d1a3a6ed43b65525e7ab9c912e3f5779c76",
+    "evidence/freeze-attempt2.log": "c22a0ab2e6e513b89ee618ffff428377ae1a5d8965332ee08a9edda619d5b588",
+    "evidence/freeze.log": "f7732feb6c333f4b4c1b5e2b9c5c0ce1eebd5b4f045e4b57b1ef473b7ffb3bc5",
+    "evidence/grade-v2.log": "6c74e46bc1e9b51b8a9bf994b0148c6e5b1e21dbd0b39efe6570bd3eab6aa3fd",
+    "evidence/grade.log": "fa36b8adaa0589912dfc16020be01d1d64edc3adfd75a98dbd44f3b1b66ad14c",
+    "evidence/nfl_matchup_context_package_20261202.zip": "2420941d16284c0879674a739d71fc98308de86468e9ca454cc6f1ba4a8ecf74",
+    "evidence/offline-verification.log": "5ed8dafb14a752e86a1297f7e2023bb6121546cb21bb8afbb9f96b58127a5478",
+    "evidence/original-factor-summary.json": "a7df09ecd6b24468275e1821a1d80e9c0dfc43d0a54c5fc1099cbc4e089cccc1",
+    "evidence/original-probes.json": "d9f1048ab7cb3116486562b3dcf58325c2b6e96c073a2cad9d41aba7b85a2233",
+    "evidence/original-tests.log": "7ca67e7c5fc45af4bb5e286e4ffe0cb160ad2f3ec71758de16176875c24d83cc",
+    "evidence/probe_context_admission.py": "4b833d1d70d6f6866df3a0952a4ca4478a9a92e06f6218190b76e8894ae16b8c",
+    "evidence/probe_context_admission_results.json": "d9f1048ab7cb3116486562b3dcf58325c2b6e96c073a2cad9d41aba7b85a2233",
+    "evidence/served.json": "9a7a75390b4b0ecba9e095d3cdfd92b808cad2bf5d4472a886aa7a07db6a313e",
+    "frozen/FREEZE.json": "23e6e7c355d9b5cfaa310dcabd6e4a0a1750154e142d4589534d54272f478165",
+    "frozen/lists.json.gz": "760e836148cc145c5192f15b1a77dc82407049e7c1d9f6a49dc96dbcca4a61d9",
+    "frozen/points.json.gz": "24615ebcbbba3ffac23b751470f390a2899c14040939d09b8d04946064ab91f2",
+    "frozen/prefixes.json.gz": "20056a551b21914d720e16a519653cb35b3108f1252ef1b003c246198c34a638",
+    "grades/GRADES.json": "3bdab53260691a5b32a14ec63a18d4488501ce33995d87bd5c9900dec5c3c422",
+    "grades/case-grades.json.gz": "bed765102f728d4feb9f0be4ba4f31b5a74cb70e9b84e80904bf19a75ec19f6d",
+    "grades/lists-graded.json.gz": "11df46f222e056f3b3db9b9e0f685af4dd2a42730373153e9ee1309a67b986fa",
+    "grades/metrics.json.gz": "bd922bd2204df66611baa26c3f88893418ab3d668f4323ade28ad38675439cef",
+    "grades/selections.json": "ee8a4cf862dc1a01af1f554405478ab6727f37e2234805fcfb290fbe1745e41c",
+    "grades/sequential-graded.json.gz": "06445ef732a6f9c7d1a41b47c6643e2f6b80c6aadfafc7a5d3ad553a772cdabd",
+    "w13-capture/RECEIPT.json": "45d76932127e9c0e426155e51402acdf55d8678d7b186cc00954a0cf35c9d73f",
+    "w13-capture/context.json.gz": "823cd9e9867d039ef385086cd1d1b8695bb3cf4f801cab8ae025e4fecbc28331",
+    "w13-capture/nws/0f4c6a377ca2002d70038be92c56df5ba3b3109eeb1f2bf15b6423fbef2901a6.json": "0f4c6a377ca2002d70038be92c56df5ba3b3109eeb1f2bf15b6423fbef2901a6",
+    "w13-capture/nws/0f786a5c8994f356e25ff5a1fce6d13eef997f3fc897fe97d03f8d8fff91f0d6.json": "0f786a5c8994f356e25ff5a1fce6d13eef997f3fc897fe97d03f8d8fff91f0d6",
+    "w13-capture/nws/12990b981ce8daf5317aa1ea6c39080d6cde5c1c6d85c77ff57a0859dcecf27d.json": "12990b981ce8daf5317aa1ea6c39080d6cde5c1c6d85c77ff57a0859dcecf27d",
+    "w13-capture/nws/16409a2f2211c240b943b73c531508861114e5bb047b0d9a80468918d3d7a66d.json": "16409a2f2211c240b943b73c531508861114e5bb047b0d9a80468918d3d7a66d",
+    "w13-capture/nws/1f3dcdb4b53a95274064d70e71fa17a539008d498447ea45144a52eea118cd1f.json": "1f3dcdb4b53a95274064d70e71fa17a539008d498447ea45144a52eea118cd1f",
+    "w13-capture/nws/232385ec32f4406bb572f212e7d7efbd0904baead295032cad0bc2a1feab4dd4.json": "232385ec32f4406bb572f212e7d7efbd0904baead295032cad0bc2a1feab4dd4",
+    "w13-capture/nws/23c1056e987ddccdccbb0883ba060130793cb043f194e7d8434efa495c376b00.json": "23c1056e987ddccdccbb0883ba060130793cb043f194e7d8434efa495c376b00",
+    "w13-capture/nws/293002deb71180ce41a361eb158a2b182cff22874566e7e856db87b9da21405c.json": "293002deb71180ce41a361eb158a2b182cff22874566e7e856db87b9da21405c",
+    "w13-capture/nws/2fb222ce9f9fd5f31b0d3e900cecb87b4b4e33506b679619280e22cb6c5677d6.json": "2fb222ce9f9fd5f31b0d3e900cecb87b4b4e33506b679619280e22cb6c5677d6",
+    "w13-capture/nws/3c557b88a6bd861c2cf5f53088f5472a2e1c733d9a99eab467f685ea04df37a9.json": "3c557b88a6bd861c2cf5f53088f5472a2e1c733d9a99eab467f685ea04df37a9",
+    "w13-capture/nws/45df81a91e64e71420f6ceb2f840647861e91671c17e202b165da710bcac1bd5.json": "45df81a91e64e71420f6ceb2f840647861e91671c17e202b165da710bcac1bd5",
+    "w13-capture/nws/704e0fd7f331ed7412f7c46a25172dbc8780877924270724125dabcdef27baf6.json": "704e0fd7f331ed7412f7c46a25172dbc8780877924270724125dabcdef27baf6",
+    "w13-capture/nws/84caf5e4b2d1df4e6ce04667e47814db6080e564c6d8560b38e65fadfb05e14d.json": "84caf5e4b2d1df4e6ce04667e47814db6080e564c6d8560b38e65fadfb05e14d",
+    "w13-capture/nws/8853fe16601e0f50aab0c2be005de4e719d2783a5a55932db6185bdd3c50989d.json": "8853fe16601e0f50aab0c2be005de4e719d2783a5a55932db6185bdd3c50989d",
+    "w13-capture/nws/971f7aa17dc3bb1012c5f5a853acf2ee81c6173ce248f868677cf82fff577cba.json": "971f7aa17dc3bb1012c5f5a853acf2ee81c6173ce248f868677cf82fff577cba",
+    "w13-capture/nws/a048785354fc56e2aa97aafe696165ab5c234de857bcfbce7b6c167613980325.json": "a048785354fc56e2aa97aafe696165ab5c234de857bcfbce7b6c167613980325",
+    "w13-capture/nws/b0b0058473e0740bbf9188501a88ab917254fbf3bc9b3a41e66df222e6356ada.json": "b0b0058473e0740bbf9188501a88ab917254fbf3bc9b3a41e66df222e6356ada",
+    "w13-capture/nws/b35c3ecb9295b6d0dcb324e4c76899cafa183722a63ec3ac6ca08b18b307dad5.json": "b35c3ecb9295b6d0dcb324e4c76899cafa183722a63ec3ac6ca08b18b307dad5",
+    "w13-capture/nws/bd5d153cb9c795100885c51e7b164c628bc697a650097bed0b0be76fe2f7d28f.json": "bd5d153cb9c795100885c51e7b164c628bc697a650097bed0b0be76fe2f7d28f",
+    "w13-capture/nws/c01a298db2d4f6d4ffbe6d325a852cc1ab705e020491729c4650cb2abcec4b9b.json": "c01a298db2d4f6d4ffbe6d325a852cc1ab705e020491729c4650cb2abcec4b9b",
+    "w13-capture/nws/c2a4cd6484b76a5fd1f76d9c9931799f2395d1e77205eb170bd9a0815a139b14.json": "c2a4cd6484b76a5fd1f76d9c9931799f2395d1e77205eb170bd9a0815a139b14",
+    "w13-capture/nws/c3cc0e08969bdb491211f125c0cb6fed430c7cbd2c604a8ab1cdaa8de3788a17.json": "c3cc0e08969bdb491211f125c0cb6fed430c7cbd2c604a8ab1cdaa8de3788a17",
+    "w13-capture/nws/cc986ca280e88409f918be99d72218d7578b8f1eca212f64c39b349672fc266e.json": "cc986ca280e88409f918be99d72218d7578b8f1eca212f64c39b349672fc266e",
+    "w13-capture/nws/d8720975509679f2c79eaf555b541e40657290034e2cf8b847c456fbb8448fc9.json": "d8720975509679f2c79eaf555b541e40657290034e2cf8b847c456fbb8448fc9",
+    "w13-capture/qb-shadow.json": "850620b94634b1737d8116d8f5ebc7a908383709f698f203a570f3d7232581c1",
+    "w13-companions/RECEIPT.json": "957aee9b7508977a3aa24900810cf7e84245417b85c3f0fa3f5ba65b9b71e96e",
+    "w13-companions/relations.json.gz": "f310a00e584da0746dc4781df41396e017990fca9410e026ff9916f5b1fbaa3b",
+    "w13-companions/selections.json.gz": "1cfb68f25fe4ecaedd40c4608dc50fe0025d65c21f605e488a6998794147ebd6"
+  },
+  "costs": {
+    "corrected_grade": {
+      "system_cpu": 1.445,
+      "user_cpu": 3.989,
+      "wall": 5.175
+    },
+    "current_capture": {
+      "coverage": {
+        "captured": 14,
+        "event": {
+          "QUALIFIED_EVENT_FIELDS": 14
+        },
+        "expected": 14,
+        "personnel": "Skill-position board only; other team members, OL and defensive availability unsupported absent event-bound sources",
+        "weather": {
+          "QUALIFIED_CONTEXT_ONLY": 8,
+          "UNSUPPORTED": 6
+        }
+      },
+      "cpu": 0.739412539,
+      "files": {
+        "context.json.gz": "823cd9e9867d039ef385086cd1d1b8695bb3cf4f801cab8ae025e4fecbc28331",
+        "qb-shadow.json": "850620b94634b1737d8116d8f5ebc7a908383709f698f203a570f3d7232581c1"
+      },
+      "materialized_at": "2026-12-02T20:22:43.775504+00:00",
+      "points": 51,
+      "server_persistence": "External Git commit readback or owned workflow artifact required",
+      "track": "LATE_SHADOW",
+      "wall": 6.644586
+    },
+    "failed_attempts": [
+      "/usr/bin/time absent; wrapper exited 127 before the forecast worker started"
+    ],
+    "fits": 0,
+    "freeze": {
+      "system_cpu": 1.381,
+      "user_cpu": 22.726,
+      "wall": 23.956
+    },
+    "full_offline_verification": {
+      "system_cpu": 2.892,
+      "user_cpu": 31.528,
+      "wall": 34.156
+    },
+    "initial_grade": {
+      "system_cpu": 0.642,
+      "user_cpu": 1.593,
+      "wall": 2.23
+    },
+    "limits": "No complete meter for editing, test authoring, original sample tests, Git subprocesses of the standalone audits, coordination, post-capture listing or external hosted CPU. HTTP public-source bytes exclude transport overhead. Original clocks retained.",
+    "original_factor": {
+      "cpu_seconds": 3.7566231109999997,
+      "wall_seconds": 3.83758720699916
+    },
+    "revised_factor": {
+      "cpu_seconds": 4.039922863,
+      "wall_seconds": 4.12396781499956
+    },
+    "source_observed_bytes": 3674915,
+    "source_requests": 26
+  },
+  "grade_accounting": "Prior local output retained. Corrected reporting includes the 13 QB queries missing a pass-yard point and reopens candidate-specific control margins for sequential selected cases; no prediction or frozen membership changed.",
+  "historical_case_source": "13a63adf9630b4d0f4b83bdcbfcb061771a87861",
+  "point_and_capture_commit": "b7cd50b369d97190110a5c291f78ec68d419e79d",
+  "recorded_at": "2026-12-02T20:34:07.262780+00:00",
+  "roster_freeze": "7f1f962eb2949516c884c4dd2f3b7bda2609f536",
+  "roster_handoff": "https://github.com/NickNicky19/nicks-expert-nfl-picks/pull/1#issuecomment-7357548015",
+  "schema": "WEBSITE-CONTEXT-OPPORTUNITY-EXECUTION-v1",
+  "source_package": {
+    "examples": {
+      "dart": "3531049d5adae4d00e9b3657003d4dfc67875f61605bf82b3146836b31cd82d2",
+      "metlife": "a5cc0e0176b0ac8a15384d9a0c4fb2799097293bbe2d922e6ea62a7b73dcf0d3"
+    },
+    "manifest_verified_files": 53,
+    "original_package_sha256": "2420941d16284c0879674a739d71fc98308de86468e9ca454cc6f1ba4a8ecf74",
+    "original_probes_reproduced": 4,
+    "original_tests": 28,
+    "reviewed_handoff_sha256": "90343e9a95b88cf053c0478925068355f71350c68cfdbedf583ea33e01cdc7e9"
+  },
+  "source_pin": "6894e30222fd6523c31a4bcc726deadd91375fb3",
+  "state": {
+    "activation": "NONE",
+    "b_strength_review": "RECEIVED_PASS_WITH_PUBLISHED_SCOPE",
+    "b_successor_review": "PENDING",
+    "browser": "NOT_RUN",
+    "c_successor_intake": "DELIVERY_VIA_WEBSITE_PR1_RECEIPT_PENDING",
+    "current_grades": "PENDING_QUALIFIED_FINAL_OUTCOMES",
+    "deployment": "PREPARED_ON_RESEARCH_PR_ONLY",
+    "historical_numerical": "GRADED_EXPOSED_COMMON_ORIGINS_W6_12",
+    "historical_selector": "GRADED_7_SNAPSHOTS_44_PREFIX_BATCHES",
+    "new_fields": "CAPTURE_ONLY_NO_NUMERICAL_USE",
+    "point_issuance": "48_AVAILABLE_3_UNAVAILABLE",
+    "production": "VERIFIED_HISTORY_V3_STRENGTH_1_SERVED_JSON_MATCH",
+    "substantive_value": "INCONCLUSIVE_NO_SUPPORTED_SWITCH",
+    "technical_audit": "PASS_WITH_SOURCE_LIMITS",
+    "weekly_context": "CAPTURED_W13_LATE"
+  }
+}

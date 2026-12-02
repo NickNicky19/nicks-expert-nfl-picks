@@ -1,0 +1,112 @@
+{
+    "@context": [
+        "https://geojson.org/geojson-ld/geojson-context.jsonld",
+        {
+            "@version": "1.1",
+            "wx": "https://api.weather.gov/ontology#",
+            "s": "https://schema.org/",
+            "geo": "http://www.opengis.net/ont/geosparql#",
+            "unit": "http://codes.wmo.int/common/unit/",
+            "@vocab": "https://api.weather.gov/ontology#",
+            "geometry": {
+                "@id": "s:GeoCoordinates",
+                "@type": "geo:wktLiteral"
+            },
+            "city": "s:addressLocality",
+            "state": "s:addressRegion",
+            "distance": {
+                "@id": "s:Distance",
+                "@type": "s:QuantitativeValue"
+            },
+            "bearing": {
+                "@type": "s:QuantitativeValue"
+            },
+            "value": {
+                "@id": "s:value"
+            },
+            "unitCode": {
+                "@id": "s:unitCode",
+                "@type": "@id"
+            },
+            "forecastOffice": {
+                "@type": "@id"
+            },
+            "forecastGridData": {
+                "@type": "@id"
+            },
+            "publicZone": {
+                "@type": "@id"
+            },
+            "county": {
+                "@type": "@id"
+            }
+        }
+    ],
+    "id": "https://api.weather.gov/points/36.1664,-86.7714",
+    "type": "Feature",
+    "geometry": {
+        "type": "Point",
+        "coordinates": [
+            -86.7714,
+            36.1664
+        ]
+    },
+    "properties": {
+        "@id": "https://api.weather.gov/points/36.1664,-86.7714",
+        "@type": "wx:Point",
+        "cwa": "OHX",
+        "type": "land",
+        "forecastOffice": "https://api.weather.gov/offices/OHX",
+        "gridId": "OHX",
+        "gridX": 50,
+        "gridY": 57,
+        "forecast": "https://api.weather.gov/gridpoints/OHX/50,57/forecast",
+        "forecastHourly": "https://api.weather.gov/gridpoints/OHX/50,57/forecast/hourly",
+        "forecastGridData": "https://api.weather.gov/gridpoints/OHX/50,57",
+        "observationStations": "https://api.weather.gov/gridpoints/OHX/50,57/stations",
+        "relativeLocation": {
+            "type": "Feature",
+            "geometry": {
+                "type": "Point",
+                "coordinates": [
+                    -86.7850016,
+                    36.1718001
+                ]
+            },
+            "properties": {
+                "city": "Nashville-Davidson metropolitan government (balance)",
+                "state": "TN",
+                "distance": {
+                    "unitCode": "wmoUnit:m",
+                    "value": 0
+                },
+                "bearing": {
+                    "unitCode": "wmoUnit:degree_(angle)",
+                    "value": 0
+                }
+            }
+        },
+        "forecastZone": "https://api.weather.gov/zones/forecast/TNZ027",
+        "county": "https://api.weather.gov/zones/county/TNC037",
+        "fireWeatherZone": "https://api.weather.gov/zones/fire/TNZ027",
+        "timeZone": "America/Chicago",
+        "radarStation": "KOHX",
+        "astronomicalData": {
+            "sunrise": "2026-12-02T06:40:37-06:00",
+            "sunset": "2026-12-02T16:32:31-06:00",
+            "transit": "2026-12-02T11:36:34-06:00",
+            "civilTwilightBegin": "2026-12-02T06:12:29-06:00",
+            "civilTwilightEnd": "2026-12-02T17:00:39-06:00",
+            "nauticalTwilightBegin": "2026-12-02T05:40:41-06:00",
+            "nauticalTwilightEnd": "2026-12-02T17:32:28-06:00",
+            "astronomicalTwilightBegin": "2026-12-02T05:09:39-06:00",
+            "astronomicalTwilightEnd": "2026-12-02T18:03:29-06:00"
+        },
+        "nwr": {
+            "transmitter": "KIG79",
+            "sameCode": "047037",
+            "areaBroadcast": "https://api.weather.gov/radio/KIG79/broadcast",
+            "pointBroadcast": "https://api.weather.gov/points/36.1664,-86.7714/radio"
+        }
+    }
+}

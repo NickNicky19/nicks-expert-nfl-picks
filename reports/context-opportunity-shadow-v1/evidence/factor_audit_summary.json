@@ -1,0 +1,382 @@
+{
+  "Dart_W2_exposure": {
+    "by_category": {
+      "pass_att": 2,
+      "pass_cmp": 2,
+      "pass_yd": 2
+    },
+    "current_target_forecasts": 6,
+    "current_typed_top_pick_forecasts": 0,
+    "involvement_instances": {
+      "PEER_ACTUAL": 3,
+      "TARGET_KNOWN_HISTORY": 3
+    }
+  },
+  "audited_at_utc": "2026-12-02T20:19:48.163279+00:00",
+  "board_generated_at": "2026-12-02T12:24:12.954391+00:00",
+  "board_sha256": "37e907a800133ccdb52f3a0794023746aea91eb28bef9dfda257e63f3301c133",
+  "changes_to_production": false,
+  "claims_not_established": [
+    "External source truth or full source-admission replay",
+    "Complete league history",
+    "Original historical event-role authentication for every record",
+    "Injury cause from snap share",
+    "Original-time reconstruction of older weeks",
+    "Predictive superiority or optimal factor settings",
+    "Calibrated probabilities or live recommendation changes"
+  ],
+  "cohort_observations_by_role_basis": {
+    "RETAINED_EVENT_POSITION": 4645
+  },
+  "cost": {
+    "cpu_seconds": 4.039922863,
+    "wall_seconds": 4.12396781499956
+  },
+  "current_numeric_targets": 1499,
+  "diagnostic_target_flags": {
+    "neutral_no_qualifying_evidence": 25,
+    "with_multiple_players_from_same_game": 1079,
+    "with_peer_current_roster_proxy": 0,
+    "with_peer_missing_exact_event_id": 1201,
+    "with_peer_only_one_other_known": 490,
+    "with_peer_snap_below_25pct": 977,
+    "with_peer_snap_below_50pct": 1240,
+    "with_peer_snap_unknown_or_invalid": 59,
+    "with_peer_unknown_other_components": 1399,
+    "with_target_known_snap_below_50pct": 923,
+    "with_target_known_snap_unknown_or_invalid": 23,
+    "with_target_unknown_category_values": 1049
+  },
+  "distinct_peer_observations_missing_event_id": 1131,
+  "forecast_base_sources": {
+    "provider_projection": 1226,
+    "qualified_history_average": 273
+  },
+  "forecast_cutoff_utc": "2026-12-02T12:24:07.051918+00:00",
+  "input_graph_count_definition": "12 native + 12 derived weekly snapshots + 1 feature manifest + 1 factor bundle = 26. The separate typed ranking is additionally hash checked.",
+  "input_graph_files_hash_checked": 26,
+  "input_graph_physical_bytes": 4569655,
+  "matched_current_forecasts": 1499,
+  "membership_exclusions": {
+    "CONFLICT_RETAINED_ROLE_OR_EVENT": 1,
+    "PARTICIPATION_UNKNOWN": 3087,
+    "UNKNOWN_POSITION": 1051
+  },
+  "mismatches": 0,
+  "native_to_derived_category_change_counts": {
+    "pass_int": 48
+  },
+  "new_inference": false,
+  "new_outcome_grading": false,
+  "per_category": {
+    "pass_att": {
+      "neutral_no_qualifying_evidence": 3,
+      "target_forecasts": 49,
+      "with_multiple_players_from_same_game": 20,
+      "with_peer_current_roster_proxy": 0,
+      "with_peer_missing_exact_event_id": 41,
+      "with_peer_only_one_other_known": 18,
+      "with_peer_snap_below_25pct": 19,
+      "with_peer_snap_below_50pct": 24,
+      "with_peer_snap_unknown_or_invalid": 4,
+      "with_peer_unknown_other_components": 20,
+      "with_target_known_snap_below_50pct": 19,
+      "with_target_known_snap_unknown_or_invalid": 3,
+      "with_target_unknown_category_values": 9
+    },
+    "pass_cmp": {
+      "neutral_no_qualifying_evidence": 1,
+      "target_forecasts": 48,
+      "with_multiple_players_from_same_game": 21,
+      "with_peer_current_roster_proxy": 0,
+      "with_peer_missing_exact_event_id": 40,
+      "with_peer_only_one_other_known": 20,
+      "with_peer_snap_below_25pct": 20,
+      "with_peer_snap_below_50pct": 25,
+      "with_peer_snap_unknown_or_invalid": 4,
+      "with_peer_unknown_other_components": 29,
+      "with_target_known_snap_below_50pct": 16,
+      "with_target_known_snap_unknown_or_invalid": 3,
+      "with_target_unknown_category_values": 10
+    },
+    "pass_int": {
+      "neutral_no_qualifying_evidence": 0,
+      "target_forecasts": 39,
+      "with_multiple_players_from_same_game": 2,
+      "with_peer_current_roster_proxy": 0,
+      "with_peer_missing_exact_event_id": 26,
+      "with_peer_only_one_other_known": 12,
+      "with_peer_snap_below_25pct": 3,
+      "with_peer_snap_below_50pct": 4,
+      "with_peer_snap_unknown_or_invalid": 2,
+      "with_peer_unknown_other_components": 39,
+      "with_target_known_snap_below_50pct": 3,
+      "with_target_known_snap_unknown_or_invalid": 1,
+      "with_target_unknown_category_values": 36
+    },
+    "pass_td": {
+      "neutral_no_qualifying_evidence": 0,
+      "target_forecasts": 41,
+      "with_multiple_players_from_same_game": 3,
+      "with_peer_current_roster_proxy": 0,
+      "with_peer_missing_exact_event_id": 31,
+      "with_peer_only_one_other_known": 11,
+      "with_peer_snap_below_25pct": 1,
+      "with_peer_snap_below_50pct": 4,
+      "with_peer_snap_unknown_or_invalid": 1,
+      "with_peer_unknown_other_components": 41,
+      "with_target_known_snap_below_50pct": 3,
+      "with_target_known_snap_unknown_or_invalid": 1,
+      "with_target_unknown_category_values": 35
+    },
+    "pass_yd": {
+      "neutral_no_qualifying_evidence": 1,
+      "target_forecasts": 48,
+      "with_multiple_players_from_same_game": 19,
+      "with_peer_current_roster_proxy": 0,
+      "with_peer_missing_exact_event_id": 39,
+      "with_peer_only_one_other_known": 21,
+      "with_peer_snap_below_25pct": 19,
+      "with_peer_snap_below_50pct": 25,
+      "with_peer_snap_unknown_or_invalid": 2,
+      "with_peer_unknown_other_components": 30,
+      "with_target_known_snap_below_50pct": 16,
+      "with_target_known_snap_unknown_or_invalid": 3,
+      "with_target_unknown_category_values": 10
+    },
+    "rec": {
+      "neutral_no_qualifying_evidence": 0,
+      "target_forecasts": 395,
+      "with_multiple_players_from_same_game": 373,
+      "with_peer_current_roster_proxy": 0,
+      "with_peer_missing_exact_event_id": 359,
+      "with_peer_only_one_other_known": 138,
+      "with_peer_snap_below_25pct": 310,
+      "with_peer_snap_below_50pct": 390,
+      "with_peer_snap_unknown_or_invalid": 13,
+      "with_peer_unknown_other_components": 394,
+      "with_target_known_snap_below_50pct": 284,
+      "with_target_known_snap_unknown_or_invalid": 2,
+      "with_target_unknown_category_values": 305
+    },
+    "rec_yd": {
+      "neutral_no_qualifying_evidence": 6,
+      "target_forecasts": 395,
+      "with_multiple_players_from_same_game": 349,
+      "with_peer_current_roster_proxy": 0,
+      "with_peer_missing_exact_event_id": 331,
+      "with_peer_only_one_other_known": 130,
+      "with_peer_snap_below_25pct": 290,
+      "with_peer_snap_below_50pct": 377,
+      "with_peer_snap_unknown_or_invalid": 13,
+      "with_peer_unknown_other_components": 387,
+      "with_target_known_snap_below_50pct": 284,
+      "with_target_known_snap_unknown_or_invalid": 2,
+      "with_target_unknown_category_values": 305
+    },
+    "rush_att": {
+      "neutral_no_qualifying_evidence": 0,
+      "target_forecasts": 113,
+      "with_multiple_players_from_same_game": 90,
+      "with_peer_current_roster_proxy": 0,
+      "with_peer_missing_exact_event_id": 93,
+      "with_peer_only_one_other_known": 29,
+      "with_peer_snap_below_25pct": 103,
+      "with_peer_snap_below_50pct": 113,
+      "with_peer_snap_unknown_or_invalid": 6,
+      "with_peer_unknown_other_components": 109,
+      "with_target_known_snap_below_50pct": 97,
+      "with_target_known_snap_unknown_or_invalid": 2,
+      "with_target_unknown_category_values": 56
+    },
+    "rush_rec_yd": {
+      "neutral_no_qualifying_evidence": 7,
+      "target_forecasts": 210,
+      "with_multiple_players_from_same_game": 106,
+      "with_peer_current_roster_proxy": 0,
+      "with_peer_missing_exact_event_id": 120,
+      "with_peer_only_one_other_known": 81,
+      "with_peer_snap_below_25pct": 99,
+      "with_peer_snap_below_50pct": 151,
+      "with_peer_snap_unknown_or_invalid": 2,
+      "with_peer_unknown_other_components": 202,
+      "with_target_known_snap_below_50pct": 91,
+      "with_target_known_snap_unknown_or_invalid": 1,
+      "with_target_unknown_category_values": 200
+    },
+    "rush_yd": {
+      "neutral_no_qualifying_evidence": 7,
+      "target_forecasts": 161,
+      "with_multiple_players_from_same_game": 96,
+      "with_peer_current_roster_proxy": 0,
+      "with_peer_missing_exact_event_id": 121,
+      "with_peer_only_one_other_known": 30,
+      "with_peer_snap_below_25pct": 113,
+      "with_peer_snap_below_50pct": 127,
+      "with_peer_snap_unknown_or_invalid": 12,
+      "with_peer_unknown_other_components": 148,
+      "with_target_known_snap_below_50pct": 110,
+      "with_target_known_snap_unknown_or_invalid": 5,
+      "with_target_unknown_category_values": 83
+    }
+  },
+  "production_scoring_contract_sha256": "2f99a10341024de523853d71011737d40b88edde1781bb45d2b9dadf5ae617a9",
+  "retained_weekly_pairs": 12,
+  "schema_version": "website-factor-audit-target-identity-v2",
+  "scoring_scope": "Pinned production scoring/presence contract reused; factor and cohort construction independently implemented.",
+  "season": 2026,
+  "serialization_diagnostic": {
+    "serialization_player_order_differs": 1269
+  },
+  "source_commit": "6894e30222fd6523c31a4bcc726deadd91375fb3",
+  "source_graph": {
+    "data/history-admission-v1/inputs/01ca9a07c79a90c27508a7cbb8173abc48a4d6f8b45e7b378a420b12a141a4be.json.gz": {
+      "bytes": 53378,
+      "decoded_bytes": 790971,
+      "sha256": "01ca9a07c79a90c27508a7cbb8173abc48a4d6f8b45e7b378a420b12a141a4be"
+    },
+    "data/history-admission-v1/inputs/0ba5340faa5e8151d364e8818562e03a6fbd8514884b5ca2657bc16f142cf896.json.gz": {
+      "bytes": 77423,
+      "decoded_bytes": 1474438,
+      "sha256": "0ba5340faa5e8151d364e8818562e03a6fbd8514884b5ca2657bc16f142cf896"
+    },
+    "data/history-admission-v1/inputs/19ffe4d1d99829a13b864f56c484ff42dc35cbb2ccb5efd887d4bde9e5d5f082.json.gz": {
+      "bytes": 53018,
+      "decoded_bytes": 782749,
+      "sha256": "19ffe4d1d99829a13b864f56c484ff42dc35cbb2ccb5efd887d4bde9e5d5f082"
+    },
+    "data/history-admission-v1/inputs/23d5fe16c02954b7b6c515aded0ac3d7974e2fcba0be76a1e03c13272534ed8d.json.gz": {
+      "bytes": 53094,
+      "decoded_bytes": 782345,
+      "sha256": "23d5fe16c02954b7b6c515aded0ac3d7974e2fcba0be76a1e03c13272534ed8d"
+    },
+    "data/history-admission-v1/inputs/26ef7990f0264f7eb35596bdc2e3d6f61b4d1ca0e713b02fe29e118b7a8cd655.json": {
+      "bytes": 1942391,
+      "decoded_bytes": 1942391,
+      "sha256": "26ef7990f0264f7eb35596bdc2e3d6f61b4d1ca0e713b02fe29e118b7a8cd655"
+    },
+    "data/history-admission-v1/inputs/4545bb50a69eb998b7a7b03ba811c5964589ebe762aafe0425101e86307ef2e0.json.gz": {
+      "bytes": 19120,
+      "decoded_bytes": 364879,
+      "sha256": "4545bb50a69eb998b7a7b03ba811c5964589ebe762aafe0425101e86307ef2e0"
+    },
+    "data/history-admission-v1/inputs/5812d2eea0eb3457ced20267bb80638d17c8c9ab74b477160c3fb05d51f78121.json.gz": {
+      "bytes": 18218,
+      "decoded_bytes": 350770,
+      "sha256": "5812d2eea0eb3457ced20267bb80638d17c8c9ab74b477160c3fb05d51f78121"
+    },
+    "data/history-admission-v1/inputs/5b78500d88555a37524803d2d2b5e7804e2b228a0f54d27823df162e4c662e0d.json.gz": {
+      "bytes": 16748,
+      "decoded_bytes": 324724,
+      "sha256": "5b78500d88555a37524803d2d2b5e7804e2b228a0f54d27823df162e4c662e0d"
+    },
+    "data/history-admission-v1/inputs/5c6a187a24302b5f79493cc5de9f405d96d040096dc45b9e22d1512e565f47c7.json.gz": {
+      "bytes": 19295,
+      "decoded_bytes": 370001,
+      "sha256": "5c6a187a24302b5f79493cc5de9f405d96d040096dc45b9e22d1512e565f47c7"
+    },
+    "data/history-admission-v1/inputs/60b2bf6d821b290d4ff73dc2697ce16c4a4bad5cbfa78efc6629828f42b53295.json.gz": {
+      "bytes": 17054,
+      "decoded_bytes": 330213,
+      "sha256": "60b2bf6d821b290d4ff73dc2697ce16c4a4bad5cbfa78efc6629828f42b53295"
+    },
+    "data/history-admission-v1/inputs/722538e968eb21bd703f1abbb1e1ceb560279f578473084f33e604cd13321ec8.json.gz": {
+      "bytes": 16770,
+      "decoded_bytes": 322754,
+      "sha256": "722538e968eb21bd703f1abbb1e1ceb560279f578473084f33e604cd13321ec8"
+    },
+    "data/history-admission-v1/inputs/75e49409d9523cfb56ef08720b5812c5bd3fff71c4079005487daaa54e1e004d.json.gz": {
+      "bytes": 59265,
+      "decoded_bytes": 921562,
+      "sha256": "75e49409d9523cfb56ef08720b5812c5bd3fff71c4079005487daaa54e1e004d"
+    },
+    "data/history-admission-v1/inputs/910997d455a9fddb6a59581475c84262e9ca37807fd4faece969ff80a194546f.json.gz": {
+      "bytes": 19621,
+      "decoded_bytes": 370310,
+      "sha256": "910997d455a9fddb6a59581475c84262e9ca37807fd4faece969ff80a194546f"
+    },
+    "data/history-admission-v1/inputs/97a38cd93b16501004deedbb9ab7dd912505af5fb681acf882d83094b677d06a.json.gz": {
+      "bytes": 50019,
+      "decoded_bytes": 749538,
+      "sha256": "97a38cd93b16501004deedbb9ab7dd912505af5fb681acf882d83094b677d06a"
+    },
+    "data/history-admission-v1/inputs/a4079784eafde124ed9682287795e0ce5eb24497ab42143956a207e0c9f07ef8.json.gz": {
+      "bytes": 55831,
+      "decoded_bytes": 818625,
+      "sha256": "a4079784eafde124ed9682287795e0ce5eb24497ab42143956a207e0c9f07ef8"
+    },
+    "data/history-admission-v1/inputs/a7fc10160d71a23f5357592e5757cd30315ec9a2497d4664797251bf5dfb2f1a.json.gz": {
+      "bytes": 19333,
+      "decoded_bytes": 369710,
+      "sha256": "a7fc10160d71a23f5357592e5757cd30315ec9a2497d4664797251bf5dfb2f1a"
+    },
+    "data/history-admission-v1/inputs/b2d3793f0b279d713e069d3f23ffaf9a51a5f3b5d5b2e1242452a81707073f83.json.gz": {
+      "bytes": 17049,
+      "decoded_bytes": 329011,
+      "sha256": "b2d3793f0b279d713e069d3f23ffaf9a51a5f3b5d5b2e1242452a81707073f83"
+    },
+    "data/history-admission-v1/inputs/be5c95946f2475ffa28015a8ded2d091df6236bc322665c99ee2ddcdd3b33b10.json.gz": {
+      "bytes": 49828,
+      "decoded_bytes": 744404,
+      "sha256": "be5c95946f2475ffa28015a8ded2d091df6236bc322665c99ee2ddcdd3b33b10"
+    },
+    "data/history-admission-v1/inputs/c2818c8d947786ac8285aa61555cad087bb8dcf3ebdfe0f322114a23b05e86b8.json.gz": {
+      "bytes": 18207,
+      "decoded_bytes": 352039,
+      "sha256": "c2818c8d947786ac8285aa61555cad087bb8dcf3ebdfe0f322114a23b05e86b8"
+    },
+    "data/history-admission-v1/inputs/cb8a4e40ad49f52751661d84021dcd5dd2611a5ff3d7557c59e0f744444d1b96.json.gz": {
+      "bytes": 50050,
+      "decoded_bytes": 748025,
+      "sha256": "cb8a4e40ad49f52751661d84021dcd5dd2611a5ff3d7557c59e0f744444d1b96"
+    },
+    "data/history-admission-v1/inputs/cd30def5aa6e0b2f93eb626422ce5abafba1c690cd564e13ec078a5194611283.json.gz": {
+      "bytes": 63218,
+      "decoded_bytes": 1204650,
+      "sha256": "cd30def5aa6e0b2f93eb626422ce5abafba1c690cd564e13ec078a5194611283"
+    },
+    "data/history-admission-v1/inputs/d3c758863eda7bf581549285ddd748d801e612cb6749d161af342eb8d2b12cbe.json.gz": {
+      "bytes": 28216,
+      "decoded_bytes": 717643,
+      "sha256": "d3c758863eda7bf581549285ddd748d801e612cb6749d161af342eb8d2b12cbe"
+    },
+    "data/history-admission-v1/inputs/ee14a70278a268020bf0b9eedba08f759d5d7accc905a1d5b3d54405c5a71189.json.gz": {
+      "bytes": 23040,
+      "decoded_bytes": 587620,
+      "sha256": "ee14a70278a268020bf0b9eedba08f759d5d7accc905a1d5b3d54405c5a71189"
+    },
+    "data/history-admission-v1/inputs/f23bc19bb27cd73d599340d9d8f26b560a9468b5b1e2e86083e50558246f96aa.json.gz": {
+      "bytes": 66953,
+      "decoded_bytes": 991287,
+      "sha256": "f23bc19bb27cd73d599340d9d8f26b560a9468b5b1e2e86083e50558246f96aa"
+    },
+    "data/history-admission-v1/inputs/f7cc9c61aa43ca245a4d3a5c6a294e26c011f62d2cbdc2da7efe614c6bcbb5e0.json.gz": {
+      "bytes": 54796,
+      "decoded_bytes": 832775,
+      "sha256": "f7cc9c61aa43ca245a4d3a5c6a294e26c011f62d2cbdc2da7efe614c6bcbb5e0"
+    },
+    "data/history-admission-v1/runs/b4863d845c13061747ce8b81598db4113f63c443494e1d69a5e7345c1a851c4b.json.gz": {
+      "bytes": 1707720,
+      "decoded_bytes": 18925826,
+      "sha256": "b4863d845c13061747ce8b81598db4113f63c443494e1d69a5e7345c1a851c4b"
+    }
+  },
+  "status": "PASS_WITH_SCOPE_LIMITATIONS",
+  "target_bindings": 1499,
+  "target_trace_identities_checked": 1499,
+  "threshold_scope": "Below 50%/25% reported offensive snap share are descriptive review flags, not universal invalidity, removal rules, injury labels, or proof of model error. Rotational RB/WR/TE roles can legitimately have low shares. The 1,499-row board includes backups and is not the Top-Pick-eligible population.",
+  "typed_ranking_pointer_sha256": "e24b0b69c5777f5ba99e4b899072d3623ddb9b288a0243787345cbd9909478d9",
+  "typed_ranking_selection_count": 24,
+  "typed_ranking_sha256": "054354ff5fb23f04df5b4436e462adabd10d5a3a32fead2824af556b5a2fee79",
+  "unique_factor_traces": 1424,
+  "unique_peer_observation_diagnostics": {
+    "current_roster_proxy": 0,
+    "only_one_other_known": 263,
+    "snap_below_25pct": 828,
+    "snap_below_50pct": 2488,
+    "snap_unknown_or_invalid": 25,
+    "unique_player_week_category_observations": 7385,
+    "unknown_other_components": 3949
+  },
+  "week": 13
+}

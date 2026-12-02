@@ -224,6 +224,23 @@ jobs:
       - name: Verify successful retry still has current source and assets
         if: ${{ !cancelled() && steps.deployment-retry.outcome == 'success' }}
         run: python tools/publication_guard_v1.py check --stage postdeploy --receipt "$RUNNER_TEMP/publication-fence-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.json"
+      - name: Capture context and opportunity shadows after serving the baseline
+        id: context_shadow
+        if: steps.deployment.outcome == 'success' || steps.deployment-retry.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 3
+        run: |
+          python tools/context_shadow/capture.py "$RUNNER_TEMP/context-shadow" --ref "$(git rev-parse HEAD)"
+          python tools/context_shadow/companions.py "$RUNNER_TEMP/context-shadow" "$RUNNER_TEMP/context-shadow/companions"
+      - name: Retain original context and shadow packet for independent grading
+        if: steps.context_shadow.outcome == 'success'
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: context-shadow-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/context-shadow/
+          if-no-files-found: error
+          retention-days: 90
       - name: Preserve terminal failures without publishing a partial forecast
         if: ${{ failure() && steps.fence.outcome == 'success' }}
         env:

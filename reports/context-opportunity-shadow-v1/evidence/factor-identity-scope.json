@@ -1,0 +1,18 @@
+{
+  "distinct_peer_keys": 7385,
+  "missing_event_id": 1131,
+  "known_team_week_opponent_keys_with_multiple_explicit_ids": 0,
+  "scope": "Only explicit IDs examined within this graph; no missing ID inferred.",
+  "original": "a7df09ecd6b24468275e1821a1d80e9c0dfc43d0a54c5fc1099cbc4e089cccc1",
+  "v2": "24fd120f7f6d488069cd7f82b1a97d1a3a6ed43b65525e7ab9c912e3f5779c76",
+  "same_scientific_body_hashes": {
+    "unique_included_peer_diagnostics.csv": "b8df6c6e2280f316ea6f749b22ce2abb0614c4f710451906a454360dc889cc47",
+    "unique_factor_diagnostics.csv": "0871cac272dc13d00648e96835b8febb86f8acb2047f6e55c317d0ebd6bc3c61",
+    "current_target_factor_audit.csv": "8dbb3afd8098fd70723e082c9da3dd21733de97068c5d7d2ac0262f79f05c5ea",
+    "dart_w2_current_forecast_exposure.json": "00fe7b64c3f53de9d5f2ce0400b34c15dc0cb84b3a2b5fd9d937d0f2fdd9b735",
+    "current_target_factor_audit.json": "df1fda68634be3b27c464e520f66f73ddb12856c270f86ed18917b00461a4a60",
+    "native_to_feature_changes.json": "fb0a2876bca3fee37cb7bf8e8cb53c3abcc69e7d63ed5992015668af4c5e4a37",
+    "mahomes_dart_example.json": "c934fa9eddedf9b179eac5fa9b091a7a3f8c23cd7cfef344528a74f0908e148d",
+    "factor_audit_mismatches.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+  }
+}

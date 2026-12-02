@@ -1,0 +1,70 @@
+{
+  "fits": 0,
+  "module_sha256": "4c333df779728d2736b8a11d5ec2b329d262ab63f89280a3a667efff873b80ca",
+  "network_requests": 0,
+  "observations": [
+    {
+      "admission_gap_reproduced": true,
+      "case": "injury_relation_not_bound_to_forecast_player",
+      "disposition": "OUTPUT_ACCEPTED",
+      "forecast_player": "target-qb",
+      "injury_player": "unrelated-defender",
+      "module_lines": "317-331",
+      "retained_relation": "own_player"
+    },
+    {
+      "admission_gap_reproduced": true,
+      "binding_status": "EXACT_JSON_FIELDS",
+      "case": "neutral_site_conflicts_with_bound_event",
+      "disposition": "OUTPUT_ACCEPTED",
+      "module_lines": "313-327",
+      "request_neutral_site": true,
+      "source_neutral_site": false
+    },
+    {
+      "admission_gap_reproduced": true,
+      "case": "raw_weather_revision_after_earliest_capture",
+      "disposition": "OUTPUT_ACCEPTED",
+      "first_capture": "2026-12-02T18:00:00+00:00",
+      "module_lines": "81-96,243-248",
+      "raw_update": "2026-12-02T18:30:00Z",
+      "weather_status": "ELIGIBLE_CONTEXT"
+    },
+    {
+      "admission_gap_reproduced": true,
+      "case": "appearance_actuals_binding_is_passthrough",
+      "disposition": "OUTPUT_ACCEPTED",
+      "flags": [
+        "LOW_SNAP_EXPOSURE_REVIEW_ONLY",
+        "SOURCE_BOUND_REPORTED_INJURY_EXIT"
+      ],
+      "meaning": "Diagnostic preservation does not verify the caller's actuals.",
+      "module_lines": "149-181",
+      "pass_yd": 99999,
+      "retained_actuals_binding": {
+        "espn_athlete_id": "4689114",
+        "espn_source": {
+          "pointer": "/boxscore/players/0/statistics/0/athletes/1/athlete",
+          "raw_sha256": "a2c5d5adf6543bfa267174c85a8028c76bd3f5032c0a1cce291b19c640329304"
+        },
+        "game_id": "401872947",
+        "name": "Jaxson Dart",
+        "rule": "MANUALLY_CORROBORATED_NAME_TEAM_EVENT_AND_STATISTICS; not asserted as a provider-issued crosswalk",
+        "sleeper_player_id": "12508",
+        "team": "NYG",
+        "website_source": {
+          "commit": "6894e30222fd6523c31a4bcc726deadd91375fb3",
+          "path": "output/data/weeks/2026_w02.json",
+          "pointer": "/players/468",
+          "raw_sha256": "df10ec6f8fd277893fb2e74df3b787b06feb9cf16480922ae0a3b1a604cd7d6b",
+          "url": "https://github.com/NickNicky19/nicks-expert-nfl-picks/blob/6894e30222fd6523c31a4bcc726deadd91375fb3/output/data/weeks/2026_w02.json"
+        }
+      }
+    }
+  ],
+  "package_mutations": 0,
+  "sample_request_sha256": "9295eb87b1e42ed08f837d04cea889b3c286f99811942ca6796943017c1aa895",
+  "schema": "independent-context-admission-probes-v1",
+  "scope": "Synthetic qualification boundaries; no live production arithmetic finding",
+  "success_meaning": "Observation collection completed; not model admission or NFL accuracy"
+}
