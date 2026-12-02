@@ -1,0 +1,67 @@
+{
+  "origin": "ABC-COMMON-W13-20261204T004500Z-v1",
+  "event": "401873096",
+  "readback_at": "2026-12-02T22:37:51.815538+00:00",
+  "state": "EARLIER_REFERENCE_CHECK_ONLY",
+  "run": "https://github.com/NickNicky19/nicks-expert-nfl-picks/actions/runs/46880487570",
+  "attempt": 1,
+  "run_head": "446a20316363bdf851902d607c35121e6bfd9b6c",
+  "published_revision": "6894e30222fd6523c31a4bcc726deadd91375fb3",
+  "native_captured_at": "2026-12-02T12:24:15.725172Z",
+  "server_push_activity_id": 52809722434,
+  "server_push_timestamp": "2026-12-02T12:24:41Z",
+  "persistence_not_after": "2026-12-02T12:24:42Z",
+  "push_step_completed_at": "2026-12-02T12:24:42Z",
+  "bodies": {
+    "output/data/week.json": {
+      "bytes": 5351570,
+      "sha256": "37e907a800133ccdb52f3a0794023746aea91eb28bef9dfda257e63f3301c133"
+    },
+    "output/data/health.json": {
+      "bytes": 1365,
+      "sha256": "8fca25ab8459009c16cbb377537c48da6d6598bbbe575b02b54e81185e27c80b"
+    },
+    "output/data/weekly-selected-rankings.json": {
+      "bytes": 474,
+      "sha256": "e24b0b69c5777f5ba99e4b899072d3623ddb9b288a0243787345cbd9909478d9"
+    },
+    "output/data/weekly-selected-rankings/054354ff5fb23f04df5b4436e462adabd10d5a3a32fead2824af556b5a2fee79.json": {
+      "bytes": 11948,
+      "sha256": "054354ff5fb23f04df5b4436e462adabd10d5a3a32fead2824af556b5a2fee79"
+    },
+    "output/data/weekly-adaptive-overlay.json": {
+      "bytes": 333,
+      "sha256": "9d3a62b4fbe470b5098692916b28a70e8c9e7190932524be3ae87214642504be"
+    },
+    "output/data/weekly-adaptive/b570deacbd37647378b16c705fecce18fd3ca65b2eaf4fce5fa10db507d8a84f.json": {
+      "bytes": 763,
+      "sha256": "b570deacbd37647378b16c705fecce18fd3ca65b2eaf4fce5fa10db507d8a84f"
+    },
+    "data/current-classic-verified-history/2026/w13/9560165397e41a940da7af9877e3da39e8fa80421e36c85751bfb1a42104d6ad.json.gz": {
+      "bytes": 115110,
+      "sha256": "46f092190ad47166a97ce6335e582db8330e48475b2b28af3dcd9c773cc6a0ff"
+    }
+  },
+  "category_counts": {
+    "pass_yd": 2,
+    "pass_td": 2,
+    "pass_cmp": 2,
+    "pass_att": 2,
+    "pass_int": 2,
+    "rush_yd": 10,
+    "rush_att": 7,
+    "rec": 30,
+    "rec_yd": 30,
+    "rush_rec_yd": 12,
+    "anytime_td": 11
+  },
+  "base_source_counts": {
+    "provider_projection": 83,
+    "None": 11,
+    "qualified_history_average": 16
+  },
+  "externally_sourced_thresholds": 58,
+  "original_quote_clocks": "UNKNOWN",
+  "odds_or_settlement_admission": "SEPARATE",
+  "scope": "Website native forecast and weekly typed-ranking source only. Cross-owner offer and horizon admission remains with C."
+}

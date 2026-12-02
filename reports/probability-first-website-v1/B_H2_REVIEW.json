@@ -1,0 +1,468 @@
+{
+  "c_grade_sha256": "3f045276f3e51e861cbd74986e6cc22817b76741a1838c224fb84f952166d25b",
+  "case_sha256": "19ccf34b3037e1790ee3b2bf61d3357f33e63916779c2f36023a232f6a66ea18",
+  "conditional_event": "Full-game QB completions conditional on statistical appearance",
+  "frozen_nominees": {
+    "B-SIM-pass_cmp-DIRECT_GLM": {
+      "H1_horizon_qualified": 0,
+      "nominal_H1_identity_book_line_overlap": 69,
+      "ordinal_commitment": "7a02dcb4447c5ebbb8e2ff10babba56c62b35a1844735372b3e4f5a8cc3f6ffe",
+      "panels": {
+        "4": {
+          "brier": 0.7649024354310022,
+          "clocks": {
+            "DECLARED_KICKOFF_LEFT_LIMIT;OBSERVED_LATEST_BEFORE_T90": 4
+          },
+          "fallback": {
+            "none": 4
+          },
+          "games": 2,
+          "grades": {
+            "abstain": {},
+            "over": {},
+            "under": {
+              "hit": 1,
+              "miss": 3
+            }
+          },
+          "known": 4,
+          "offers": 4,
+          "player_games": 4,
+          "raw_log_loss": 4.438963942335262,
+          "unknown": 0,
+          "weeks": [
+            4
+          ],
+          "zero_realized_mass": 0
+        },
+        "5": {
+          "brier": 0.26450813893246755,
+          "clocks": {
+            "DECLARED_KICKOFF_LEFT_LIMIT;OBSERVED_LATEST_BEFORE_T90": 30
+          },
+          "fallback": {
+            "none": 30
+          },
+          "games": 15,
+          "grades": {
+            "abstain": {},
+            "over": {
+              "hit": 9,
+              "miss": 8
+            },
+            "under": {
+              "hit": 6,
+              "miss": 7
+            }
+          },
+          "known": 30,
+          "offers": 30,
+          "player_games": 30,
+          "raw_log_loss": 0.7642613032195897,
+          "unknown": 0,
+          "weeks": [
+            5
+          ],
+          "zero_realized_mass": 0
+        },
+        "6": {
+          "brier": 0.29872020352882706,
+          "clocks": {
+            "DECLARED_KICKOFF_LEFT_LIMIT;OBSERVED_LATEST_BEFORE_T90": 26,
+            "DECLARED_KICKOFF_LEFT_LIMIT;SOURCE_AVAILABILITY_PARTIAL_OR_NOT_T90": 2
+          },
+          "fallback": {
+            "cold_start_role_prior": 1,
+            "none": 27
+          },
+          "games": 14,
+          "grades": {
+            "abstain": {},
+            "over": {
+              "hit": 14,
+              "miss": 6
+            },
+            "under": {
+              "hit": 3,
+              "miss": 5
+            }
+          },
+          "known": 28,
+          "offers": 28,
+          "player_games": 28,
+          "raw_log_loss": 0.9221349129215649,
+          "unknown": 0,
+          "weeks": [
+            6
+          ],
+          "zero_realized_mass": 0
+        },
+        "7": {
+          "brier": 0.4139127968724574,
+          "clocks": {
+            "DECLARED_KICKOFF_LEFT_LIMIT;OBSERVED_LATEST_BEFORE_T90": 27,
+            "DECLARED_KICKOFF_LEFT_LIMIT;SOURCE_AVAILABILITY_PARTIAL_OR_NOT_T90": 1
+          },
+          "fallback": {
+            "none": 28
+          },
+          "games": 14,
+          "grades": {
+            "abstain": {},
+            "over": {
+              "hit": 12,
+              "miss": 10
+            },
+            "under": {
+              "hit": 3,
+              "miss": 3
+            }
+          },
+          "known": 28,
+          "offers": 28,
+          "player_games": 28,
+          "raw_log_loss": 4.814164893988291,
+          "unknown": 0,
+          "weeks": [
+            7
+          ],
+          "zero_realized_mass": 0
+        },
+        "8": {
+          "brier": 0.33050428995475317,
+          "clocks": {
+            "DECLARED_KICKOFF_LEFT_LIMIT;SOURCE_AVAILABILITY_PARTIAL_OR_NOT_T90": 28
+          },
+          "fallback": {
+            "none": 28
+          },
+          "games": 14,
+          "grades": {
+            "abstain": {},
+            "over": {
+              "hit": 7,
+              "miss": 13,
+              "unresolved": 1
+            },
+            "under": {
+              "hit": 2,
+              "miss": 4,
+              "unresolved": 1
+            }
+          },
+          "known": 26,
+          "offers": 28,
+          "player_games": 28,
+          "raw_log_loss": 0.8674342867542469,
+          "unknown": 2,
+          "weeks": [
+            8
+          ],
+          "zero_realized_mass": 0
+        },
+        "9": {
+          "brier": 0.26146383422337016,
+          "clocks": {
+            "DECLARED_KICKOFF_LEFT_LIMIT;SOURCE_AVAILABILITY_PARTIAL_OR_NOT_T90": 30
+          },
+          "fallback": {
+            "cold_start_role_prior": 2,
+            "none": 28
+          },
+          "games": 15,
+          "grades": {
+            "abstain": {},
+            "over": {
+              "hit": 3,
+              "miss": 5
+            },
+            "under": {
+              "hit": 12,
+              "miss": 10
+            }
+          },
+          "known": 30,
+          "offers": 30,
+          "player_games": 30,
+          "raw_log_loss": 0.7174967286732951,
+          "unknown": 0,
+          "weeks": [
+            9
+          ],
+          "zero_realized_mass": 0
+        },
+        "ALL": {
+          "brier": 0.32455893483875814,
+          "clocks": {
+            "DECLARED_KICKOFF_LEFT_LIMIT;OBSERVED_LATEST_BEFORE_T90": 87,
+            "DECLARED_KICKOFF_LEFT_LIMIT;SOURCE_AVAILABILITY_PARTIAL_OR_NOT_T90": 61
+          },
+          "fallback": {
+            "cold_start_role_prior": 3,
+            "none": 145
+          },
+          "games": 74,
+          "grades": {
+            "abstain": {},
+            "over": {
+              "hit": 45,
+              "miss": 42,
+              "unresolved": 1
+            },
+            "under": {
+              "hit": 27,
+              "miss": 32,
+              "unresolved": 1
+            }
+          },
+          "known": 146,
+          "offers": 148,
+          "player_games": 148,
+          "raw_log_loss": 1.6806731696932464,
+          "unknown": 2,
+          "weeks": [
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "zero_realized_mass": 0
+        }
+      },
+      "procedure": "v2-distribution-controls-reconstruction-v2:regularized_glm_law:strict-current-inputs:weekly-kickoff-retrospective-extension-v1"
+    },
+    "B-SIM-pass_cmp-R3_FTN_LEAF": {
+      "H1_horizon_qualified": 0,
+      "nominal_H1_identity_book_line_overlap": 69,
+      "ordinal_commitment": "7a02dcb4447c5ebbb8e2ff10babba56c62b35a1844735372b3e4f5a8cc3f6ffe",
+      "panels": {
+        "4": {
+          "brier": 0.28932345976066615,
+          "clocks": {
+            "DECLARED_KICKOFF_LEFT_LIMIT;OBSERVED_LATEST_BEFORE_T90": 4
+          },
+          "fallback": {
+            "none": 4
+          },
+          "games": 2,
+          "grades": {
+            "abstain": {},
+            "over": {},
+            "under": {
+              "hit": 1,
+              "miss": 3
+            }
+          },
+          "known": 4,
+          "offers": 4,
+          "player_games": 4,
+          "raw_log_loss": 0.7721417069319046,
+          "unknown": 0,
+          "weeks": [
+            4
+          ],
+          "zero_realized_mass": 0
+        },
+        "5": {
+          "brier": 0.2573554497270628,
+          "clocks": {
+            "DECLARED_KICKOFF_LEFT_LIMIT;OBSERVED_LATEST_BEFORE_T90": 26,
+            "DECLARED_KICKOFF_LEFT_LIMIT;SOURCE_AVAILABILITY_PARTIAL_OR_NOT_T90": 4
+          },
+          "fallback": {
+            "none": 30
+          },
+          "games": 15,
+          "grades": {
+            "abstain": {},
+            "over": {
+              "hit": 4,
+              "miss": 2
+            },
+            "under": {
+              "hit": 12,
+              "miss": 12
+            }
+          },
+          "known": 30,
+          "offers": 30,
+          "player_games": 30,
+          "raw_log_loss": 0.7072621634542258,
+          "unknown": 0,
+          "weeks": [
+            5
+          ],
+          "zero_realized_mass": 0
+        },
+        "6": {
+          "brier": 0.3138306506110297,
+          "clocks": {
+            "DECLARED_KICKOFF_LEFT_LIMIT;OBSERVED_LATEST_BEFORE_T90": 24,
+            "DECLARED_KICKOFF_LEFT_LIMIT;SOURCE_AVAILABILITY_PARTIAL_OR_NOT_T90": 4
+          },
+          "fallback": {
+            "none": 28
+          },
+          "games": 14,
+          "grades": {
+            "abstain": {},
+            "over": {
+              "hit": 4,
+              "miss": 1
+            },
+            "under": {
+              "hit": 8,
+              "miss": 15
+            }
+          },
+          "known": 28,
+          "offers": 28,
+          "player_games": 28,
+          "raw_log_loss": 0.8326154612309987,
+          "unknown": 0,
+          "weeks": [
+            6
+          ],
+          "zero_realized_mass": 0
+        },
+        "7": {
+          "brier": 0.2612337314691079,
+          "clocks": {
+            "DECLARED_KICKOFF_LEFT_LIMIT;OBSERVED_LATEST_BEFORE_T90": 24,
+            "DECLARED_KICKOFF_LEFT_LIMIT;SOURCE_AVAILABILITY_PARTIAL_OR_NOT_T90": 4
+          },
+          "fallback": {
+            "none": 28
+          },
+          "games": 14,
+          "grades": {
+            "abstain": {},
+            "over": {
+              "hit": 4
+            },
+            "under": {
+              "hit": 13,
+              "miss": 11
+            }
+          },
+          "known": 28,
+          "offers": 28,
+          "player_games": 28,
+          "raw_log_loss": 0.7190777897851992,
+          "unknown": 0,
+          "weeks": [
+            7
+          ],
+          "zero_realized_mass": 0
+        },
+        "8": {
+          "brier": 0.2536120833923165,
+          "clocks": {
+            "DECLARED_KICKOFF_LEFT_LIMIT;OBSERVED_LATEST_BEFORE_T90": 2,
+            "DECLARED_KICKOFF_LEFT_LIMIT;SOURCE_AVAILABILITY_PARTIAL_OR_NOT_T90": 26
+          },
+          "fallback": {
+            "none": 28
+          },
+          "games": 14,
+          "grades": {
+            "abstain": {},
+            "over": {
+              "hit": 5,
+              "miss": 7
+            },
+            "under": {
+              "hit": 8,
+              "miss": 6,
+              "unresolved": 2
+            }
+          },
+          "known": 26,
+          "offers": 28,
+          "player_games": 28,
+          "raw_log_loss": 0.7007864352980212,
+          "unknown": 2,
+          "weeks": [
+            8
+          ],
+          "zero_realized_mass": 0
+        },
+        "9": {
+          "brier": 0.2629560046645231,
+          "clocks": {
+            "DECLARED_KICKOFF_LEFT_LIMIT;OBSERVED_LATEST_BEFORE_T90": 24,
+            "DECLARED_KICKOFF_LEFT_LIMIT;SOURCE_AVAILABILITY_PARTIAL_OR_NOT_T90": 6
+          },
+          "fallback": {
+            "none": 30
+          },
+          "games": 15,
+          "grades": {
+            "abstain": {},
+            "over": {
+              "hit": 3,
+              "miss": 5
+            },
+            "under": {
+              "hit": 12,
+              "miss": 10
+            }
+          },
+          "known": 30,
+          "offers": 30,
+          "player_games": 30,
+          "raw_log_loss": 0.7209660066618556,
+          "unknown": 0,
+          "weeks": [
+            9
+          ],
+          "zero_realized_mass": 0
+        },
+        "ALL": {
+          "brier": 0.2702900982002351,
+          "clocks": {
+            "DECLARED_KICKOFF_LEFT_LIMIT;OBSERVED_LATEST_BEFORE_T90": 104,
+            "DECLARED_KICKOFF_LEFT_LIMIT;SOURCE_AVAILABILITY_PARTIAL_OR_NOT_T90": 44
+          },
+          "fallback": {
+            "none": 148
+          },
+          "games": 74,
+          "grades": {
+            "abstain": {},
+            "over": {
+              "hit": 20,
+              "miss": 15
+            },
+            "under": {
+              "hit": 54,
+              "miss": 57,
+              "unresolved": 2
+            }
+          },
+          "known": 146,
+          "offers": 148,
+          "player_games": 148,
+          "raw_log_loss": 0.7370087005302202,
+          "unknown": 2,
+          "weeks": [
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "zero_realized_mass": 0
+        }
+      },
+      "procedure": "B-FTN-BALL-QUALITY-COMPLETION-v1:B2"
+    }
+  },
+  "outcomes_sha256": "666885cbdc2ae7551f637b3d4a6999f15c07db956861f3f0374fad9c91b3a5ad",
+  "packet_sha256": "4847b6a6152e7db3830f93bf451e27c6127fec274b6631e7c6055bb6daaec60d",
+  "scope": "Website independent exact-threshold emitted-law review on the native H2 horizon",
+  "shared_offers": 148
+}

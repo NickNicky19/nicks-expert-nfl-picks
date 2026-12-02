@@ -1,0 +1,340 @@
+{
+  "foreign_receipts": {
+    "B/B_JOIN_RESULT_V3.json": {
+      "bytes": 25810,
+      "sha256": "0d6d3b1a91aa238e7719e87d4048402be2fbe7dc539628663503989a94f3bff8",
+      "url": "https://github.com/NickNicky19/NFL-forecasting-V2/blob/f397a9f00ffce7ca7095ffb111dc14b48b71210b/reports/shared-game-sim-01/B/execution-follow-through-v1/B_JOIN_RESULT_V3.json"
+    },
+    "B/B_ORDINAL_FROZEN_OUTPUTS_V3.json.gz": {
+      "bytes": 90346,
+      "sha256": "4847b6a6152e7db3830f93bf451e27c6127fec274b6631e7c6055bb6daaec60d",
+      "url": "https://github.com/NickNicky19/NFL-forecasting-V2/blob/f397a9f00ffce7ca7095ffb111dc14b48b71210b/reports/shared-game-sim-01/B/execution-follow-through-v1/B_ORDINAL_FROZEN_OUTPUTS_V3.json.gz"
+    },
+    "B/JOIN_FREEZE_V4.json": {
+      "bytes": 55696,
+      "sha256": "83468a702b6c52ea151511e6ad4ab086f4b1abf64d2039cd326f86ff0b02f6ad",
+      "url": "https://github.com/NickNicky19/NFL-forecasting-V2/blob/f397a9f00ffce7ca7095ffb111dc14b48b71210b/reports/shared-game-sim-01/B/execution-follow-through-v1/JOIN_FREEZE_V4.json"
+    },
+    "B/TYPED_FORECAST_DISCLOSURE_REVIEW_V1.json": {
+      "bytes": 2241,
+      "sha256": "d03d3085200805810fd6f10e4ff0db51df3456eaaeec8cd040062aa9e3cfc016",
+      "url": "https://github.com/NickNicky19/NFL-forecasting-V2/blob/f397a9f00ffce7ca7095ffb111dc14b48b71210b/reports/shared-game-sim-01/B/execution-follow-through-v1/TYPED_FORECAST_DISCLOSURE_REVIEW_V1.json"
+    },
+    "B_COMPARISON_RESULTS.json.gz": {
+      "bytes": 159653,
+      "sha256": "3f045276f3e51e861cbd74986e6cc22817b76741a1838c224fb84f952166d25b",
+      "url": "https://raw.githubusercontent.com/NickNicky19/NFL-forecasting-NGS-C/07afdb8db45b99516ad19744671663015822ae7b/reports/shared-game-sim-01/follow-through-v1/B_COMPARISON_RESULTS.json.gz"
+    },
+    "CANDIDATES.json": {
+      "bytes": 20816,
+      "sha256": "a3792316c38390e9acb50aa204edd1961ad5f8fc8fdeb70b8de9c95144c72120",
+      "url": "https://raw.githubusercontent.com/NickNicky19/NFL-forecasting-NGS-C/07afdb8db45b99516ad19744671663015822ae7b/reports/abc-championship/weekly-forecast-20261201/probability-first-v1/CANDIDATES.json"
+    },
+    "C_ACK.json": {
+      "bytes": 10834,
+      "sha256": "93f06c9cff15910899bfbf9b559729df99d1bb213aa943ddefab06d711fa96b7",
+      "url": "https://raw.githubusercontent.com/NickNicky19/NFL-forecasting-NGS-C/07afdb8db45b99516ad19744671663015822ae7b/reports/abc-championship/weekly-forecast-20261201/website-context-opportunity-shadow-v1/INDEPENDENT_RESULT_RECEIPT.json"
+    },
+    "C_HISTORICAL/CLOSEOUT.json": {
+      "bytes": 8757,
+      "sha256": "44fd9fa6ff0201d5d791369d347164ccc68863e141c05913b660c332ca433666",
+      "url": "https://github.com/NickNicky19/NFL-forecasting-NGS-C/blob/ca000fdbb69e9bc2b8480c396b0c92b7d5030848/reports/abc-championship/weekly-forecast-20261201/probability-first-v1/historical/CLOSEOUT.json"
+    },
+    "C_HISTORICAL/FORECAST_FREEZE.json": {
+      "bytes": 1112,
+      "sha256": "a653d635cf33a340c17049cb7464566f54aba08906b608d49039c825bc0d144a",
+      "url": "https://github.com/NickNicky19/NFL-forecasting-NGS-C/blob/ca000fdbb69e9bc2b8480c396b0c92b7d5030848/reports/abc-championship/weekly-forecast-20261201/probability-first-v1/historical/FORECAST_FREEZE.json"
+    },
+    "C_HISTORICAL/H2-saved-comparisons.json.gz": {
+      "bytes": 8659,
+      "sha256": "db3cf5cbdc0048c5f57e1d2cd9bb42f45899a77b807410b5be80ac226de8dfb5",
+      "url": "https://github.com/NickNicky19/NFL-forecasting-NGS-C/blob/ca000fdbb69e9bc2b8480c396b0c92b7d5030848/reports/abc-championship/weekly-forecast-20261201/probability-first-v1/historical/H2-saved-comparisons.json.gz"
+    },
+    "C_HISTORICAL/PRE_GRADE_READBACK.json": {
+      "bytes": 977,
+      "sha256": "ba9232c113bbc2a7954e6cf2cfd3319485d837fc437f46e36f315aa27bdd0115",
+      "url": "https://github.com/NickNicky19/NFL-forecasting-NGS-C/blob/ca000fdbb69e9bc2b8480c396b0c92b7d5030848/reports/abc-championship/weekly-forecast-20261201/probability-first-v1/historical/PRE_GRADE_READBACK.json"
+    },
+    "C_HISTORICAL/README.md": {
+      "bytes": 10614,
+      "sha256": "e7b3a9cf296d489a0088e6e85b44edeb83c7c72076358d40d0be6dcd795169de",
+      "url": "https://github.com/NickNicky19/NFL-forecasting-NGS-C/blob/ca000fdbb69e9bc2b8480c396b0c92b7d5030848/reports/abc-championship/weekly-forecast-20261201/probability-first-v1/historical/README.md"
+    },
+    "C_HISTORICAL/REVIEW.json": {
+      "bytes": 12513,
+      "sha256": "8a73f46ab70228db892836b9605a665762abc42d0da4ac60aa2df747101da13d",
+      "url": "https://github.com/NickNicky19/NFL-forecasting-NGS-C/blob/ca000fdbb69e9bc2b8480c396b0c92b7d5030848/reports/abc-championship/weekly-forecast-20261201/probability-first-v1/historical/REVIEW.json"
+    },
+    "C_HISTORICAL/fixture.json.gz": {
+      "bytes": 10359,
+      "sha256": "5163e8e61f5d4039959fad7b32c26f6097eea1279be90278538d8a5e260cc73b",
+      "url": "https://github.com/NickNicky19/NFL-forecasting-NGS-C/blob/ca000fdbb69e9bc2b8480c396b0c92b7d5030848/reports/abc-championship/weekly-forecast-20261201/probability-first-v1/historical/fixture.json.gz"
+    },
+    "C_HISTORICAL/list-grades.json.gz": {
+      "bytes": 9639,
+      "sha256": "9a356f285959dd062279dea6481aeb1ec1a2396ffdf339501c18138811804371",
+      "url": "https://github.com/NickNicky19/NFL-forecasting-NGS-C/blob/ca000fdbb69e9bc2b8480c396b0c92b7d5030848/reports/abc-championship/weekly-forecast-20261201/probability-first-v1/historical/list-grades.json.gz"
+    },
+    "C_HISTORICAL/ordered-lists.json.gz": {
+      "bytes": 1178,
+      "sha256": "7c312fc79d5b064dfd37ad90201b50061c696f4fbf5b26cca547dc42c8a9fb97",
+      "url": "https://github.com/NickNicky19/NFL-forecasting-NGS-C/blob/ca000fdbb69e9bc2b8480c396b0c92b7d5030848/reports/abc-championship/weekly-forecast-20261201/probability-first-v1/historical/ordered-lists.json.gz"
+    },
+    "LAB/schemas/consumer-v1.json": {
+      "bytes": 1799,
+      "sha256": "3e6153f274300541afc09ce08a38495741d7fd7b42409ead9a4110a0a9d12c1d",
+      "url": "https://github.com/NickNicky19/NFL-matchup-context-lab/blob/ae7d2e612cb86c285ac9a686fa86f7d780a61582/schemas/consumer-v1.json"
+    },
+    "LAB/site/data/reviewed/manifest.json": {
+      "bytes": 22797,
+      "sha256": "1e817bd3c078fc511cc66cad407e331deec6d3d009618595e61de7f04c151e7d",
+      "url": "https://github.com/NickNicky19/NFL-matchup-context-lab/blob/ae7d2e612cb86c285ac9a686fa86f7d780a61582/site/data/reviewed/manifest.json"
+    },
+    "ORIGINS.json": {
+      "bytes": 10594,
+      "sha256": "4614c1906153ec3b956360e4b28137aa84bcfa4c4d1d56b581f93329ce85f389",
+      "url": "https://raw.githubusercontent.com/NickNicky19/NFL-forecasting-NGS-C/07afdb8db45b99516ad19744671663015822ae7b/reports/abc-championship/weekly-forecast-20261201/owner-binding-v2/ORIGINS.json"
+    },
+    "ORIGIN_ADOPTIONS.json": {
+      "bytes": 10689,
+      "sha256": "b86e4fc985cb8554c6c318c503d66e0edbcf4d64ff84f4035b7f0982efdbeb17",
+      "url": "https://raw.githubusercontent.com/NickNicky19/NFL-forecasting-NGS-C/07afdb8db45b99516ad19744671663015822ae7b/reports/abc-championship/weekly-forecast-20261201/owner-binding-v2/ORIGIN_ADOPTIONS.json"
+    },
+    "PANEL_READINESS.json": {
+      "bytes": 27664,
+      "sha256": "7fb3cf7c6b5ee8e693f77113acf126e9a163dd4383523e904df473d01feb9829",
+      "url": "https://raw.githubusercontent.com/NickNicky19/NFL-forecasting-NGS-C/07afdb8db45b99516ad19744671663015822ae7b/reports/abc-championship/weekly-forecast-20261201/probability-first-v1/PANEL_READINESS.json"
+    },
+    "PROTOCOL.md": {
+      "bytes": 17620,
+      "sha256": "e94e4ccf4f86fdf4498f7e9061421dec89a4b1e551fd8b1d9193f57eb7819210",
+      "url": "https://raw.githubusercontent.com/NickNicky19/NFL-forecasting-NGS-C/07afdb8db45b99516ad19744671663015822ae7b/reports/abc-championship/weekly-forecast-20261201/probability-first-v1/PROTOCOL.md"
+    },
+    "REVIEW_V1.json": {
+      "bytes": 100871,
+      "sha256": "3a14cf36e4006ce1639a354a54026d61e783cfe5f864b429434d66b3cf804dde",
+      "url": "https://raw.githubusercontent.com/NickNicky19/NFL-forecasting-V2/1319f60e62a23e97c3ffb9737f0a5dcd18b82ea2/reports/website-context-review-20261202/B/REVIEW_V1.json"
+    },
+    "Thursday_Website_origin": {
+      "bytes": 10518,
+      "sha256": "1f8989e8b0fe32cfd98676f749f22d7520ad96be0acdf5e271500830ccece88a",
+      "url": "https://github.com/NickNicky19/nicks-expert-nfl-picks/blob/881b8de8215a3f3a792f0220fcff078e63fcfc9f/docs/verified-history-repair-v1/release-20261201/COMMON_ORIGIN_WEBSITE_ACCEPTANCE_V1.json"
+    },
+    "intake/B_ORDINAL_FROZEN_OUTPUTS_V3.json.gz": {
+      "bytes": 90346,
+      "sha256": "4847b6a6152e7db3830f93bf451e27c6127fec274b6631e7c6055bb6daaec60d",
+      "url": "https://raw.githubusercontent.com/NickNicky19/NFL-forecasting-NGS-C/07afdb8db45b99516ad19744671663015822ae7b/reports/shared-game-sim-01/follow-through-v1/intake/B_ORDINAL_FROZEN_OUTPUTS_V3.json.gz"
+    }
+  },
+  "grader": "statistical-presence-verified-int-v7-20261112 for Website native. H2 archived supported outcomes retain NFL-WEBSITE-PINNED-STATISTICAL-OUTCOME-v1.",
+  "private_starter": {
+    "bytes": 915706,
+    "represented_games": 74,
+    "reviewed_member_count": 28,
+    "sha256": "afcd4cfc52685657f969a80651831b075f9351ef298dda0a0553791f7444b365",
+    "source_case_count": 3474,
+    "unknown_outcomes": 464
+  },
+  "public_files": {
+    "B_H2_REVIEW.json": {
+      "bytes": 12452,
+      "sha256": "0827d7c9aff11635f63bac3e763bf21500ea13588826563007ae86575754dfaa"
+    },
+    "C_CONSUMED_REFERENCE.json": {
+      "bytes": 933,
+      "sha256": "263622f878d1594c6cd017dd618b6b05abc2af942d3f870b3fb4bcef98e963c1"
+    },
+    "EARLY_REFERENCE_CHECK.json": {
+      "bytes": 2577,
+      "sha256": "bafb19498bd22f2b8d6d6e26f6046bcdaabfbad14f803d2d1dc22de0c6b463b8"
+    },
+    "H1_WEBSITE_REFERENCE.json.gz": {
+      "bytes": 64701,
+      "sha256": "eda2ab4d1e633e6c1eb1f4974a7f299d53107dabdf1595f8bbfd903da4ad3dba"
+    },
+    "INTEGRATION.md": {
+      "bytes": 6151,
+      "sha256": "4a7464fdd7217c2017543426336073b0a5f80902e836b757228de0ef24a0861c"
+    },
+    "README.md": {
+      "bytes": 13533,
+      "sha256": "89191290915ac6cab5d536c6a414adc0a7898608fc5a45c160c1f7aed8513ae8"
+    },
+    "thursday_readback.py": {
+      "bytes": 10310,
+      "sha256": "44de779c393b8e86379f84b6d751063b4c1645f78c2abee8acb588b85875c175"
+    },
+    "verify_bindings.py": {
+      "bytes": 13577,
+      "sha256": "fc17cdfad792790d0b29782098462b631a8c1d8b4322173ce944a714c3776ab6"
+    },
+    "verify_c_closeout.py": {
+      "bytes": 6004,
+      "sha256": "1816a6bd1bba5a9d2a245eccfc46449443c462dfdd7a796bddd3b9e517718156"
+    }
+  },
+  "reference_product": "Full-strength historical point, selected-projection-gap family by retained board version",
+  "schema": "website-probability-first-review-v1",
+  "tests": {
+    "B_products_checked": 2,
+    "B_weekly_and_combined_panels_checked": 14,
+    "actual_Thursday_packets": 0,
+    "ordered_reference_side_weeks_reproduced": 14,
+    "reference_selector": 26,
+    "weekly_comparison": 36
+  },
+  "website_case_metadata": {
+    "CASE_MANIFEST.json": {
+      "bytes": 2681,
+      "sha256": "ab98ca0744b0a1a75ca6d8fbd46ac3d138a1eefa9f828127777819bcbdfc562d"
+    },
+    "CASE_OUTCOME_CONTRACT_V1.json": {
+      "bytes": 7902,
+      "sha256": "ff9acfe80f04296d9c496e32ff960a68c60f0d844a78758e62fa2e395ba6e400"
+    },
+    "build_case_contract_v1.py": {
+      "bytes": 12941,
+      "sha256": "ac169421672a2fca8111fe297b6841cf7e6f69862ce65965805118a8c2878049"
+    }
+  },
+  "website_history": "13a63adf9630b4d0f4b83bdcbfcb061771a87861",
+  "website_production_base": "6894e30222fd6523c31a4bcc726deadd91375fb3",
+  "website_sources": [
+    {
+      "blob": "0d13434c55649ceb6cdaa324362a7e97b33f7421",
+      "bytes": 23690,
+      "commit": "6894e30222fd6523c31a4bcc726deadd91375fb3",
+      "path": "tools/weekly_selected_rankings.py",
+      "sha256": "18c4f7387cdab5d7f37c0e9909024439e234adefce579cba1f1052cddc747dd5",
+      "url": "https://github.com/NickNicky19/nicks-expert-nfl-picks/blob/6894e30222fd6523c31a4bcc726deadd91375fb3/tools/weekly_selected_rankings.py"
+    },
+    {
+      "blob": "f753bbee017ef253497ad148465eb1bb19cfe3d3",
+      "bytes": 74722,
+      "commit": "6894e30222fd6523c31a4bcc726deadd91375fb3",
+      "path": "tools/weekly_comparison_v1.py",
+      "sha256": "f024bd64f685dd1d5f6df09b161df320c0525ee492369bd66d8d70486915e53f",
+      "url": "https://github.com/NickNicky19/nicks-expert-nfl-picks/blob/6894e30222fd6523c31a4bcc726deadd91375fb3/tools/weekly_comparison_v1.py"
+    },
+    {
+      "blob": "480b4eded50de581d478ba8e11c2ccb4986820fa",
+      "bytes": 18882,
+      "commit": "6894e30222fd6523c31a4bcc726deadd91375fb3",
+      "path": "tools/weekly_adaptive_overlay.py",
+      "sha256": "6835d58efa3ccc88cff57a0cd55abea349387c49902d3bedd4d57b92274918cb",
+      "url": "https://github.com/NickNicky19/nicks-expert-nfl-picks/blob/6894e30222fd6523c31a4bcc726deadd91375fb3/tools/weekly_adaptive_overlay.py"
+    },
+    {
+      "blob": "00492554119dc071bc13024e5b4a86af61174883",
+      "bytes": 37692,
+      "commit": "6894e30222fd6523c31a4bcc726deadd91375fb3",
+      "path": "tools/matchup_strength_study_v1.py",
+      "sha256": "f4388c6ebe1ce34c17fc28fe23732e5c7c4e6734f7ac77c97c043ab725a0af65",
+      "url": "https://github.com/NickNicky19/nicks-expert-nfl-picks/blob/6894e30222fd6523c31a4bcc726deadd91375fb3/tools/matchup_strength_study_v1.py"
+    },
+    {
+      "blob": "0181985c7207c0079e2bab327921c1917dbef27e",
+      "bytes": 47913,
+      "commit": "6894e30222fd6523c31a4bcc726deadd91375fb3",
+      "path": "pull/build.py",
+      "sha256": "2e21a75c016ad97597c3456c5ff7cdcc9e9926ab4e845f8da5673c5873143f55",
+      "url": "https://github.com/NickNicky19/nicks-expert-nfl-picks/blob/6894e30222fd6523c31a4bcc726deadd91375fb3/pull/build.py"
+    },
+    {
+      "blob": "65e873171843349af1dd5123fcf1617e4a4e6018",
+      "bytes": 21253,
+      "commit": "6894e30222fd6523c31a4bcc726deadd91375fb3",
+      "path": "pull/grade.py",
+      "sha256": "59b1c6b0044c8571f5695b178ede5469b34e6db77c46a75eb98b7780cd184d1e",
+      "url": "https://github.com/NickNicky19/nicks-expert-nfl-picks/blob/6894e30222fd6523c31a4bcc726deadd91375fb3/pull/grade.py"
+    },
+    {
+      "blob": "0af3948afa43eef91bdfa518672c00024b36ac56",
+      "bytes": 11535,
+      "commit": "6894e30222fd6523c31a4bcc726deadd91375fb3",
+      "path": "pull/scoring.py",
+      "sha256": "2f99a10341024de523853d71011737d40b88edde1781bb45d2b9dadf5ae617a9",
+      "url": "https://github.com/NickNicky19/nicks-expert-nfl-picks/blob/6894e30222fd6523c31a4bcc726deadd91375fb3/pull/scoring.py"
+    },
+    {
+      "blob": "d61368a0356852e87d9d9de5bec89fa4ed9f70b9",
+      "bytes": 25659,
+      "commit": "6894e30222fd6523c31a4bcc726deadd91375fb3",
+      "path": "tools/reliability.py",
+      "sha256": "1737e09d1c7a1b9b635a46d61362657278f2964957dec1ff80a4d2021879649d",
+      "url": "https://github.com/NickNicky19/nicks-expert-nfl-picks/blob/6894e30222fd6523c31a4bcc726deadd91375fb3/tools/reliability.py"
+    },
+    {
+      "blob": "e2b6f1e74239b7707aac75ac3b3f305e3f986f1e",
+      "bytes": 15646,
+      "commit": "6894e30222fd6523c31a4bcc726deadd91375fb3",
+      "path": ".github/workflows/hourly.yml",
+      "sha256": "ed48adf4167e24728b92dc7e2046bc63e0b1709e602dcfca448fb126298dfd7b",
+      "url": "https://github.com/NickNicky19/nicks-expert-nfl-picks/blob/6894e30222fd6523c31a4bcc726deadd91375fb3/.github/workflows/hourly.yml"
+    },
+    {
+      "blob": "88e6d06a5a377078d9f12475eba0fd4496947c7d",
+      "bytes": 26546,
+      "commit": "13a63adf9630b4d0f4b83bdcbfcb061771a87861",
+      "path": "tools/historical_strength_2026.py",
+      "sha256": "56bf2b51120f5ae6261064efdcf5ac897ec8a9d4f70453ce64ca7aca6a35e3a3",
+      "url": "https://github.com/NickNicky19/nicks-expert-nfl-picks/blob/13a63adf9630b4d0f4b83bdcbfcb061771a87861/tools/historical_strength_2026.py"
+    },
+    {
+      "blob": "68c56f77f6b4be27e2c111f187c1455ae426d26c",
+      "bytes": 53836,
+      "commit": "13a63adf9630b4d0f4b83bdcbfcb061771a87861",
+      "path": "reports/matchup-strength-2026-w1-w12-v1/native/boards.json",
+      "sha256": "475ef3da39697ef6a7e060c08821153c68bdd035a7df72969b8359d3b8025429",
+      "url": "https://github.com/NickNicky19/nicks-expert-nfl-picks/blob/13a63adf9630b4d0f4b83bdcbfcb061771a87861/reports/matchup-strength-2026-w1-w12-v1/native/boards.json"
+    },
+    {
+      "blob": "c5b3ec14d13ee622b194d0afeb52d4c2a94b3a46",
+      "bytes": 1781241,
+      "commit": "13a63adf9630b4d0f4b83bdcbfcb061771a87861",
+      "path": "reports/matchup-strength-2026-w1-w12-v1/native/points.json.gz",
+      "sha256": "47310cd5db75a14eabb473567078863bdeef141e149c84c8be83fce77c615bbd",
+      "url": "https://github.com/NickNicky19/nicks-expert-nfl-picks/blob/13a63adf9630b4d0f4b83bdcbfcb061771a87861/reports/matchup-strength-2026-w1-w12-v1/native/points.json.gz"
+    },
+    {
+      "blob": "b5eec3f9d7eb73ff92e971675cfa66a9fd0c9dcc",
+      "bytes": 24028,
+      "commit": "13a63adf9630b4d0f4b83bdcbfcb061771a87861",
+      "path": "reports/matchup-strength-2026-w1-w12-v1/native/lists.json.gz",
+      "sha256": "c9c39a18dd1f4be382acbea3af48220d0c639d20d078f3305b9ec64d17336478",
+      "url": "https://github.com/NickNicky19/nicks-expert-nfl-picks/blob/13a63adf9630b4d0f4b83bdcbfcb061771a87861/reports/matchup-strength-2026-w1-w12-v1/native/lists.json.gz"
+    },
+    {
+      "blob": "8747629f9fc5d580219d5d2fda2e71ef86ea2c8b",
+      "bytes": 2138109,
+      "commit": "13a63adf9630b4d0f4b83bdcbfcb061771a87861",
+      "path": "reports/matchup-strength-2026-w1-w12-v1/native/graded-cases.json.gz",
+      "sha256": "74bc2c517e4d6e78ebe658bd1d19e35d981a1c701aafa8e692edc8bdf5ab48fb",
+      "url": "https://github.com/NickNicky19/nicks-expert-nfl-picks/blob/13a63adf9630b4d0f4b83bdcbfcb061771a87861/reports/matchup-strength-2026-w1-w12-v1/native/graded-cases.json.gz"
+    },
+    {
+      "blob": "80117522bd55b07dd40a0c1a70b9b0d2f6c861e6",
+      "bytes": 30780,
+      "commit": "13a63adf9630b4d0f4b83bdcbfcb061771a87861",
+      "path": "reports/matchup-strength-2026-w1-w12-v1/native/graded-lists.json.gz",
+      "sha256": "669a2e3940e76425855525d538efb94fbf68109163d971ef6974db8bd7259e0c",
+      "url": "https://github.com/NickNicky19/nicks-expert-nfl-picks/blob/13a63adf9630b4d0f4b83bdcbfcb061771a87861/reports/matchup-strength-2026-w1-w12-v1/native/graded-lists.json.gz"
+    },
+    {
+      "blob": "16c2f2e45ef720c27268322eff960fa1e43f714a",
+      "bytes": 85238,
+      "commit": "13a63adf9630b4d0f4b83bdcbfcb061771a87861",
+      "path": "reports/matchup-strength-2026-w1-w12-v1/native/sequential-freeze.json.gz",
+      "sha256": "73f76f65e1947f68d17ae7f3e9c2355af54b8ee7def138538c6a880fb903eb0a",
+      "url": "https://github.com/NickNicky19/nicks-expert-nfl-picks/blob/13a63adf9630b4d0f4b83bdcbfcb061771a87861/reports/matchup-strength-2026-w1-w12-v1/native/sequential-freeze.json.gz"
+    },
+    {
+      "blob": "2d13fd6b300e0782c5b0aa03dfcd57facaab5354",
+      "bytes": 97927,
+      "commit": "13a63adf9630b4d0f4b83bdcbfcb061771a87861",
+      "path": "reports/matchup-strength-2026-w1-w12-v1/native/sequential-grades.json.gz",
+      "sha256": "5fa5e86bab7274d6ffe1d0072c95e14beb3da4d3623374748ada5a7294619686",
+      "url": "https://github.com/NickNicky19/nicks-expert-nfl-picks/blob/13a63adf9630b4d0f4b83bdcbfcb061771a87861/reports/matchup-strength-2026-w1-w12-v1/native/sequential-grades.json.gz"
+    }
+  ]
+}
