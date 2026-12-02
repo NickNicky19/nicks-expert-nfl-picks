@@ -52,3 +52,26 @@ jobs:
         run: |
           node --check output/displayed-selection-attribution-v1.js
           node tests/test-displayed-selection-attribution.cjs
+
+  historical-strength:
+    if: github.event_name == 'pull_request' && github.head_ref == 'analysis/w1-w12-matchup-strength-2026-v1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - name: Reopen pinned historical inputs and verify frozen strength comparisons
+        run: python tools/historical_strength_2026.py --out "$RUNNER_TEMP/strength"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: website-w1-w12-strength
+          path: ${{ runner.temp }}/strength
+          retention-days: 30
