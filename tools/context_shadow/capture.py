@@ -176,7 +176,8 @@ def capture(root, dest, ref, *, late_w13=False):
             reported_status=p.get("injury"),body_part=p.get("injury_part"),report_date=report.get("date"),reported_designation=report.get("fantasy"),
             board_pointer=f"/players/{i}",state="BOARD_REPORTED_ONLY_CURRENT_WORKLOAD_UNKNOWN"))
     coverage=dict(expected=len(records),captured=sum("event" in r for r in records),event=dict(Counter(r["event_state"] for r in records)),
-                  weather={k:sum(r["weather_state"]==k for r in records) for k in ("QUALIFIED_CONTEXT_ONLY","PARTIAL","STALE","MISSING","UNSUPPORTED")},personnel="Skill-position board only; other team members, OL and defensive availability unsupported absent event-bound sources")
+                  weather={k:sum(r["weather_state"]==k for r in records) for k in ("QUALIFIED_CONTEXT_ONLY","PARTIAL","STALE","MISSING","UNSUPPORTED")},personnel="Board-reported restrictions for the listed positions; complete team, offensive-line and defensive availability unknown",
+                  restriction_rows_by_position=dict(Counter(r["position"] or "UNKNOWN" for r in restrictions)))
     stamp=now()
     age=(stamp-study.clock(board["generated_at"])).total_seconds()
     wed=study.clock(min(g["kickoff"] for g in games.values())).date()
