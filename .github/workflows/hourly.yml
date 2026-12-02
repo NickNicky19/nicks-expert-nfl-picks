@@ -229,7 +229,9 @@ jobs:
         if: steps.deployment.outcome == 'success' || steps.deployment-retry.outcome == 'success'
         continue-on-error: true
         timeout-minutes: 3
-        run: python tools/context_shadow/capture.py "$RUNNER_TEMP/context-shadow" --ref "$(git rev-parse HEAD)"
+        run: |
+          python tools/context_shadow/capture.py "$RUNNER_TEMP/context-shadow" --ref "$(git rev-parse HEAD)"
+          python tools/context_shadow/companions.py "$RUNNER_TEMP/context-shadow" "$RUNNER_TEMP/context-shadow/companions"
       - name: Retain original context and shadow packet for independent grading
         if: steps.context_shadow.outcome == 'success'
         continue-on-error: true

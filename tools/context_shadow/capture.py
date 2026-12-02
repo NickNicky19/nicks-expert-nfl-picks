@@ -87,9 +87,10 @@ def coordinate_match(raw, venue):
             lon=next((cols[k] for k in ("longitude","long","lon","lng","stadiumlongitude") if k in cols),None)
             if lat and lon:
                 found.append((i+2,float(lat),float(lon)))
-    if len(found)!=1:
+    # Shared stadiums can have two tenant rows. Only identical locations coalesce.
+    if not found or len({(lat, lon) for _, lat, lon in found}) != 1:
         raise ValueError("NO_UNIQUE_VENUE_COORDINATE_ROW")
-    return found[0]
+    return [row[0] for row in found], found[0][1], found[0][2]
 
 
 def event_fields(event, game, board):
@@ -111,7 +112,7 @@ def event_fields(event, game, board):
                 venue_indoor_flag=venue.get("indoor"),roof_decision="UNKNOWN",field_exposure="UNKNOWN")
 
 
-def capture(root, dest, ref):
+def capture(root, dest, ref, *, late_w13=False):
     start=now()
     raw=subprocess.check_output(["git","-C",str(root),"show",ref+":output/data/week.json"])
     board=json.loads(raw)
@@ -145,7 +146,7 @@ def capture(root, dest, ref):
             if start>=study.clock(game["kickoff"]):
                 raise ValueError("STARTED_GAME")
             line,lat,lon=coordinate_match(coords,fields["venue_name"])
-            record["coordinates"]=dict(venue_id=fields["venue_id"],name=fields["venue_name"],lat=lat,lon=lon,csv_line=line,source_sha256=coord_receipt["sha256"],basis="UNIQUE_NORMALIZED_VENUE_NAME; SECONDARY_GEOGRAPHY")
+            record["coordinates"]=dict(venue_id=fields["venue_id"],name=fields["venue_name"],lat=lat,lon=lon,csv_lines=line,source_sha256=coord_receipt["sha256"],basis="UNIQUE_NORMALIZED_VENUE_NAME; SECONDARY_GEOGRAPHY")
             fields=dict(fields,latitude=round(lat,4),longitude=round(lon,4))
             pr,praw=a.read(f"https://api.weather.gov/points/{lat:.4f},{lon:.4f}")
             props=json.loads(praw)["properties"]
@@ -175,30 +176,36 @@ def capture(root, dest, ref):
             reported_status=p.get("injury"),body_part=p.get("injury_part"),report_date=report.get("date"),reported_designation=report.get("fantasy"),
             board_pointer=f"/players/{i}",state="BOARD_REPORTED_ONLY_CURRENT_WORKLOAD_UNKNOWN"))
     coverage=dict(expected=len(records),captured=sum("event" in r for r in records),event=dict(Counter(r["event_state"] for r in records)),
-                  weather=dict(Counter(r["weather_state"] for r in records)),personnel="Skill-position board only; other team members, OL and defensive availability unsupported absent event-bound sources")
+                  weather={k:sum(r["weather_state"]==k for r in records) for k in ("QUALIFIED_CONTEXT_ONLY","PARTIAL","STALE","MISSING","UNSUPPORTED")},personnel="Skill-position board only; other team members, OL and defensive availability unsupported absent event-bound sources")
     stamp=now()
-    _,points=candidate(board)
     age=(stamp-study.clock(board["generated_at"])).total_seconds()
-    points=[r for r in points if games[r["g"]]["state"]=="pre" and stamp<study.clock(games[r["g"]]["kickoff"]) and 0<=age<=86400]
-    # Server persistence and common-origin admission are adjudicated by readback, separately from local issuance.
     wed=study.clock(min(g["kickoff"] for g in games.values())).date()
     from datetime import time as wall_time
     wed-=timedelta(days=(wed.weekday()-2)%7)
     cutoff=datetime.combine(wed,wall_time(14,30),timezone.utc)
     deadline=cutoff+timedelta(minutes=90)
     scope="LATE_ORIGIN_CONTEXT_ONLY" if stamp>deadline else "SEPARATE_REFRESH_CONTEXT_ONLY"
+    scheduled = 14 <= board["week"] <= 18 and stamp.date()==wed and stamp<=deadline
+    late_exception = late_w13 and board["week"]==13 and stamp.date()==wed and stamp>deadline
+    points=[]
+    track="OUTSIDE_REGISTERED_FORECAST_ORIGIN"
+    if scheduled or late_exception:
+        if (board.get("execution_model") or {}).get("model")!="sleeper-matchup-classic-verified-history-v3":
+            track="INCOMPATIBLE_CONTROL_VERSION"
+        elif not 0<=age<=86400 or (scheduled and study.clock(board["generated_at"])>cutoff):
+            track="BOARD_AGE_OR_CUTOFF_BLOCKED"
+        else:
+            _,rows=candidate(board)
+            stamp=now()
+            points=[r for r in rows if games[r["g"]]["state"]=="pre" and stamp<study.clock(games[r["g"]]["kickoff"])]
+            track="LATE_SHADOW" if stamp>deadline else "EARLY_SHADOW" if stamp<cutoff else "SHADOW_PENDING_VERIFIED_PRE_CUTOFF_BOARD_PERSISTENCE_AND_PACKET_READBACK"
     packet=dict(schema=VERSION,season=board["season"],week=board["week"],source=inputs,source_age_seconds=age,issued_at=stamp.isoformat(),
-                track="LATE_SHADOW" if stamp>deadline else "SHADOW_PENDING_SERVER_CLOCK_AND_ORIGIN_REVIEW",
-                common_cutoff=cutoff.isoformat(),deadline=deadline.isoformat(),points=points)
-    # Avoid emitting a succession of purported Wednesday-origin predictions outside the registered weekly event.
-    in_horizon=14<=board["week"]<=18 and stamp.date()==wed and cutoff<=stamp<=deadline and study.clock(board["generated_at"])<=cutoff
-    if not (in_horizon or (board["week"]==13 and stamp.date()==wed and stamp>deadline)):
-        packet.update(points=[],track="OUTSIDE_REGISTERED_FORECAST_ORIGIN")
+                track=track,common_cutoff=cutoff.isoformat(),deadline=deadline.isoformat(),points=points)
     files={"context.json.gz":save(dest/"context.json.gz",dict(schema="WEBSITE-CONTEXT-CAPTURE-v1",scope=scope,inputs=inputs,
         started_at=start.isoformat(),completed_at=stamp.isoformat(),season=board["season"],week=board["week"],events=records,
         source_receipts=a.receipts,coverage=coverage,restrictions=restrictions,bytes_observed=a.used,revision_policy="Immutable per capture; no earlier origin replaced")),
         "qb-shadow.json":save(dest/"qb-shadow.json",packet)}
-    save(dest/"RECEIPT.json",dict(files=files,coverage=coverage,points=len(packet["points"]),track=packet["track"],materialized_at=now().isoformat(),
+    save(dest/"RECEIPT.json",dict(files=files,coverage=coverage,query_rows=len(packet["points"]),available_points=sum(r["point"] is not None for r in packet["points"]),track=packet["track"],materialized_at=now().isoformat(),
         server_persistence="External Git commit readback or owned workflow artifact required",cpu=time.process_time(),wall=(now()-start).total_seconds()))
 
 

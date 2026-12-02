@@ -164,6 +164,8 @@ def verified_actuals(record, event, repo):
     require(row["id"] == record["player_id"] and row["game_id"] == event["game_id"] and
             {row["team"], row["opp"]} == {event["home_team"], event["away_team"]} and
             row["team"] == record["actuals_binding"]["team"], "ACTUALS_PLAYER_EVENT_TEAM")
+    identity = record["actuals_binding"]
+    require(identity.get("sleeper_player_id") == row["id"] and identity.get("game_id") == row["game_id"], "ACTUALS_SOURCE_IDENTITY")
     for key, value in record["actuals"].items():
         require(key in row["st"] and number(value)["state"] == "KNOWN" and
                 number(row["st"][key])["state"] == "KNOWN" and value == row["st"][key], "ACTUALS_FIELD_MISMATCH:" + key)
@@ -307,8 +309,9 @@ def weather(event, spec, sources, cutoff_utc):
         if grid_identity_known:
             require(all(gp[k] == points["properties"][k] for k in identifiers), "GRID_BODY_IDENTITY_MISMATCH")
         gu = gp.get("updateTime")
-        if gu:
-            require(period_clock(gu) <= clock(gr["available_not_after"]), "GRID_REVISION_AFTER_FIRST_CAPTURE")
+        for key in ("generatedAt", "updateTime"):
+            if gp.get(key):
+                require(period_clock(gp[key]) <= clock(gr["available_not_after"]), "GRID_REVISION_AFTER_FIRST_CAPTURE")
         grid_age = (clock(cutoff_utc) - period_clock(gu)).total_seconds() if gu else None
         grid_eligible = grid_identity_known and gr["status"] == "ELIGIBLE" and grid_age is not None and 0 <= grid_age <= max_age
         for key, units in {"windGust": {"wmoUnit:km_h-1", "wmoUnit:m_s-1"}, "quantitativePrecipitation": {"wmoUnit:mm"}, "probabilityOfPrecipitation": {"wmoUnit:percent"}}.items():

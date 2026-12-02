@@ -1,0 +1,29 @@
+[
+  {
+    "path": "w13-capture/qb-shadow.json",
+    "url": "https://raw.githubusercontent.com/NickNicky19/nicks-expert-nfl-picks/b7cd50b369d97190110a5c291f78ec68d419e79d/reports/context-opportunity-shadow-v1/w13-capture/qb-shadow.json",
+    "commit": "b7cd50b369d97190110a5c291f78ec68d419e79d",
+    "bytes": 23171,
+    "sha256": "850620b94634b1737d8116d8f5ebc7a908383709f698f203a570f3d7232581c1",
+    "response_date": "Wed, 02 Dec 2026 20:31:30 GMT",
+    "reopened_at": "2026-12-02T20:31:30.462761+00:00"
+  },
+  {
+    "path": "w13-capture/context.json.gz",
+    "url": "https://raw.githubusercontent.com/NickNicky19/nicks-expert-nfl-picks/b7cd50b369d97190110a5c291f78ec68d419e79d/reports/context-opportunity-shadow-v1/w13-capture/context.json.gz",
+    "commit": "b7cd50b369d97190110a5c291f78ec68d419e79d",
+    "bytes": 10547,
+    "sha256": "823cd9e9867d039ef385086cd1d1b8695bb3cf4f801cab8ae025e4fecbc28331",
+    "response_date": "Wed, 02 Dec 2026 20:31:30 GMT",
+    "reopened_at": "2026-12-02T20:31:30.682377+00:00"
+  },
+  {
+    "path": "frozen/FREEZE.json",
+    "url": "https://raw.githubusercontent.com/NickNicky19/nicks-expert-nfl-picks/b7cd50b369d97190110a5c291f78ec68d419e79d/reports/context-opportunity-shadow-v1/frozen/FREEZE.json",
+    "commit": "b7cd50b369d97190110a5c291f78ec68d419e79d",
+    "bytes": 8723,
+    "sha256": "23e6e7c355d9b5cfaa310dcabd6e4a0a1750154e142d4589534d54272f478165",
+    "response_date": "Wed, 02 Dec 2026 20:31:30 GMT",
+    "reopened_at": "2026-12-02T20:31:30.847637+00:00"
+  }
+]

@@ -1,0 +1,11 @@
+test_actuals_are_reopened_and_never_backdated (test_context_shadow_v2.ContextAdmissionTests.test_actuals_are_reopened_and_never_backdated) ... ok
+test_bound_game_injury_relation_and_unverified_target (test_context_shadow_v2.ContextAdmissionTests.test_bound_game_injury_relation_and_unverified_target) ... ok
+test_neutral_site_and_coordinates_have_separate_admission (test_context_shadow_v2.ContextAdmissionTests.test_neutral_site_and_coordinates_have_separate_admission) ... ok
+test_pair_history_zero_missing_and_future (test_context_shadow_v2.ContextAdmissionTests.test_pair_history_zero_missing_and_future) ... ok
+test_raw_revisions_against_first_observation (test_context_shadow_v2.ContextAdmissionTests.test_raw_revisions_against_first_observation) ... ok
+test_shadow_keeps_control_and_low_volume_backups (test_context_shadow_v2.ContextAdmissionTests.test_shadow_keeps_control_and_low_volume_backups) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.663s
+
+OK
