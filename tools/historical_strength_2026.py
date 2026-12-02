@@ -157,6 +157,63 @@ def batches():
             yield week, "NATIVE_LAST_BEFORE_GAME", sha, PUB, gids, None
 
 
+def sequential(out):
+    """Replay the immutable ranking-pointer updates from main, one board in memory per arm."""
+    import weekly_adaptive_overlay as overlay
+    ptr="output/data/weekly-selected-rankings.json"
+    revs=git("log","--first-parent","--reverse","--format=%H",REF,"--",ptr).decode().splitlines()
+    prior={}
+    last={}
+    weekly_issues={}
+    trace=[]
+    for ref in revs:
+        try:
+            pointer=json.loads(blob(ref,ptr))
+        except (subprocess.CalledProcessError, ValueError):
+            continue
+        header=json.loads(blob(ref,"output/data/"+pointer["path"]))
+        w=header["week"]
+        if header.get("season")!=2026 or not 1<=w<=12:continue
+        if w in weekly_issues:continue
+        try:
+            raw=blob(ref,PUB)
+            board=json.loads(raw)
+            if (board["season"],board["week"])!=(2026,w):raise ValueError("STALE_POINTER_SCOPE")
+            if pointer["display_board_sha256"] not in (hashlib.sha256(raw).hexdigest(),overlay.digest(board)):
+                raise ValueError("STALE_DISPLAY_BOARD_BINDING")
+            if pointer["sha256"]!=hashlib.sha256(blob(ref,"output/data/"+pointer["path"])).hexdigest():raise ValueError("RANKING_BODY_BINDING")
+            now=header["prepared_at"]
+            when=study.clock(now)
+            started={g["id"] for g in board["games"] if g.get("state")!="pre" or study.clock(g["kickoff"])<=when}
+            if w not in prior and started:raise ValueError("MISSING_EARLIEST_DECISION_BATCH")
+            if w in last and when<=study.clock(last[w]):raise ValueError("NONINCREASING_PREPARATION_CLOCK")
+            if any(not cutoff_ok(prop,w) for player in board["players"] if player["game_id"] not in started for prop in player.get("props",[]) if prop["key"] in CATS):
+                raise ValueError("FUTURE_OR_UNBOUND_FEATURE_HISTORY")
+            prev=prior.get(w,{})
+            next_state={}
+            batch={}
+            for a,alpha in ARMS.items():
+                current,_=study.strength_board(board,alpha)
+                old_doc,old_receipt,old_players=prev.get(a,(None,None,{}))
+                old={p_id:p for p_id,p in old_players.items() if p["game_id"] in started}
+                if not set(old).issubset(p["id"] for p in current["players"]):raise ValueError("MISSING_PREVIOUS_STARTED_PLAYER")
+                current["players"]=[old.get(p["id"],p) for p in current["players"]]
+                bh=overlay.digest(current)
+                doc=overlay.prepare_overlay(current,bh,[],{},website_source_sha=ref,prepared_at=now)
+                ranking=rankings.prepare(current,bh,doc,overlay.digest(doc),now=now,website_source_sha=ref,previous=old_doc,previous_receipt=old_receipt)
+                receipt={"sha256":overlay.digest(ranking),"published_at":pointer["published_at"]}
+                byid={p["id"]:p for p in current["players"]}
+                next_state[a]=(ranking,receipt,byid)
+                batch[a]={s:[dict(pick,pos=byid[pick["player_id"]]["pos"],team=byid[pick["player_id"]]["team"],opp=byid[pick["player_id"]]["opp"]) for pick in ranking["picks"][s]] for s in ("over","under")}
+            trace.append(dict(week=w,ref=ref,observed_ranking=pointer["sha256"],decision_at=now,published_at=pointer["published_at"],picks=batch,
+                lane="CURRENT_POLICY_ON_RETAINED_POINTER_UPDATES",settlement="STATISTICAL_ONLY"))
+            prior={w:next_state}
+            last[w]=now
+        except (ValueError,KeyError,TypeError,subprocess.CalledProcessError) as e:
+            weekly_issues[w]=dict(ref=ref,reason=str(e),state="STOPPED_AT_FIRST_UNQUALIFIED_BATCH")
+    return dict(batches=trace,stops=weekly_issues,limits="Retained pointer changes only. Historical serving, unchanged-pointer refreshes and original source clocks require separate proof. Prefixes are not complete weekly policies.")
+
+
 def freeze(out):
     points, boards, selections, events = [], [], [], []
     derived, _ = admission.reopen_feature_inputs(ROOT, FEATURE)
@@ -164,7 +221,7 @@ def freeze(out):
         raw = blob(ref, path)
         baseboard = json.loads(raw)
         assert (baseboard["season"], baseboard["week"]) == (2026, week)
-        version = board_model(baseboard, ref) if path == PUB else "COMPACT_PER_ROW_IDENTITY"
+        version = board_model(baseboard, ref) if path == PUB else f"ARCHIVE_UNATTRIBUTED_W{week:02d}"
         source = dict(revision=ref, path=path, sha256=hashlib.sha256(raw).hexdigest())
         compact = path != PUB
         snapshots = [("ORIGINAL_INPUT", baseboard)]
@@ -202,6 +259,20 @@ def freeze(out):
                     points.append(row)
             if tier == "ORIGINAL_INPUT" and not subset:
                 selected["ORIGINAL_BOARD_LIST"] = board.get("picks",{})
+                if not compact:
+                    pointer_path="output/data/weekly-selected-rankings.json"
+                    exists=subprocess.run(["git","-C",str(ROOT),"cat-file","-e",ref+":"+pointer_path],capture_output=True)
+                    if exists.returncode==0:
+                        pointer=json.loads(blob(ref,pointer_path))
+                        doc_path="output/data/"+pointer["path"]
+                        raw_doc=blob(ref,doc_path)
+                        document=json.loads(raw_doc)
+                        if (hashlib.sha256(raw_doc).hexdigest()==pointer["sha256"]
+                            and pointer["display_board_sha256"] in (hashlib.sha256(raw).hexdigest(), study.digest(board))
+                            and (document["season"],document["week"])==(2026,week)):
+                            selected["ORIGINAL_TYPED_DISPLAY"]=document["picks"]
+                            snapshot["original_typed_display"]=dict(path=doc_path,sha256=pointer["sha256"],policy=document["policy_sha256"],
+                                published_at=pointer["published_at"])
             if not compact and tier == "ORIGINAL_INPUT":
                 for row in weekly.reference_rows(board,study.clock(board["generated_at"])):
                     if row["native_category"]=="anytime_td" and row["eligible_pregame"] and row["game_id"] in scope:
@@ -210,9 +281,18 @@ def freeze(out):
                 expected={gid for gid,_ in M["calendars"][week-1]["frame"]["final_games"]}
                 complete=expected==set(games) and all(g.get("state")=="pre" and study.clock(decision)<study.clock(g["kickoff"]) for g in games.values())
                 selector_schema=all(any(field in p for p in board["players"]) for field in ("games_this_season","injury","snap_share","proj_ppr"))
-                if complete and selector_schema and not blockers:
+                blocking_offers=[r for r in points if r["origin"]==origin and not r["points"] and r["book"] in ("dk","sleeper") and study.number(r["line"])]
+                if complete and selector_schema and not blocking_offers:
                     try:
-                        batch=dict(board=board,decision_at=decision,complete_board=True)
+                        candidate_board=deepcopy(board)
+                        for player in candidate_board["players"]:
+                            for prop in player.get("props",[]):
+                                if prop["key"] in CATS and not point_views(prop,week)[3]:
+                                    prop.pop("forecast_base",None)
+                                    prop.pop("base_used",None)
+                                    prop["source"]="unavailable"
+                                    prop["adj"]=None
+                        batch=dict(board=candidate_board,decision_at=decision,complete_board=True)
                         control=study.replay_counterfactual_boards([batch],method_id="REFERENCE",website_source_sha=ref)[0]["ranking"]
                         for name,alpha in ARMS.items():
                             picks=study.replay_strength_batches([batch],alpha=alpha,website_source_sha=ref)[0]["ranking"]["picks"]
@@ -232,6 +312,7 @@ def freeze(out):
                     selections.append(dict(origin=origin,week=week,lane=lane,tier=tier,arm=arm,side=side,
                                            picks=[{k:p.get(k) for k in ("game_id","player_id","key","line","line_from","direction","adj","score","model_version","selected_at")} for p in sides.get(side,[])]))
     artifacts = {n:write(out,n,x) for n,x in [("points.json.gz",points),("boards.json",boards),("lists.json.gz",selections),("events.json.gz",events)]}
+    artifacts["sequential-freeze.json.gz"]=write(out,"sequential-freeze.json.gz",sequential(out))
     write(out,"forecast-freeze.json",artifacts)
     return artifacts
 
@@ -320,6 +401,15 @@ def grade_all(out):
             prefix=v[:6]
             s["first_six"]={"legs":prefix,"result":"NO_TICKET" if len(v)<6 else "FAIL" if "miss" in prefix else "ALL_HIT" if prefix.count("hit")==6 else "INDETERMINATE"}
     write(out,"graded-lists.json.gz",lists)
+    seq=read(out,"sequential-freeze.json.gz")
+    for batch in seq["batches"]:
+        for arms in batch["picks"].values():
+            for side, picks in arms.items():
+                for p in picks:
+                    row=dict(g=p["game_id"],p=p["player_id"],k=p["key"],week=batch["week"],pos=p["pos"],team=p["team"],opp=p["opp"])
+                    actual,status,source=outcome(row,answers,ints,extra)
+                    p.update(actual=actual,outcome_source=source,result=grade.result(side,actual,p["line"]) if actual is not None else "dnp" if status=="dnp" else "unresolved")
+    write(out,"sequential-grades.json.gz",seq)
     evt=defaultdict(list)
     for r in read(out,"events.json.gz"):evt[r["origin"]].append(r)
     prob={}
