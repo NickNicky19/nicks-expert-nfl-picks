@@ -70,6 +70,9 @@ jobs:
       - run: python -m pip install -r requirements.txt
       - name: Reopen pinned historical inputs and verify frozen strength comparisons
         run: python tools/verify_historical_strength_2026.py --full "$RUNNER_TEMP/strength"
+      - name: Verify deterministic replay against retained scientific bodies
+        working-directory: ${{ runner.temp }}/strength
+        run: sha256sum -c "$GITHUB_WORKSPACE/reports/matchup-strength-2026-w1-w12-v1/native/SHA256SUMS"
       - uses: actions/upload-artifact@v4
         with:
           name: website-w1-w12-strength

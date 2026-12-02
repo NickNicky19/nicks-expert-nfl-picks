@@ -1,0 +1,158 @@
+{
+  "checks": {
+    "all_coverage_cells": 144,
+    "conflicting_settlements": 0,
+    "graded_point_views": 48587,
+    "native_replay_tests": "5/5 passed",
+    "reopened_forecast_freeze": {
+      "boards.json": "475ef3da39697ef6a7e060c08821153c68bdd035a7df72969b8359d3b8025429",
+      "events.json.gz": "4fc377b68eabe40be60db67da6f36c228ed85c5022800aec7fd6d05fa05200e6",
+      "lists.json.gz": "c9c39a18dd1f4be382acbea3af48220d0c639d20d078f3305b9ec64d17336478",
+      "points.json.gz": "47310cd5db75a14eabb473567078863bdeef141e149c84c8be83fce77c615bbd",
+      "sequential-freeze.json.gz": "73f76f65e1947f68d17ae7f3e9c2355af54b8ee7def138538c6a880fb903eb0a"
+    },
+    "selected_lists": 140,
+    "sequential_batches": 44,
+    "unique_bet_settlements_compared": 939
+  },
+  "environment": {
+    "full_git_history": true,
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "prior_head_reachable_commits": 1005,
+    "production_worktree_written": false,
+    "python": "3.12.14",
+    "requirements": [
+      "certifi==2026.11.20",
+      "charset-normalizer==3.5.3",
+      "idna==3.20",
+      "requests==2.34.2",
+      "urllib3==2.8.0"
+    ]
+  },
+  "exclusions": "Checkout, installation, human/agent work, publication, report packaging, standalone sanity checks and B review are outside these local meters. Hosted meters are separate.",
+  "experiment": "WEBSITE-W1W12-MATCHUP-STRENGTH-2026-V1",
+  "historical_main": "6894e30222fd6523c31a4bcc726deadd91375fb3",
+  "hosted": {
+    "artifact_id": 15638770626,
+    "completed_at": "2026-12-02T18:15:57Z",
+    "conclusion": "success",
+    "cost": {
+      "account": "Website historical analysis",
+      "artifact_bytes_before_cost": 5493876,
+      "child_cpu_seconds": 2.71924,
+      "elapsed_seconds": 86.83697610500002,
+      "excluded": "checkout, dependency installation, connector preparation and B review",
+      "peak_RSS_KiB": 354812,
+      "process_cpu_seconds": 84.258162634
+    },
+    "files_matching_first_local_execution": [
+      "REPORT.md",
+      "anytime.json.gz",
+      "boards.json",
+      "coverage.json",
+      "events.json.gz",
+      "forecast-freeze.json",
+      "graded-cases.json.gz",
+      "graded-lists.json.gz",
+      "lists.json.gz",
+      "metrics.json.gz",
+      "points.json.gz",
+      "selection-summary.json",
+      "sequential-freeze.json.gz",
+      "sequential-grades.json.gz"
+    ],
+    "job": 143661461374,
+    "readback": "Reopened the ZIP supplied by the GitHub connector after the direct shell artifact endpoint returned 403 and the full workspace volume could not stage an attachment. The independent executions only differ in runtime accounting.",
+    "run": 46937095569,
+    "source": "ee6f2f3d8fcee3f50e5792b1eca13554daec9aec",
+    "started_at": "2026-12-02T18:13:58Z",
+    "zip_sha256": "dfbb533920cf8c1974dae65b59f30a4da98ea95d93840a15194f0949b208729f"
+  },
+  "independent_review": {
+    "W12_receipt": "https://github.com/NickNicky19/NFL-forecasting-V2/blob/191635bc66fa860779fe2c0105f781acafcc97f3/reports/website-w1w12-strength-review-20261202/B/README.md",
+    "current_result_scope": "AWAITING_MULTI_WEEK_DISPOSITION",
+    "owner": "B",
+    "scope": "B reproduced the earlier W12 proxy arithmetic, clustered contrasts, native outcomes and ordered selections. The new multiweek output was verified by Website on two native runtimes."
+  },
+  "initial_scope": "Successful original run. Later-corrected W6 selector availability was understated by an overbroad preflight for two missing points below the frozen minimum eligible lines.",
+  "local_measured_cpu_seconds": 241.264065,
+  "local_measured_stage_wall_seconds": 240.40395613499913,
+  "prior_source": "ee6f2f3d8fcee3f50e5792b1eca13554daec9aec",
+  "prospective": {
+    "W13": "MISSED_PRIMARY; retained early capture separately",
+    "live": "sleeper-matchup-classic-verified-history-v3 at full strength",
+    "next_registered_origin": "2026-12-09"
+  },
+  "recovery": "Shell initially lacked the target revision. Used a non-shallow, single-branch clone on a separate 8.8 GiB temporary volume. Source and production were read-only during native execution.",
+  "recovery_proof": {
+    "added_lists": 6,
+    "added_views": "later-corrected W6 only, 3 arms x 2 sides",
+    "original_retained_lists": 134,
+    "scientific_bodies_unchanged_from_first": [
+      "REPORT.md",
+      "coverage.json",
+      "metrics.json.gz",
+      "anytime.json.gz",
+      "sequential-grades.json.gz",
+      "graded-cases.json.gz",
+      "sequential-freeze.json.gz",
+      "events.json.gz",
+      "points.json.gz"
+    ],
+    "unchanged_retained_lists": 134
+  },
+  "release_or_primary_switch": false,
+  "role": "Website execution, statistical grade only",
+  "scientific_decision": "KEEP_INCUMBENT / alternatives SHADOW",
+  "source_head": "ebea8ece341a7460efd4402c5c9bd0d24674e4d4",
+  "website_native_runs": [
+    {
+      "argv": [
+        "/tmp/website-strength-venv/bin/python",
+        "tools/verify_historical_strength_2026.py",
+        "--full",
+        "/tmp/website-strength-new"
+      ],
+      "end": "2026-12-02T18:49:35.395588+00:00",
+      "exit": 0,
+      "label": "attempt1",
+      "maxrss_kib": 359844,
+      "start": "2026-12-02T18:47:36.666085+00:00",
+      "sys_s": 3.960097,
+      "user_s": 115.048121,
+      "wall": 118.72952941899985
+    },
+    {
+      "argv": [
+        "/tmp/website-strength-venv/bin/python",
+        "tools/verify_historical_strength_2026.py",
+        "--full",
+        "/tmp/website-strength-complete"
+      ],
+      "end": "2026-12-02T18:54:16.922519+00:00",
+      "exit": 0,
+      "label": "completion",
+      "maxrss_kib": 359628,
+      "start": "2026-12-02T18:52:17.440710+00:00",
+      "sys_s": 4.18126,
+      "user_s": 115.839263,
+      "wall": 119.4818194849995
+    },
+    {
+      "argv": [
+        "/tmp/website-strength-venv/bin/python",
+        "tools/historical_strength_delivery.py",
+        "/tmp/website-strength-complete",
+        "reports/matchup-strength-2026-w1-w12-v1/native"
+      ],
+      "end": "2026-12-02T18:56:56.204597+00:00",
+      "exit": 0,
+      "label": "reviewer_tables",
+      "maxrss_kib": 261896,
+      "start": "2026-12-02T18:56:54.012001+00:00",
+      "sys_s": 1.042239,
+      "user_s": 1.193085,
+      "wall": 2.1926072309997835
+    }
+  ]
+}
