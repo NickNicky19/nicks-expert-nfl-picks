@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"tools"))
-from historical_strength_2026 import point_views,decision
+from historical_strength_2026 import point_views,decision,unavailable_rankable_offer
 
 
 class HistoricalStrengthReplayTests(unittest.TestCase):
@@ -26,3 +26,10 @@ class HistoricalStrengthReplayTests(unittest.TestCase):
 
     def test_same_opportunity_can_reverse_or_abstain(self):
         self.assertEqual([decision(point,5,.5) for point in (3,5,7,None)],["under","abstain","over","unavailable"])
+
+    def test_missing_point_only_blocks_on_a_potentially_selectable_line(self):
+        row = dict(k="rec", book="dk", line=0.5, points={})
+        self.assertFalse(unavailable_rankable_offer(row))
+        self.assertTrue(unavailable_rankable_offer(dict(row, line=1.5)))
+        self.assertFalse(unavailable_rankable_offer(dict(row, book="ours", line=1.5)))
+        self.assertFalse(unavailable_rankable_offer(dict(row, line=1.5, points={"1": 0})))

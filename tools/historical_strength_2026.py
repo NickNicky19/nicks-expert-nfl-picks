@@ -214,6 +214,13 @@ def sequential(out):
     return dict(batches=trace,stops=weekly_issues,limits="Retained pointer changes only. Historical serving, unchanged-pointer refreshes and original source clocks require separate proof. Prefixes are not complete weekly policies.")
 
 
+def unavailable_rankable_offer(row):
+    """An unavailable point can obstruct ranking only at a selectable external line."""
+    rule = rankings.POLICY["categories"].get(row["k"])
+    return (not row["points"] and rule is not None and row["book"] in ("dk", "sleeper")
+            and study.number(row["line"]) and row["line"] >= rule["minimum_line"])
+
+
 def freeze(out):
     points, boards, selections, events = [], [], [], []
     derived, _ = admission.reopen_feature_inputs(ROOT, FEATURE)
@@ -281,7 +288,7 @@ def freeze(out):
                 expected={gid for gid,_ in M["calendars"][week-1]["frame"]["final_games"]}
                 complete=expected==set(games) and all(g.get("state")=="pre" and study.clock(decision)<study.clock(g["kickoff"]) for g in games.values())
                 selector_schema=all(any(field in p for p in board["players"]) for field in ("games_this_season","injury","snap_share","proj_ppr"))
-                blocking_offers=[r for r in points if r["origin"]==origin and not r["points"] and r["book"] in ("dk","sleeper") and study.number(r["line"])]
+                blocking_offers=[r for r in points if r["origin"] == origin and unavailable_rankable_offer(r)]
                 if complete and selector_schema and not blocking_offers:
                     try:
                         candidate_board=deepcopy(board)
