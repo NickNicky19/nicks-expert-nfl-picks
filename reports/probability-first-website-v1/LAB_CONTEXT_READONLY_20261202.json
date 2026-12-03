@@ -1,0 +1,61 @@
+{
+  "id": "WEBSITE-CONTEXT-LAB-READONLY-20261202-PR29-v1",
+  "source_release": {
+    "url": "https://github.com/NickNicky19/nicks-expert-nfl-picks/blob/6da3f3ee137fdd08a3cf227efe0e4093d315c9de/reports/probability-first-website-v1/PR29_RELEASE_RECEIPT.json",
+    "sha256": "44ee8b26156d17eb99803359712fb4174aa47b550e1b94229fafca613041f127",
+    "bytes": 12464
+  },
+  "original_run": 46997482176,
+  "original_data_revision": "f6238136ac4ea4c9d5c0e94d8244eba7e4ddbb0f",
+  "scope": "LATE_ORIGIN_CONTEXT_ONLY",
+  "artifact_url": "https://github.com/NickNicky19/nicks-expert-nfl-picks/actions/runs/46997482176/artifacts/15668796311",
+  "artifact_id": 15668796311,
+  "artifact_sha256": "sha256:991d8206e355b5c4a7d13c7eb768a55da294bc927d4dc75c2ded9299b9d3db4e",
+  "artifact_bytes": 195566,
+  "capture_started_UTC": "2026-12-02T23:48:29.690688+00:00",
+  "capture_completed_UTC": "2026-12-02T23:48:33.353536+00:00",
+  "GitHub_created_UTC": "2026-12-02T23:48:34Z",
+  "GitHub_expires_UTC": "2027-03-02T23:45:29Z",
+  "original_members": {
+    "RECEIPT.json": {
+      "bytes": 809,
+      "sha256": "f51c09eeefd1a220d07e2e62670fd5c2e3ceb226fdb154dc339ceef32b7cea73"
+    },
+    "context.json.gz": {
+      "bytes": 12018,
+      "sha256": "6c0b46db90272debae764d65dd207a5006d0cca45dee10ec92a702e397e05e2b"
+    },
+    "qb-shadow.json": {
+      "bytes": 521,
+      "sha256": "ffecccd986dff28a53fea099ac06cd5e1ef0a43cf652af74532a7e48f13b38d2"
+    }
+  },
+  "coverage": {
+    "captured": 14,
+    "event": {
+      "QUALIFIED_EVENT_FIELDS": 14
+    },
+    "expected": 14,
+    "personnel": "Board-reported restrictions for the listed positions; complete team, offensive-line and defensive availability unknown",
+    "restriction_rows_by_position": {
+      "K": 1,
+      "QB": 13,
+      "RB": 43,
+      "TE": 36,
+      "WR": 69
+    },
+    "weather": {
+      "MISSING": 0,
+      "PARTIAL": 0,
+      "QUALIFIED_CONTEXT_ONLY": 10,
+      "STALE": 0,
+      "UNSUPPORTED": 4
+    }
+  },
+  "board_restrictions": 162,
+  "QB_relation_rows": 51,
+  "O1_forecasts": 0,
+  "use": "Read the original archive via the existing permitted GitHub Actions artifact route. Preserve the original members, source versions, field qualification, observation and persistence times. Access and redistribution retain the original source restrictions. Use qualified fields as dated context. Four games lack qualified weather geography. Actual player clearance, complete personnel, field exposure and pre-Wednesday availability are unproved.",
+  "Website_readback": "Original ZIP, CRC and named member hashes verified.",
+  "Lab_readback": "UNCONFIRMED. The reviewed Lab manifest at 5fd8ab5ca1f001caf0595fee2b11957788d8c516 did not bind this artifact."
+}

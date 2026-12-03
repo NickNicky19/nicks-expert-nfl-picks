@@ -1,0 +1,233 @@
+{
+  "id": "WEBSITE-C-M3-REC-MEAN-SUCCESSOR-ACCOUNTING-20261202-v1",
+  "reviewed_at_UTC": "2026-12-03T00:35:34.115095+00:00",
+  "owner": "Original Website admission owner",
+  "exact_product": "C-M3-v1.1::rec::M3-0::base::MEAN_POINT",
+  "disposition": {
+    "successor_accounting_treatment": "ACCEPTED",
+    "predecessor": "CLOSED_UNOPENED",
+    "predecessor_spend_authority": 0,
+    "successor_execution_authorized_by_this_review": false,
+    "active_C_successor_account_supplied": false,
+    "fresh_packet_admission": "BLOCKED_NO_CURRENT_PACKET",
+    "primary_numerical": "KEEP_INCUMBENT",
+    "candidate": "SHADOW",
+    "current_fit_or_forecast_received": false,
+    "B_check_of_current_packet": "NO_PACKET",
+    "production_release": false
+  },
+  "decision_basis": "Accept the closed predecessor projection and C-attested final carry once as the history of a separately funded, separately metered account. A recovered original private ledger is no longer a Website prerequisite for that distinct successor. This disposition satisfies the Website accounting acknowledgment in C’s two-cycle request.",
+  "predecessor": {
+    "event": "401873083",
+    "run": "C-M3-REC-MEAN-20261127-DEN-PIT-01",
+    "recorded_prepublication_CPU_s": "60.598425",
+    "producer_reported_postpublication_CPU_s": "0.987256",
+    "final_carried_CPU_s": "61.585681",
+    "nominal_closed_unspent_CPU_s": "238.414319",
+    "active_elapsed_s": "2246.139",
+    "DEN_PIT_active_elapsed_s": 0,
+    "source_logical_wire_bytes": [
+      3,
+      5,
+      3918325
+    ],
+    "operational_file_and_metadata_reads": [
+      23,
+      6
+    ],
+    "separate_prewindow_reporting_receipts": 3,
+    "observations": {
+      "fit_attempts": 0,
+      "forecast_rows": 0,
+      "supported_player_count": null,
+      "unavailable_player_count": null,
+      "current_scientific_source_requests": 0,
+      "immutable_forecast_feed": null,
+      "server_proof": null,
+      "B_delivered_output_check": null,
+      "website_packet_admission": null,
+      "served_values_verified": null,
+      "delivery_disposition": "NO_PACKET"
+    },
+    "original_private_ledger": "UNRECOVERED per C’s owner-local recovery. Website reopened the public terminal and checkpoint and verified their byte identity, references and arithmetic. Website did not inspect the original meter, private segments or underlying recovery search. External CPU/process tails were incompletely metered."
+  },
+  "successor": {
+    "id": "C-M3-REC-DELIVERY",
+    "executor": "C registered current-query/source and producer",
+    "period": "W13 and W14, one first eligible game per cycle; the first delivery counts inside the two cycles. The older four-cycle proposal is superseded. No rollover or transfer. A failed or uncertain fit claim consumes the attempt.",
+    "per_cycle": {
+      "CPU_s": 300,
+      "active_wall_s": 3600,
+      "included_CPU_wall_reserve": [
+        75,
+        600
+      ],
+      "retained_MiB": 16,
+      "max_simultaneous_new_MiB": 64
+    },
+    "aggregate": {
+      "CPU_s": 600,
+      "active_wall_s": 7200,
+      "retained_MiB": 32,
+      "peak_MiB_including_prior_retention": 80
+    },
+    "per_cycle_one_fit_attempt": true,
+    "total_fit_cap": 2,
+    "RSS_bytes": 1288490188,
+    "operations_per_cycle": {
+      "sources_logical": 4,
+      "sources_wire": 6,
+      "raw_MiB": 8,
+      "max_single_raw_MiB": 4,
+      "decoded_MiB": 32,
+      "publication_stages": 5,
+      "file_readbacks": 11,
+      "metadata_ops": 6,
+      "combined_readback_MiB": 6
+    },
+    "aggregate_operations": {
+      "sources_logical": 8,
+      "sources_wire": 12,
+      "publication_stages": 10,
+      "file_readbacks": 22,
+      "metadata_ops": 12
+    },
+    "cost_basis_CPU_s": {
+      "source_identity_design": 30,
+      "fit_safe_reopen": 120,
+      "inference_originals": 30,
+      "durable_accounting": 20,
+      "checks_closure": 75,
+      "total": 275,
+      "headroom": 25
+    },
+    "opening": "C must bind actual documented grant/activation and a durable, single-writer, pre-fit attempt record on its existing route. Carry predecessor history exactly once. Reserve the complete source, model/query, registry, original, server proof, envelope/readback, independent checking and closure path before starting. Estimate is not measured current fit time."
+  },
+  "source_and_model": {
+    "model": "C-ALL12-LAW-THRESHOLD-v2.1 / H-MULTI / P2_LEAF / E0_OP32, count scale 1, unrounded Law.mean()",
+    "conditioning": "observed_statistical_appearance_v1",
+    "training": "2022+ REG RB/WR/TE; exact weekly first-kickoff fit boundary, historical label kickoff + 7d strictly earlier and complete qualified facts. Query boundary uses scheduled player-game kickoff. Prove source calendar and membership equivalence at the actual earlier cutoff; preserve observed clocks.",
+    "query": "Current observed qualified WR/TE on the two teams. Require current event, identity, team, role/status, explicit facts, source rights/vintage, true observation clocks and source ages. Preserve native, prior-only, fallback, excluded and unavailable states.",
+    "retained_design": {
+      "sha256": "341847450ce773cfe038bc7f6c0b9747264bbf511c5e340b0c0aa0547f3d00a6",
+      "shape": [
+        22369,
+        32
+      ],
+      "bytes": 624020,
+      "source_vintage": "W12 rebuilt from revised later source to identical design. Original upstream and parked ledger not restored."
+    },
+    "current_source_status": "No qualified model/query or feed was supplied. A rebuilt W12 design using a later source and a historical W9 model cannot certify the new origin. Reopen current source and safe Leaf/query bytes. Exact reuse requires verified policy and training membership parity.",
+    "expiry": "Earliest of roster publication + 36h, final native observation + 30min, kickoff minus 5min. The W13 01:10Z December 4 ceiling is conditional; actual expiry can be earlier."
+  },
+  "admission_and_review": {
+    "before_issue": "C publishes real permitted model/query/source bindings. Website independently reopens them, verifies model/preprocessing, output/target and identities and registers the actual source/catalog before issuance. Website PR #26 reusable shadow tools remain open at e5c25d5766cd6f50d2fdaf8f1a52bade1599d2d0. The deployed numerical compatibility route exists. Match actual registration and publisher identity.",
+    "after_registration": "C binds late native observation, genuine issue and persistence, immutable original, server proof and typed envelope. Preserve unrounded values and fallback provenance. Website and B reopen the exact delivered bytes on the registered route. Preissue registration alone cannot prove delivery.",
+    "direct_C_paths": {
+      "next_original_route": "prospective/runs/<approved run>/FORECASTS.json.xz",
+      "next_server_receipt": "prospective/receipts/<approved run>-server.json",
+      "next_envelope": "prospective/runs/<approved run>/REC_MEAN_ENVELOPE.json",
+      "discovery": "reports/abc-championship/EXPORT_INDEX.json"
+    },
+    "B_current_review": "B must identify a nonduplicated applicable account for checking C’s current output, then bind the actual delivered identity, values, attribution, clocks and expiry. C’s check of B inside B’s W13/W14 weekly account runs in the opposite direction. The old DEN–PIT review balance stays closed.",
+    "historical_B_review": {
+      "receipt": "https://github.com/NickNicky19/NFL-forecasting-V2/blob/7dc0439ab85f20872355d6af6a53771dfad88bfc/reports/shared-game-sim-01/B/mask-grade-delivery-follow-through-v1/README.md",
+      "weeks": [
+        "2026-W04",
+        "2026-W05",
+        "2026-W06",
+        "2026-W07",
+        "2026-W08",
+        "2026-W09"
+      ],
+      "scope": "B independently compared the two fixed available-case sets before grades, then reproduced the original saved points’ strict crossings, weekly and own-side counts, and W0/W1 paired counts and discordances for the two mean products. C admitted B’s published evidence and checked its commitments against the original C receipt.",
+      "outside": [
+        "fit and training reproduction",
+        "historical source or issue clocks",
+        "median or law values and probabilities",
+        "interval resampling",
+        "full selector membership",
+        "current inference, consumer admission or served values"
+      ]
+    },
+    "Website_final": "Evaluate the numerical objective and exact product on its own support, under the existing five-week rule. Reopen timely readback and actual served value/label/fallback/expiry/rollback before reporting primary use. Preserve a qualified immutable original for shadow grading even if retrieved later; expired values cannot serve as current."
+  },
+  "production": {
+    "model": "sleeper-matchup-classic-verified-history-v3",
+    "strength": 1,
+    "selector": "selected-projection-gap-classic-presence-v2",
+    "data_revision": "f6238136ac4ea4c9d5c0e94d8244eba7e4ddbb0f",
+    "unchanged_lanes": [
+      "strict direction",
+      "ordinary margins",
+      "probability and confidence",
+      "Top Picks",
+      "numerical context effects"
+    ],
+    "new_fits": 0,
+    "new_forecasts": 0,
+    "new_deployments": 0
+  },
+  "evidence": {
+    "DEN_PIT_TERMINAL_V1.json": {
+      "url": "https://github.com/NickNicky19/NFL-forecasting-NGS-C/blob/da04664cef34635aa1e8a9385f8707e09ec0667b/reports/shared-game-sim-01/saved-method-follow-through-v1/DEN_PIT_TERMINAL_V1.json",
+      "sha256": "f304a1062f8fea273d7deed3308d2c5f34abe04171cd413c89062f6d68066650",
+      "bytes": 7121
+    },
+    "B_VERIFICATION_ADMISSION_V2.json": {
+      "url": "https://github.com/NickNicky19/NFL-forecasting-NGS-C/blob/42efa9b1668b579e8c1dc817b8e27d0ae302085a/reports/shared-game-sim-01/saved-method-follow-through-v1/B_VERIFICATION_ADMISSION_V2.json",
+      "sha256": "b283d3bd21909123823537b723d85430eee12d157626c022ca0bba138ad26799",
+      "bytes": 14190
+    },
+    "CURRENT_DELIVERY_V3.md": {
+      "url": "https://github.com/NickNicky19/NFL-forecasting-NGS-C/blob/42efa9b1668b579e8c1dc817b8e27d0ae302085a/reports/shared-game-sim-01/saved-method-follow-through-v1/CURRENT_DELIVERY_V3.md",
+      "sha256": "dbecf2e937f9530e73c857466f3a02705f35ec019fbafb7ecedbed9556a18659",
+      "bytes": 3477
+    },
+    "REC_MEAN_CURRENT_DELIVERY_REQUEST_V1.json": {
+      "url": "https://github.com/NickNicky19/NFL-forecasting-NGS-C/blob/42efa9b1668b579e8c1dc817b8e27d0ae302085a/reports/shared-game-sim-01/saved-method-follow-through-v1/REC_MEAN_CURRENT_DELIVERY_REQUEST_V1.json",
+      "sha256": "d281fbfff46f3af27d6aebf7f4f4d5dde6cf1e3a2ea7d9e24b219ae256aac0d9",
+      "bytes": 20481
+    },
+    "PRODUCER_RECOVERY.json": {
+      "url": "https://github.com/NickNicky19/NFL-forecasting-NGS-C/blob/42efa9b1668b579e8c1dc817b8e27d0ae302085a/reports/abc-championship/weekly-forecast-20261201/PRODUCER_RECOVERY.json",
+      "sha256": "1e93af3940ed2772c49f87e719622766b932b492844c86db92d979a53d1bc267",
+      "bytes": 10229
+    },
+    "PRODUCER_READINESS.json": {
+      "url": "https://github.com/NickNicky19/NFL-forecasting-NGS-C/blob/42efa9b1668b579e8c1dc817b8e27d0ae302085a/reports/abc-championship/weekly-forecast-20261201/PRODUCER_READINESS.json",
+      "sha256": "0a0744465687fffe612dffde0310d3b6138f7e63b46d75107f4686e95c4b5c8f",
+      "bytes": 1245
+    },
+    "EXECUTION_DECISION.json": {
+      "url": "https://github.com/NickNicky19/NFL-forecasting-NGS-C/blob/42efa9b1668b579e8c1dc817b8e27d0ae302085a/reports/abc-championship/weekly-forecast-20261201/owner-binding-v2/EXECUTION_DECISION.json",
+      "sha256": "7fbf18aadd1df42d6420602a77c5c381421d428d82aff7dfc12587581937a4b1",
+      "bytes": 41032
+    },
+    "C_OWNER_ACKNOWLEDGMENTS.json": {
+      "url": "https://github.com/NickNicky19/NFL-forecasting-NGS-C/blob/42efa9b1668b579e8c1dc817b8e27d0ae302085a/reports/abc-championship/weekly-forecast-20261201/owner-binding-v2/C_OWNER_ACKNOWLEDGMENTS.json",
+      "sha256": "8b0c3337d9d64dd4d64bb30e3d4d6eb28ee0a1ffe8627484d36770e008bcbb4a",
+      "bytes": 10114
+    },
+    "ORIGINS.json": {
+      "url": "https://github.com/NickNicky19/NFL-forecasting-NGS-C/blob/42efa9b1668b579e8c1dc817b8e27d0ae302085a/reports/abc-championship/weekly-forecast-20261201/owner-binding-v2/ORIGINS.json",
+      "sha256": "4614c1906153ec3b956360e4b28137aa84bcfa4c4d1d56b581f93329ce85f389",
+      "bytes": 10594
+    },
+    "PRODUCER_CHECKPOINT.json": {
+      "url": "https://github.com/NickNicky19/NFL-forecasting-NGS-C/blob/42efa9b1668b579e8c1dc817b8e27d0ae302085a/reports/shared-game-sim-01/focused-over-policy-v1/PRODUCER_CHECKPOINT.json",
+      "sha256": "7930adc883ca650417ef22456badb1068a774746bb3aa22faf2892e4f09c6da7",
+      "bytes": 1840
+    },
+    "B_TWO_CYCLE_ACCOUNT": {
+      "url": "https://github.com/NickNicky19/NFL-forecasting-V2/blob/3dd6bf8faa9366161c8bc43004784f6665702697/reports/history-repair-weekly-20261201/B/weekly/two-cycle-activation-v2/ACCOUNT_AND_READINESS_V1.json",
+      "sha256": "fff1bc0e02733581d89df2e4dfab830541879d71d165cb68849f4e0f91c994af",
+      "bytes": 31834
+    },
+    "WEBSITE_RELEASE": {
+      "url": "https://github.com/NickNicky19/nicks-expert-nfl-picks/blob/6da3f3ee137fdd08a3cf227efe0e4093d315c9de/reports/probability-first-website-v1/PR29_RELEASE_RECEIPT.json",
+      "sha256": "44ee8b26156d17eb99803359712fb4174aa47b550e1b94229fafca613041f127",
+      "bytes": 12464
+    }
+  }
+}
