@@ -1,0 +1,826 @@
+{
+  "6": {
+    "pass_int": {
+      "confirmed_existing": 8,
+      "new_zero": 8,
+      "new_positive": 0,
+      "dnp": 0,
+      "bindings": [
+        {
+          "key": [
+            "401873001",
+            "11564",
+            "pass_int"
+          ],
+          "native": null,
+          "verified": 0,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "cfd1ea083266cc6c53ca00e8ee69dd2d29721e414a5b6c1d4c0086da9e395b31"
+        },
+        {
+          "key": [
+            "401873006",
+            "4046",
+            "pass_int"
+          ],
+          "native": 1,
+          "verified": 1,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "3eaddf974a1423353cb04b3aa4663a9176fb6a4ae48b05347d0a5e1a879c7a33"
+        },
+        {
+          "key": [
+            "401872996",
+            "7523",
+            "pass_int"
+          ],
+          "native": 1,
+          "verified": 1,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "f8ca36682fe6554bd4539e0656e898bfc314e2c91e60d73fd51576b875216d3e"
+        },
+        {
+          "key": [
+            "401873000",
+            "12545",
+            "pass_int"
+          ],
+          "native": null,
+          "verified": 0,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "04480df58248d781dad2083d7157c13bef0b093a0f2c0b919c538e81bb3ac134"
+        },
+        {
+          "key": [
+            "401872998",
+            "9228",
+            "pass_int"
+          ],
+          "native": null,
+          "verified": 0,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "3d4d783583924adbd50b9bd4aba86aba79f4f3fa7df25211469d2db98f0b6bf5"
+        },
+        {
+          "key": [
+            "401873008",
+            "11566",
+            "pass_int"
+          ],
+          "native": null,
+          "verified": 0,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "765e6e31c27a7ad07399c571b7d7902a2b805101f55af2e729899691abb588f7"
+        },
+        {
+          "key": [
+            "401872999",
+            "11560",
+            "pass_int"
+          ],
+          "native": null,
+          "verified": 0,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "484ad064a8b36f2ce77b95fbb3f0361605a77bb70bddc6e9cbff996be38e633f"
+        },
+        {
+          "key": [
+            "401873003",
+            "12522",
+            "pass_int"
+          ],
+          "native": 1,
+          "verified": 1,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "6a954e15278d5c58c50295e4de8771e436c29257ee09b906f38046daa26ae17d"
+        },
+        {
+          "key": [
+            "401872996",
+            "9758",
+            "pass_int"
+          ],
+          "native": 1,
+          "verified": 1,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "2979cab563de01e9f46bf771d27bd1b32f472fa6f082de9b685bcf90c308170c"
+        },
+        {
+          "key": [
+            "401873003",
+            "5870",
+            "pass_int"
+          ],
+          "native": 2,
+          "verified": 2,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "d48f2eb05a864f57ca3c8f3af586cfd7e91de3cd5467517a437f3f97afe6aabc"
+        },
+        {
+          "key": [
+            "401873004",
+            "3257",
+            "pass_int"
+          ],
+          "native": 1,
+          "verified": 1,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "2032cb999ab47897d61b5bd7313f9cd7176e7202827ddae18e1fb8707431aade"
+        },
+        {
+          "key": [
+            "401872999",
+            "11559",
+            "pass_int"
+          ],
+          "native": null,
+          "verified": 0,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "f5032fc6a7feab638aa7fc6301bdee0b758510cccc0cb25c4f9ab39003170999"
+        },
+        {
+          "key": [
+            "401872995",
+            "11563",
+            "pass_int"
+          ],
+          "native": null,
+          "verified": 0,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "19cc36eb6a8cb75fba7acc664ce2b460ccb977d93dc2bed5f6784d4cf595d86d"
+        },
+        {
+          "key": [
+            "401872995",
+            "4943",
+            "pass_int"
+          ],
+          "native": 2,
+          "verified": 2,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "3c50bd279b4561f61c7d7c1e5f66f8bbe710613e1a8998bf526cc410e6c81142"
+        },
+        {
+          "key": [
+            "401873002",
+            "13425",
+            "pass_int"
+          ],
+          "native": 2,
+          "verified": 2,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "7d356ae148de4b9033c143bdfb09450bd4e9b5b0702bf4833edcb52c56b534b9"
+        },
+        {
+          "key": [
+            "401872998",
+            "9230",
+            "pass_int"
+          ],
+          "native": null,
+          "verified": 0,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "bb8787e0e53c8740ebc485a2657430066955c7eb3970909996c63e918fec7a2f"
+        }
+      ]
+    }
+  },
+  "7": {
+    "pass_int": {
+      "confirmed_existing": 6,
+      "new_zero": 8,
+      "new_positive": 0,
+      "dnp": 0,
+      "bindings": [
+        {
+          "key": [
+            "401873010",
+            "11564",
+            "pass_int"
+          ],
+          "native": 1,
+          "verified": 1,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "c9d3b57613ad4eae72d218023dbbda9b218ba057a3521254e988b7bcba8aee2d"
+        },
+        {
+          "key": [
+            "401873017",
+            "8183",
+            "pass_int"
+          ],
+          "native": 2,
+          "verified": 2,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "02e35c94006261560c4232783a9175ba65ba1939766f98a01770f76b33fba78e"
+        },
+        {
+          "key": [
+            "401873018",
+            "9228",
+            "pass_int"
+          ],
+          "native": 2,
+          "verified": 2,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "5c94701c9a97b48fee0f031fe1a55da38ad9c533b37434e87b19e13f9be78dfc"
+        },
+        {
+          "key": [
+            "401873010",
+            "11560",
+            "pass_int"
+          ],
+          "native": null,
+          "verified": 0,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "1d9d3f8dd822004d67be224fda3678d985f4096212f54fc74d9659a83fba0062"
+        },
+        {
+          "key": [
+            "401873011",
+            "96",
+            "pass_int"
+          ],
+          "native": null,
+          "verified": 0,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "f08a224a4f7a05ff54ca94f40af3c1671d97a5cd3800f74385eeabd05e398522"
+        },
+        {
+          "key": [
+            "401873014",
+            "5849",
+            "pass_int"
+          ],
+          "native": null,
+          "verified": 0,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "7b5e9e0467e621dd2936d6e5035acbf6de611c9e511daf3070c13b792fbc2dad"
+        },
+        {
+          "key": [
+            "401873022",
+            "4046",
+            "pass_int"
+          ],
+          "native": 1,
+          "verified": 1,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "44d79d8e99fae786f4997059ff7a6bbd797b1cc8f173bf7f2bc20e90afc229dd"
+        },
+        {
+          "key": [
+            "401873011",
+            "12545",
+            "pass_int"
+          ],
+          "native": 1,
+          "verified": 1,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "6d5f8d7b21fe2305092e2cd65bf3a7e4bd8d70374a97420ec302bbf38d36d679"
+        },
+        {
+          "key": [
+            "401873021",
+            "1166",
+            "pass_int"
+          ],
+          "native": null,
+          "verified": 0,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "e56a6d5ed264e1fb8bdd3f815f70636f9fe863ff964b402a09ff1b635c50628d"
+        },
+        {
+          "key": [
+            "401873017",
+            "11559",
+            "pass_int"
+          ],
+          "native": null,
+          "verified": 0,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "c31f7aa6b4014febded46068250c8deabe12dbc945465f2b574b92df3a34e425"
+        },
+        {
+          "key": [
+            "401873015",
+            "8161",
+            "pass_int"
+          ],
+          "native": null,
+          "verified": 0,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "ef865d61d683730ba10e3b006ed716f5979ac55b9b79a7099f7123acf69f2eaa"
+        },
+        {
+          "key": [
+            "401873022",
+            "4943",
+            "pass_int"
+          ],
+          "native": 1,
+          "verified": 1,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "63e037b2535a2d0c850169eb9280086902dcd0cd974526d18cdc75031a83abe4"
+        },
+        {
+          "key": [
+            "401873018",
+            "4892",
+            "pass_int"
+          ],
+          "native": null,
+          "verified": 0,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "6038d9a973a406e3b80c3416a6b57bf4b839d2562312508fe7c26d01aa1df4ec"
+        },
+        {
+          "key": [
+            "401873016",
+            "11565",
+            "pass_int"
+          ],
+          "native": null,
+          "verified": 0,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "c718d9e88eb99b22e6aa7616a0163a2f9aad2d445c56dc0f718f8b1df2e15946"
+        }
+      ]
+    }
+  },
+  "8": {
+    "pass_int": {
+      "confirmed_existing": 10,
+      "new_zero": 6,
+      "new_positive": 0,
+      "dnp": 0,
+      "bindings": [
+        {
+          "key": [
+            "401873034",
+            "11564",
+            "pass_int"
+          ],
+          "native": null,
+          "verified": 0,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "2003dc6af4e0b3d1e2c462c5061d4d7c7c4e82ba8dbd6ce4007591b6ba146b0b"
+        },
+        {
+          "key": [
+            "401873024",
+            "3257",
+            "pass_int"
+          ],
+          "native": 1,
+          "verified": 1,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "f62ad1ea4fe128856c1c9c30540b3ebd277fd579346d6c6280c07f062ba2ac67"
+        },
+        {
+          "key": [
+            "401873023",
+            "9228",
+            "pass_int"
+          ],
+          "native": 1,
+          "verified": 1,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "f66540578dd2fa8effb1e8012f1203ab9cfc62533f75a527bfc8041e2f671feb"
+        },
+        {
+          "key": [
+            "401873030",
+            "5849",
+            "pass_int"
+          ],
+          "native": 1,
+          "verified": 1,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "76d9a235b18b820983b9e2d036e4729c9de2e35fd2cad34171ac9ee418ff5709"
+        },
+        {
+          "key": [
+            "401873023",
+            "6804",
+            "pass_int"
+          ],
+          "native": 1,
+          "verified": 1,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "cf44d27d8ac930e5cf09950b13ca1c4f6bcfd8e54cdc19a2bc7bab5971d0bb6d"
+        },
+        {
+          "key": [
+            "401873029",
+            "1166",
+            "pass_int"
+          ],
+          "native": null,
+          "verified": 0,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "37ab2b75dbdbf5814baafbeb004e29c88a7957dc6f213ca03ff7d5a20ac44c21"
+        },
+        {
+          "key": [
+            "401873036",
+            "4943",
+            "pass_int"
+          ],
+          "native": 1,
+          "verified": 1,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "07cc3f1e37677bdf4c64e1d07fc471a47c615544e9ddfaa76fc64e6c58da6c30"
+        },
+        {
+          "key": [
+            "401873032",
+            "421",
+            "pass_int"
+          ],
+          "native": 1,
+          "verified": 1,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "d59a072833f5b1950de1dc4e4d21bd13d94dc20cd8336bc0e43091f833a3c73a"
+        },
+        {
+          "key": [
+            "401873025",
+            "4892",
+            "pass_int"
+          ],
+          "native": null,
+          "verified": 0,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "eba8d1e46c21c9e6473c9e0b72946125e244caa6be7a7d44b20cad9dd6a5ed02"
+        },
+        {
+          "key": [
+            "401873036",
+            "11560",
+            "pass_int"
+          ],
+          "native": null,
+          "verified": 0,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "b2bcc0b6e48293a8ed41e5d9b84427d5eec792da18462134b10b7affa3efd4c2"
+        },
+        {
+          "key": [
+            "401873025",
+            "11559",
+            "pass_int"
+          ],
+          "native": 4,
+          "verified": 4,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "a3214750274e00d1b8d4e2b71d4efa3e02cd723bfd85404fb4512b0605e51a07"
+        },
+        {
+          "key": [
+            "401873031",
+            "12522",
+            "pass_int"
+          ],
+          "native": null,
+          "verified": 0,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "d9d2e8def7f5b9378431b832075a5431c0a2ccdb348de31ce2f0646e0a44ab20"
+        },
+        {
+          "key": [
+            "401873027",
+            "4017",
+            "pass_int"
+          ],
+          "native": null,
+          "verified": 0,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "6c9e57bc1c0ec38933c40f26d723e2851023691fe703049f4b7eb69ba27b8d07"
+        },
+        {
+          "key": [
+            "401873035",
+            "9230",
+            "pass_int"
+          ],
+          "native": 1,
+          "verified": 1,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "68d7bfa60fa6818ddf413692adc37d3f81ad0679c5a392838a2c01f296ae9e29"
+        },
+        {
+          "key": [
+            "401873032",
+            "6797",
+            "pass_int"
+          ],
+          "native": 2,
+          "verified": 2,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "a384d408dd934df2f9588c47a34a1315e636f24d0a2517343406928d80feb1ad"
+        },
+        {
+          "key": [
+            "401873028",
+            "5870",
+            "pass_int"
+          ],
+          "native": 2,
+          "verified": 2,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "8023cbaea5dffcfc902b42e28c14c66c20932ef6b563074634c3e4a393ed2e01"
+        }
+      ]
+    }
+  },
+  "9": {
+    "pass_int": {
+      "confirmed_existing": 9,
+      "new_zero": 9,
+      "new_positive": 0,
+      "dnp": 0,
+      "bindings": [
+        {
+          "key": [
+            "401873051",
+            "4984",
+            "pass_int"
+          ],
+          "native": 1,
+          "verified": 1,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "27a6e3fae805744120d5399483c1fcf7eabcddd4170bf3193445e6a000c18485"
+        },
+        {
+          "key": [
+            "401873038",
+            "6770",
+            "pass_int"
+          ],
+          "native": null,
+          "verified": 0,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "03d6e139c982b193682a801878dacf3774b61d79f903716be822b36e4b842918"
+        },
+        {
+          "key": [
+            "401873045",
+            "4046",
+            "pass_int"
+          ],
+          "native": null,
+          "verified": 0,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "fe2574a2eae6b3b85217e7f43665059e284ffd32a65075dbdac96271f72089ea"
+        },
+        {
+          "key": [
+            "401873049",
+            "11564",
+            "pass_int"
+          ],
+          "native": 3,
+          "verified": 3,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "824b5d3e2e1783a5602294eda9b54624f4ff3faf4be89a0cc5d7d08347cb2032"
+        },
+        {
+          "key": [
+            "401873043",
+            "11566",
+            "pass_int"
+          ],
+          "native": null,
+          "verified": 0,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "9adfe8e36f84461de11cafe304a44f12f3a2b595d363c95b061bb435988f2bcb"
+        },
+        {
+          "key": [
+            "401873048",
+            "5854",
+            "pass_int"
+          ],
+          "native": null,
+          "verified": 0,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "d1c9ef5b856f8f4cbb280afa6f57d18cf960ebbf5b6f942fc9f294624a9286aa"
+        },
+        {
+          "key": [
+            "401873038",
+            "11559",
+            "pass_int"
+          ],
+          "native": 1,
+          "verified": 1,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "1d58c5295ec272deefa689f832716a4a1ee09d08187024a84aed719a5dcb26bf"
+        },
+        {
+          "key": [
+            "401873046",
+            "9758",
+            "pass_int"
+          ],
+          "native": 1,
+          "verified": 1,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "6b0adc93638e7a6bb917940bfaa41d8914a529a313078cb63c57bd80b89c3321"
+        },
+        {
+          "key": [
+            "401873044",
+            "11565",
+            "pass_int"
+          ],
+          "native": null,
+          "verified": 0,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "50c069f571f9e4fae423bbb9944f7ba67bbe1d904ebdc102cff000e3960fc1a6"
+        },
+        {
+          "key": [
+            "401873050",
+            "4892",
+            "pass_int"
+          ],
+          "native": 2,
+          "verified": 2,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "b87a2cb7fd4f5eb8852342347d915c54a2f87056a38a395741c24dd1214913df"
+        },
+        {
+          "key": [
+            "401873041",
+            "11563",
+            "pass_int"
+          ],
+          "native": 1,
+          "verified": 1,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "99e2d422d239e8c9dfb6ec182542ee8ceff952aeffc71e6af19842843fcf9b70"
+        },
+        {
+          "key": [
+            "401873039",
+            "12545",
+            "pass_int"
+          ],
+          "native": null,
+          "verified": 0,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "d2c7aba438e4aec0faa55674f578e158056c4e8012293e2475ed36bbc1d6a6d6"
+        },
+        {
+          "key": [
+            "401873051",
+            "3161",
+            "pass_int"
+          ],
+          "native": 2,
+          "verified": 2,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "4db8e82832d61856c9eff3140db17f3bffea4768fb778fc3bcc44c8d4e5983c7"
+        },
+        {
+          "key": [
+            "401873039",
+            "12524",
+            "pass_int"
+          ],
+          "native": null,
+          "verified": 0,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "7c443f12f3d1a337083b1194555bd474b189e7bb37ce8b81617cdc4fce0bdc3c"
+        },
+        {
+          "key": [
+            "401873046",
+            "6797",
+            "pass_int"
+          ],
+          "native": 1,
+          "verified": 1,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "eb9854fc03803949317f3837ed60c004b7b8e721b7c0a9a6a83a65612a8edd74"
+        },
+        {
+          "key": [
+            "401873044",
+            "11557",
+            "pass_int"
+          ],
+          "native": null,
+          "verified": 0,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "b37c09137ced9652bdb0f40346c6d6f82cd82b692471be30c864d068e68260f6"
+        },
+        {
+          "key": [
+            "401873048",
+            "6011",
+            "pass_int"
+          ],
+          "native": null,
+          "verified": 0,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "89f2016ea796970495f134c3634e30b3dd346e6a50d0f702f6b3d28ccb1f93f4"
+        },
+        {
+          "key": [
+            "401873037",
+            "13350",
+            "pass_int"
+          ],
+          "native": 2,
+          "verified": 2,
+          "path": "output/data/verified-int-v1/index-v2.json",
+          "case": "412c15bcac3560e191ab89356f83735823d175c78e4583281faa8d19e61cc677"
+        }
+      ]
+    }
+  },
+  "10": {},
+  "11": {},
+  "12": {
+    "pass_td": {
+      "confirmed_existing": 0,
+      "new_zero": 1,
+      "new_positive": 0,
+      "dnp": 0,
+      "bindings": [
+        {
+          "key": [
+            "401873082",
+            "4984",
+            "pass_td"
+          ],
+          "native": null,
+          "verified": 0,
+          "path": "output/data/displayed-selection-attribution-v1/ADJUDICATIONS_V1.json",
+          "case": "allen_pass_td"
+        }
+      ]
+    },
+    "rec": {
+      "confirmed_existing": 0,
+      "new_zero": 0,
+      "new_positive": 0,
+      "dnp": 1,
+      "bindings": [
+        {
+          "key": [
+            "401873087",
+            "6801",
+            "rec"
+          ],
+          "native": null,
+          "verified": "dnp",
+          "path": "output/data/displayed-selection-attribution-v1/ADJUDICATIONS_V1.json",
+          "case": "higgins_participation"
+        }
+      ]
+    },
+    "rec_yd": {
+      "confirmed_existing": 0,
+      "new_zero": 0,
+      "new_positive": 0,
+      "dnp": 1,
+      "bindings": [
+        {
+          "key": [
+            "401873087",
+            "6801",
+            "rec_yd"
+          ],
+          "native": null,
+          "verified": "dnp",
+          "path": "output/data/displayed-selection-attribution-v1/ADJUDICATIONS_V1.json",
+          "case": "higgins_participation"
+        }
+      ]
+    },
+    "rush_rec_yd": {
+      "confirmed_existing": 0,
+      "new_zero": 0,
+      "new_positive": 0,
+      "dnp": 1,
+      "bindings": [
+        {
+          "key": [
+            "401873087",
+            "6801",
+            "rush_rec_yd"
+          ],
+          "native": null,
+          "verified": "dnp",
+          "path": "output/data/displayed-selection-attribution-v1/ADJUDICATIONS_V1.json",
+          "case": "higgins_participation"
+        }
+      ]
+    }
+  }
+}

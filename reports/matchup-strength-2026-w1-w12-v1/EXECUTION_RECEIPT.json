@@ -1,0 +1,41 @@
+{
+  "experiment": "WEBSITE-W1W12-MATCHUP-STRENGTH-2026-V1",
+  "as_of_utc": "2026-12-02 18:08:15 UTC",
+  "account": "Website historical analysis and publication",
+  "source_pin": "6894e30222fd6523c31a4bcc726deadd91375fb3",
+  "provider_point_freeze": "e133869e7a6636f23e977b87225f227216a7ca79",
+  "provider_point_commit_clock": "2026-12-02T17:51:16Z",
+  "results_code_and_data": "84e165b1ee2ccb422a53f3a0354c12850376ccaa",
+  "result_commit_clock": "2026-12-02T18:05:18Z",
+  "case_body_readback": {
+    "point_files": 7,
+    "point_rows": 10517,
+    "available": 8664,
+    "matched_published_full_points": 8664,
+    "weekly_grade_files": 7,
+    "adjudicated_known": 4925,
+    "dnp_category_views": 3,
+    "unresolved_supported": 3736,
+    "models_combined_for_ranking": false,
+    "statistical_only": true
+  },
+  "measured_connector_cell_elapsed_seconds": {
+    "native_only_metric_aggregation": 1.5,
+    "game_resampling_and_reference_rng_checks": 3.9,
+    "adjudicated_metrics_and_resampling": 5.3,
+    "point_body_readback": 0.6,
+    "grade_and_metrics_body_readback": 0.9
+  },
+  "metering_scope": "Tool-reported elapsed time for named cells only. No end-to-end CPU, RSS or billing instrument was available in the connector. These partial elapsed measures are not total usage.",
+  "native_process": {
+    "started": false,
+    "reason": "No usable retained execution environment. GitHub reported zero workflow runs and zero check runs at the results head."
+  },
+  "independent_result": {
+    "owner": "B",
+    "state": "HANDOFF_PUBLISHED_AND_REOPENED_REVIEW_PENDING",
+    "thread_comment": 7353964934
+  },
+  "prior_authorizations_charged": [],
+  "source_byte_summary": "Seven committed point bodies and seven grade bodies reopened. Actual public file bytes and Git object IDs are retrievable at the exact commits. Protected sources were not fetched."
+}

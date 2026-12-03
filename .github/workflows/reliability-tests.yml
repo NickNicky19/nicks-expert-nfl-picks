@@ -52,3 +52,29 @@ jobs:
         run: |
           node --check output/displayed-selection-attribution-v1.js
           node tests/test-displayed-selection-attribution.cjs
+
+  historical-strength:
+    if: github.event_name == 'pull_request' && github.head_ref == 'analysis/w1-w12-matchup-strength-2026-v1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - name: Reopen pinned historical inputs and verify frozen strength comparisons
+        run: python tools/verify_historical_strength_2026.py --full "$RUNNER_TEMP/strength"
+      - name: Verify deterministic replay against retained scientific bodies
+        working-directory: ${{ runner.temp }}/strength
+        run: sha256sum -c "$GITHUB_WORKSPACE/reports/matchup-strength-2026-w1-w12-v1/native/SHA256SUMS"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: website-w1-w12-strength
+          path: ${{ runner.temp }}/strength
+          retention-days: 30
