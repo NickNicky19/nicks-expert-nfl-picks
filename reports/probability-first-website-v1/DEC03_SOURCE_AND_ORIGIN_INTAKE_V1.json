@@ -1,0 +1,166 @@
+{
+  "id": "WEBSITE-DEC03-OUTCOME-ROBUSTNESS-INTAKE-v1",
+  "as_of_UTC": "2026-12-03T20:15:44.236902+00:00",
+  "scope": "Pre-window owner/source reconciliation. The scheduled KC–LAR forecast takes priority over scientific execution.",
+  "baseline": {
+    "repo_revision": "c218236cc3a5ddeeb449828f11ea382caa35db1e",
+    "writer_run": "https://github.com/NickNicky19/nicks-expert-nfl-picks/actions/runs/47150640482",
+    "capture": "2026-12-03T16:28:49.382566Z",
+    "generated": "2026-12-03T16:28:47.465148+00:00",
+    "expected_Thursday_event": "401873096",
+    "game": "KC at LAR",
+    "kickoff": "2026-12-04T01:15:00Z",
+    "bodies": {
+      "output/data/week.json": {
+        "sha256": "8a7b7ace3ce0c74c244495e95248e7fabeaadecaebe650d0593f91f6afbf5970",
+        "bytes": 5355589,
+        "url": "https://github.com/NickNicky19/nicks-expert-nfl-picks/blob/c218236cc3a5ddeeb449828f11ea382caa35db1e/output/data/week.json"
+      },
+      "output/data/weekly-selected-rankings/c7a5143df790d767bcc23ea4b8e0ebce0d9245c861d836d5d03c6c80ae2a0d72.json": {
+        "sha256": "c7a5143df790d767bcc23ea4b8e0ebce0d9245c861d836d5d03c6c80ae2a0d72",
+        "bytes": 11991,
+        "url": "https://github.com/NickNicky19/nicks-expert-nfl-picks/blob/c218236cc3a5ddeeb449828f11ea382caa35db1e/output/data/weekly-selected-rankings/c7a5143df790d767bcc23ea4b8e0ebce0d9245c861d836d5d03c6c80ae2a0d72.json"
+      },
+      "data/current-classic-verified-history/2026/w13/f951bc64ef2b6704c1ae64a3f7cd3338d01fdceea5aab6814b9ae1880826b90f.json.gz": {
+        "sha256": "8387379d664f1e7313446fba8329909329c1ae2bb47f5e4d35b48eefcd5091c6",
+        "bytes": 115625,
+        "url": "https://github.com/NickNicky19/nicks-expert-nfl-picks/blob/c218236cc3a5ddeeb449828f11ea382caa35db1e/data/current-classic-verified-history/2026/w13/f951bc64ef2b6704c1ae64a3f7cd3338d01fdceea5aab6814b9ae1880826b90f.json.gz"
+      }
+    },
+    "health": {
+      "url": "https://github.com/NickNicky19/nicks-expert-nfl-picks/blob/c218236cc3a5ddeeb449828f11ea382caa35db1e/output/data/health.json",
+      "sha256": "1a670f5c95780fa3d147290abd632555ec63242a28eb9fe014c251a16dac7194",
+      "structural": "STRUCTURAL_CHECKS_PASSED",
+      "historical_comparison": "success",
+      "legacy_verifier": {
+        "missing_requirements": [
+          "Exact retained builder roster",
+          "Same observed source-input closure"
+        ],
+        "model": "sleeper-matchup-classic-verified-history-v3",
+        "normalized_stats_cache": "stat-keys-presence-strict-v3",
+        "numerical_parity_passed": false,
+        "provider_requests": 0,
+        "required_checks": "Mandatory current source/integrity/capture checks are separate; no accuracy claim.",
+        "schema_version": "legacy-diagnostic-scope-v2",
+        "status": "NOT_EVALUATED_CURRENT_MODEL_INPUT_CLOSURE_REQUIRED"
+      },
+      "quote_freshness": "UNKNOWN",
+      "calibration": "NOT_ESTABLISHED"
+    },
+    "model": "sleeper-matchup-classic-verified-history-v3",
+    "ranked_body_sha256": "c7a5143df790d767bcc23ea4b8e0ebce0d9245c861d836d5d03c6c80ae2a0d72",
+    "early_context_artifact": "https://github.com/NickNicky19/nicks-expert-nfl-picks/actions/runs/47150640482/artifacts/15747309989",
+    "early_context_artifact_sha256": "8dc78f6a5a9fefe1c61768d90b2b5e2d7d1065a8581ecdd7da3af87c8e4fcb1b"
+  },
+  "reported_external_audit": {
+    "evidence": "Independent ChatGPT audit supplied by the user. Website separately reopened the original board, native envelope and selected ranking. The external row comparison and selector implementation have not been rerun here.",
+    "website_revision": "c218236cc3a5ddeeb449828f11ea382caa35db1e",
+    "lab_revision": "0994032d88b28239fbb3a0685f994d7548a7e31d",
+    "numerical_identities_and_point_factor_peer_matches": 1498,
+    "provider": 1215,
+    "history_average": 283,
+    "base_times_factor_within_rounding_tolerance": 1498,
+    "ordered_current_selections_reproduced": 24,
+    "factor_at_upper_endpoint": 92,
+    "factor_at_lower_endpoint": 6,
+    "peer_n_zero": 26,
+    "three_strength_top12_intersection": {
+      "under": 9,
+      "over": 6
+    },
+    "three_strength_first6_intersection": {
+      "under": 4,
+      "over": 2
+    },
+    "meaning": "Endpoint counts do not identify raw overshoot versus rounding to the endpoint. No game-level support, confidence, venue settlement or predictive gain follows from agreement."
+  },
+  "Thursday": {
+    "id": "ABC-COMMON-W13-20261204T004500Z-v1",
+    "preparation_UTC": "2026-12-04T00:15:00Z",
+    "input_cutoff_UTC": "2026-12-04T00:45:00Z",
+    "persistence_deadline_UTC": "2026-12-04T01:00:00Z",
+    "writer": ".github/workflows/hourly.yml at main; hourly-update serialized; cancel-in-progress false",
+    "existing_owner_return": "Verified active for December 3 at 18:15 America/Chicago. At this check no same-origin run. Recheck queued, running and completed runs immediately before a single allowed dispatch.",
+    "current_state": "BEFORE_PREPARATION",
+    "owner_contract": "https://github.com/NickNicky19/nicks-expert-nfl-picks/blob/881b8de8215a3f3a792f0220fcff078e63fcfc9f/docs/verified-history-repair-v1/release-20261201/COMMON_ORIGIN_WEBSITE_ACCEPTANCE_V1.json",
+    "reader": "https://github.com/NickNicky19/nicks-expert-nfl-picks/blob/96d06885913c65d1cf618365bf0036b63513cf9b/reports/probability-first-website-v1/thursday_readback.py",
+    "reader_preparation_probe": "BEFORE_PREPARATION",
+    "immutable_evidence_sha256": {
+      "contract": "1f8989e8b0fe32cfd98676f749f22d7520ad96be0acdf5e271500830ccece88a",
+      "reader": "44de779c393b8e86379f84b6d751063b4c1645f78c2abee8acb588b85875c175"
+    },
+    "latest_main_run_observed": 47150640482,
+    "Dec2_PR29": "Attempt 1 of run 46997482176 succeeded; superseded attempt 2 failed its current-main fence on Dec 3. The newer successful scheduled run remains the early December 3 reference."
+  },
+  "peer_deliveries": {
+    "C_native": "132 original forecast-only values, 30 players, ten categories, separate earlier horizon. https://github.com/NickNicky19/NFL-forecasting-NGS-C/pull/65#issuecomment-7363527925",
+    "B_weekly_source": "B attests all 166 age-eligible games for H-RECENT history and durable private receipt. The actual Thursday origin still needs current query, native expiry and genuine persistence. https://github.com/NickNicky19/NFL-forecasting-NGS-C/pull/65#issuecomment-7365522596",
+    "B_review_of_C_M3": "B has bound 35 CPU/540 wall seconds per cycle inclusive of 10/180 reserve. Actual value review awaits a delivered packet. https://github.com/NickNicky19/NFL-forecasting-NGS-C/pull/65#issuecomment-7365254702",
+    "Lab_readback": "Supersedes recipient-pending for the PR29 context package. Lab reports reopening all 35 ZIP members. It also received the reviewed 505 H1 panels; no Thursday probabilities follow. https://github.com/NickNicky19/NFL-matchup-context-lab/blob/f4a8e24c9183776caaf8cd1a3abf719e49563954/reports/reviewed-deliveries-35.md"
+  },
+  "repair_intake": {
+    "sealed_original_website_grades": "PRESERVED",
+    "lab_aggregates": "RECEIVED",
+    "new_website_row_grades": "PENDING_SOURCE_REVIEW_AFTER_ORIGINAL",
+    "new_production_feature_rows": 0,
+    "sources": {
+      "reports/outcome-repairs.md": {
+        "url": "https://github.com/NickNicky19/NFL-matchup-context-lab/blob/0994032d88b28239fbb3a0685f994d7548a7e31d/reports/outcome-repairs.md",
+        "unchanged_at_revision": "8b0589ee442bb1a5448af6788f2134fa4bc4b6a1",
+        "sha256": "f02aba0b3e10a826bbe1f37bef82e076df000a470d24210aacf6b170d1c1bd0b",
+        "bytes": 11064
+      },
+      "reports/outcome-repairs.json": {
+        "url": "https://github.com/NickNicky19/NFL-matchup-context-lab/blob/0994032d88b28239fbb3a0685f994d7548a7e31d/reports/outcome-repairs.json",
+        "unchanged_at_revision": "8b0589ee442bb1a5448af6788f2134fa4bc4b6a1",
+        "sha256": "4a9ff48ad49321a835301cdddb429fd0768cfbea91c3ec2cf4e00e375fc5bcfb",
+        "bytes": 115165
+      },
+      "reports/outcome-repairs-receipt.json": {
+        "url": "https://github.com/NickNicky19/NFL-matchup-context-lab/blob/0994032d88b28239fbb3a0685f994d7548a7e31d/reports/outcome-repairs-receipt.json",
+        "unchanged_at_revision": "8b0589ee442bb1a5448af6788f2134fa4bc4b6a1",
+        "sha256": "a12aae6f7380461770a7581c319ae6fb7d40452e63c4c7a776a7cb902442e58a",
+        "bytes": 2790
+      },
+      "registry/repair-inputs.json": {
+        "url": "https://github.com/NickNicky19/NFL-matchup-context-lab/blob/0994032d88b28239fbb3a0685f994d7548a7e31d/registry/repair-inputs.json",
+        "unchanged_at_revision": "8b0589ee442bb1a5448af6788f2134fa4bc4b6a1",
+        "sha256": "0d9ede905c4e705fb8fc42d540b0650d6932a3b3a5b6a60a8cb81f3c6893fa59",
+        "bytes": 13836
+      },
+      "registry/repair-ticket-inputs.json": {
+        "url": "https://github.com/NickNicky19/NFL-matchup-context-lab/blob/0994032d88b28239fbb3a0685f994d7548a7e31d/registry/repair-ticket-inputs.json",
+        "unchanged_at_revision": "8b0589ee442bb1a5448af6788f2134fa4bc4b6a1",
+        "sha256": "7b41bd71630fc9fb6d4f4613281e40474ddb9a866aeac5c31e5b74854e82d402",
+        "bytes": 3605
+      }
+    },
+    "scope": "Later literal W6–12 provider historical panel. A numerical statistic, appearance, and actual venue settlement require separate evidence. A later final grade may use a later observation. Historical features need exact original availability and conditioning at each target cutoff. Future feature use also needs rights, compatible historical membership and component coverage.",
+    "lab_counts": {
+      "literal": 8664,
+      "original_known": 4925,
+      "original_statistical_dnp": 3,
+      "original_unknown": 3736,
+      "revised_known": 7159,
+      "revised_statistical_dnp": 20,
+      "revised_unknown": 1485
+    },
+    "private_exchange": "Lab receipt names six row-level outputs held in the owner audit cache. Name-based searches of the connected private Drive did not locate the repaired case ledger or complete owner audit ZIP. Reopen eligible source locks and Website original cases directly where permitted. For any residual missing bodies, Lab can return approved bindings through the established private exchange. Do not disclose protected rows on GitHub.",
+    "Lab_newer_distinct_work": "Play distributions and offense rank versus magnitude now have independent registrations. Preserve the separately issued FTN correction and original. https://github.com/NickNicky19/NFL-matchup-context-lab/blob/8b0589ee442bb1a5448af6788f2134fa4bc4b6a1/docs/receipts/play-distribution-2026-w13-ftn-correction.json"
+  },
+  "post_delivery_scope": {
+    "coordination": "C owns the separate agreement/weakest-margin registration; Website owns its selector, admission and comparison. Lab owns contextual features. Owner registration and real evaluation must be evidenced separately.",
+    "tests_to_retain": "Unchanged full, half and none controls. Freeze agreement/weakest eligible normalized margin, exact bet, arms and own-list capacities, ties, missingness and abstention before outcomes. Publish actual paired and own-list coverage, by side and week, fixed first-six memberships and tickets, including no-ticket and adverse results. Late independently qualified A/B/C agreements form a separate version. Exposed W9–12 remains descriptive.",
+    "feature_interface": "Extend the existing read-only contract with qualified opportunity/exposure, game and peer-player-game counts, raw versus clipped factor, distinct no-support reason, exact provider or fallback base, history coverage and immutable source/observation/persistence bindings. Measure a frozen residual relative to the literal provider where available, with separate fallback results; preserve v3/O1 registrations.",
+    "production": "Full-strength verified-history-v3 and scaled-gap rankings remain in force. All new challengers SHADOW."
+  },
+  "accounting": {
+    "scope": "Existing Website repository/source/coordination intake and operator readiness only. Git, GitHub and limited Drive metadata reads and the standalone timing probe were not comprehensively CPU-metered.",
+    "additional_scientific_allocation": 0,
+    "new_fits": 0,
+    "new_study_scoring_runs": 0,
+    "new_workflow_dispatches": 0,
+    "production_or_scheduler_mutations": 0
+  }
+}
