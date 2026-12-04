@@ -110,6 +110,11 @@
     "website-factor-view-v2.json.gz": {
       "sha256": "97dc97183df0eefeb63ca7291de2d4245282bfbf4e192fe47f514b3c153947d3",
       "bytes": 258987
+    },
+    "website-graded-policy-slots-v1.json.gz": {
+      "bytes": 15764,
+      "sha256": "7aa5697d704740f494d4f788b68789872da91bb9f4f3540e7d47e9351c57aa22",
+      "states": "2,016 slots including repeated R0 aliases and all three grading revisions; four weeks, seven arm labels, 24 each. These are not unique bets."
     }
   },
   "costs": {
@@ -118,7 +123,8 @@
     "verification-v2.cost": "real=5.085 user=4.395 sys=1.099",
     "verification.cost": "real=4.738 user=4.235 sys=0.912",
     "selection.cost": "real=0.922 user=0.626 sys=0.296",
-    "acquire.cost": "real=4.131 user=0.313 sys=0.379"
+    "acquire.cost": "real=4.131 user=0.313 sys=0.379",
+    "slots.cost": "real=2.067 user=1.428 sys=0.638"
   },
   "cost_scope": "Local measured stages only; connector, publication, preliminary verification, system I/O and overhead incompletely metered. Existing Website analysis account, no new resource allocation. One main dispatch; no new schedule or fit.",
   "public_products": {
@@ -128,8 +134,10 @@
     "POINT_AND_DIRECTION_RESULTS.json.gz": "63cd5a534ab66063947e9db00ec44caded165f61787ee5e5032cd3dc50e32e50",
     "factor_view.py": "0a4b337dd7067ee1035470525adbcf390e7c52b9b62221a556093b49c3a1c607",
     "verify_grades.py": "a40e16950fa33ab3fb575b7eddbe6d96f66997ac02c359c7f24ff3c00f73b752",
-    "measure.py": "ca5d47609e898726288486b9f554ae22c29e6b99fb7c16d2d1efd9da970938f8",
+    "measure.py": "27015ebf80708a84098d81c404f63019e403f7b3b6c8a09232b7e77401dfcd79",
     "selection.py": "27fb0e469b2064517af8497ef7363041394c91e03549a2dfc83265000275cb1d",
-    "README.md": "32437e9e7b4a24620567af25fe540885d5fbcfdb0967ecd37902192d13219ac8"
-  }
+    "README.md": "32437e9e7b4a24620567af25fe540885d5fbcfdb0967ecd37902192d13219ac8",
+    "future_snapshot.py": "e6d69582abcbd062140ff78e4730c572911c6a40313132daad3b41058ccbcb43"
+  },
+  "same_bet_check": "Every repeated bet on the same book, line, origin, side, player, event and grade revision had identical settlement. Published weekly and cumulative digests stayed unchanged on producing the case export."
 }

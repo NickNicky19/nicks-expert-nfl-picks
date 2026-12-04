@@ -44,6 +44,7 @@ def run(root,out):
     frozen=json.loads((out/"FROZEN_LISTS.json").read_bytes())
     tally,weekly,same,turnover= D(C),D(C),D(C),D(C)
     per_game=D(lambda:D(C))
+    per_slot=[]
     for w in range(9,13):
         b=frozen[f"board{w}"]
         for arm,lists in b["picks"].items():
@@ -62,11 +63,22 @@ def run(root,out):
                         ctrl=r["decisions"]["1"]["margin"][0]
                         same[(rev,arm,side)][ctrl+"/"+result(ctrl,v,r["line"],n)]+=1
                         identical=(*key[1:],r["book"],r["line"]) in fullkeys
+                        per_slot.append(dict(week=w,origin=b["origin"],revision=rev,arm=arm,side=side,rank=pos+1,
+                            first_six=pos<6,player=key[2],game=key[1],category=key[3],source=r["source"],book=r["book"],
+                            market_period=r["period"],line=r["line"],point=x["adj"],grade=state,statistical_actual=v,
+                            statistical_dnp=n,venue_settlement="unknown",R0_selected=identical,R0_margin=ctrl,
+                            R0_margin_grade=result(ctrl,v,r["line"],n)))
                         turnover[(w,arm,side)]["retained" if identical else "replacement"]+=int(rev=="registered")
                         if pos<6:
                             prefix.append(state);counts=(rev,arm,side,"legs6");tally[counts][state]+=1;weekly[(w,)+counts][state]+=1
                     ticket=("no_ticket" if len(prefix)<6 else "failed" if "miss" in prefix else "all_hit" if prefix==["hit"]*6 else "incomplete")
                     counts=(rev,arm,side,"tickets");tally[counts][ticket]+=1;weekly[(w,)+counts][ticket]+=1
+    settlement={}
+    for row in per_slot:
+        identity=tuple(row[k] for k in ("week","origin","revision","game","player","category","book","market_period","line","side"))
+        assert settlement.setdefault(identity,row["grade"])==row["grade"]
+    assert len(per_slot)==4*7*24*3
+    (root/"website-graded-policy-slots-v1.json.gz").write_bytes(gzip.compress(json.dumps(per_slot,separators=(",",":")).encode(),mtime=0))
     paired=[]
     for rev in REVISIONS:
         for alt in ("0","0.5","R1","R2"):
