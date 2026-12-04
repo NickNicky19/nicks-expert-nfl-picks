@@ -1,0 +1,56 @@
+[
+  {
+    "path": "output/data/week.json",
+    "sha256": "9345e6c997a02cd4d190288b5b9eddfe69d0019fa3a8c3b643cceeacf62fef1c",
+    "bytes": 5344334,
+    "matches_original": true,
+    "http": 200,
+    "date": "Fri, 04 Dec 2026 00:40:16 GMT",
+    "observed_utc": "2026-12-04T00:40:16.626195+00:00"
+  },
+  {
+    "path": "output/data/health.json",
+    "sha256": "20eae7d046e8791525ee4cfd1dd2549ff57a4e060e2afaf2eb1477e2d6374856",
+    "bytes": 1365,
+    "matches_original": true,
+    "http": 200,
+    "date": "Fri, 04 Dec 2026 00:40:16 GMT",
+    "observed_utc": "2026-12-04T00:40:16.419355+00:00"
+  },
+  {
+    "path": "output/data/weekly-selected-rankings.json",
+    "sha256": "088d73d15ad6889f7a670677f2bb64a9798bd35bdd501c6468271a06e23be609",
+    "bytes": 474,
+    "matches_original": true,
+    "http": 200,
+    "date": "Fri, 04 Dec 2026 00:40:16 GMT",
+    "observed_utc": "2026-12-04T00:40:16.429838+00:00"
+  },
+  {
+    "path": "output/data/weekly-selected-rankings/43e4b221452080fc6ae0cbb0fcec6f12ab24d4481a29ad2ea4247b1dfd502f2f.json",
+    "sha256": "43e4b221452080fc6ae0cbb0fcec6f12ab24d4481a29ad2ea4247b1dfd502f2f",
+    "bytes": 11956,
+    "matches_original": true,
+    "http": 200,
+    "date": "Fri, 04 Dec 2026 00:40:16 GMT",
+    "observed_utc": "2026-12-04T00:40:16.546116+00:00"
+  },
+  {
+    "path": "output/data/weekly-adaptive-overlay.json",
+    "sha256": "727af75f75b1715b1c387834acc6c458aba2e06ca273e72e28e48209f40a995e",
+    "bytes": 333,
+    "matches_original": true,
+    "http": 200,
+    "date": "Fri, 04 Dec 2026 00:40:16 GMT",
+    "observed_utc": "2026-12-04T00:40:16.569168+00:00"
+  },
+  {
+    "path": "output/data/weekly-adaptive/5e40da5c6964ffad87711324f9e58de2af3014b21e1ce463e7075ad5f54e0897.json",
+    "sha256": "5e40da5c6964ffad87711324f9e58de2af3014b21e1ce463e7075ad5f54e0897",
+    "bytes": 763,
+    "matches_original": true,
+    "http": 200,
+    "date": "Fri, 04 Dec 2026 00:40:16 GMT",
+    "observed_utc": "2026-12-04T00:40:16.706105+00:00"
+  }
+]

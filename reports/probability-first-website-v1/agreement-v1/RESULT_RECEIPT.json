@@ -1,0 +1,135 @@
+{
+  "id": "WEBSITE-AGREEMENT-AND-STATISTICAL-ADMISSION-20261204-v1",
+  "prepared_utc": "2026-12-04T00:47:57.089310+00:00",
+  "python": "3.12.14",
+  "native_revision": "13a63adf9630b4d0f4b83bdcbfcb061771a87861",
+  "native_inputs": {
+    "WEEKLY_SELECTIONS.csv": {
+      "bytes": 42879,
+      "sha256": "d5cdb882739a6a56d40d51f129b5d7d5c65136e76e7679882272d5f7d6ffff51"
+    },
+    "RESULTS.md": {
+      "bytes": 8876,
+      "sha256": "4e0f718743fcc5a598a1f87338c053fb5517e5b748f9816193f1bd52cebdc1f9"
+    },
+    "forecast-freeze.json": {
+      "bytes": 429,
+      "sha256": "61bf26e9018508d2c0c4b4c45b5fb202fc07c63fc0c2f519ffb54d692b34fd41"
+    },
+    "graded-cases.json.gz": {
+      "bytes": 2138109,
+      "sha256": "74bc2c517e4d6e78ebe658bd1d19e35d981a1c701aafa8e692edc8bdf5ab48fb"
+    },
+    "SHA256SUMS": {
+      "bytes": 1174,
+      "sha256": "03c5940e835c813d119bc05e53752acaefb57ff104f344be87652c8f7f427178"
+    },
+    "points.json.gz": {
+      "bytes": 1781241,
+      "sha256": "47310cd5db75a14eabb473567078863bdeef141e149c84c8be83fce77c615bbd"
+    },
+    "BINDINGS.json": {
+      "bytes": 15115,
+      "sha256": "96f1c4522457f5304cec9f765c8525b7fc3ea1b17bac45a363cd026680cd1080"
+    },
+    "ORDERED_MEMBERSHIPS.csv": {
+      "bytes": 393793,
+      "sha256": "6d29eca57f0b1eb84d249f3d7456baa7004300119b3b2c148dc3154637ed3b77"
+    },
+    "boards.json": {
+      "bytes": 53836,
+      "sha256": "475ef3da39697ef6a7e060c08821153c68bdd035a7df72969b8359d3b8025429"
+    }
+  },
+  "board_inputs": {
+    "board6": {
+      "path": "output/data/week.json",
+      "revision": "5a0d664e40dfce8626a581b3371ccd8d43e92cb4",
+      "sha256": "17e5dca0b067aad98ebe11ae7075347c06604bde3183d1fe5a99832d8cf3da8a"
+    },
+    "board7": {
+      "path": "output/data/week.json",
+      "revision": "a57b529862a6ea84b57eae77758cf3a95714a3b9",
+      "sha256": "85c648c87526cab765205ed307f6964c775c273cb1271b90eb1db51455580527"
+    },
+    "board8": {
+      "path": "output/data/week.json",
+      "revision": "911a81a31f822de58e0f9c04ded070f8c9752670",
+      "sha256": "12638b545ade73e91d2a6312731491e61c8225949546afb39eba71d5d908ae40"
+    },
+    "board9": {
+      "path": "output/data/week.json",
+      "revision": "a478db86e2702d9fa632a23bfaf9c575a67ea902",
+      "sha256": "6f24faded73f29e72a98f8eb13c419f7b79d76be2420cf075c14e0ba5ac1b5a5"
+    },
+    "board10": {
+      "path": "output/data/week.json",
+      "revision": "b2dcc88604ccf925a2f0a144ffb8f3d57018fb3f",
+      "sha256": "d37acb08cd3a65158440816997f0f696edb3b6f83d68d8ec89d936808e1aea2a"
+    },
+    "board11": {
+      "path": "output/data/week.json",
+      "revision": "04257ea7c21f59db6bb47d39b59f6ce72d60d77c",
+      "sha256": "2d96d44223014a8911f49e9069c42b56fb6e919b19848a62c8100233aca6a700"
+    },
+    "board12": {
+      "path": "output/data/week.json",
+      "revision": "6815eaa3e3b57eacc4833f43a5710c7bc09d49a5",
+      "sha256": "2e2a0b478d9b9bf6a108765f5cb03b280ccf9caf396735a0439ee8b8a49e72bc"
+    },
+    "morning": {
+      "revision": "c218236cc3a5ddeeb449828f11ea382caa35db1e",
+      "path": "output/data/week.json",
+      "sha256": "8a7b7ace3ce0c74c244495e95248e7fabeaadecaebe650d0593f91f6afbf5970"
+    },
+    "thursday": {
+      "revision": "8534e47038645f9deb832c01528f2f48de4c3546",
+      "path": "output/data/week.json",
+      "sha256": "9345e6c997a02cd4d190288b5b9eddfe69d0019fa3a8c3b643cceeacf62fef1c"
+    }
+  },
+  "roster_commit": "c165893568d555ade37d2474771c487e3a11d3ff",
+  "pregrade_lists": "15eb85f4acec5270d83ea6fa3b347f882e6c7ac2",
+  "private_products": {
+    "corrected-grade-bindings-v1.zip": {
+      "sha256": "3b4aee9ab068c3ece96a05f3803f10eaf4a495710ee0e06419a470ce6c37907e",
+      "bytes": 222141
+    },
+    "identity-bridge-v1.zip": {
+      "sha256": "f601730bbbb46902317cd2244aa20c05ba0b8e63ba2cf969bada09bdb3143703",
+      "bytes": 60511
+    },
+    "website-grade-overlay-v1.zip": {
+      "sha256": "8d6d0a22f200ab53cd27e9339ab1bff7e392b9a89c157f5c251106c588ed5eb8",
+      "bytes": 111751
+    },
+    "website-grade-overlay-v2.zip": {
+      "sha256": "00d41426b0ef3eb53bd8e6f88d9db1bd4d91517ef18a0529222c6f2f716d8736",
+      "bytes": 112976
+    },
+    "website-factor-view-v2.json.gz": {
+      "sha256": "97dc97183df0eefeb63ca7291de2d4245282bfbf4e192fe47f514b3c153947d3",
+      "bytes": 258987
+    }
+  },
+  "costs": {
+    "factor.cost": "real=1.149 user=0.642 sys=0.507",
+    "measure.cost": "real=2.016 user=1.375 sys=0.641",
+    "verification-v2.cost": "real=5.085 user=4.395 sys=1.099",
+    "verification.cost": "real=4.738 user=4.235 sys=0.912",
+    "selection.cost": "real=0.922 user=0.626 sys=0.296",
+    "acquire.cost": "real=4.131 user=0.313 sys=0.379"
+  },
+  "cost_scope": "Local measured stages only; connector, publication, preliminary verification, system I/O and overhead incompletely metered. Existing Website analysis account, no new resource allocation. One main dispatch; no new schedule or fit.",
+  "public_products": {
+    "ADOPTION.json": "0ab591bbb7700da9b9163b54374afbc9b154f24f905f87efd84ebbfda4aed862",
+    "FROZEN_LISTS.json": "cb6de6e180bc13a36275644916ad970ebd059eca6ed24a8894e7b5860f9655c5",
+    "POLICY_RESULTS.json": "4dbcecddd3e92ac83e1b55b1648c375898238239f96da4b67c8562e76438b500",
+    "POINT_AND_DIRECTION_RESULTS.json.gz": "63cd5a534ab66063947e9db00ec44caded165f61787ee5e5032cd3dc50e32e50",
+    "factor_view.py": "0a4b337dd7067ee1035470525adbcf390e7c52b9b62221a556093b49c3a1c607",
+    "verify_grades.py": "a40e16950fa33ab3fb575b7eddbe6d96f66997ac02c359c7f24ff3c00f73b752",
+    "measure.py": "ca5d47609e898726288486b9f554ae22c29e6b99fb7c16d2d1efd9da970938f8",
+    "selection.py": "27fb0e469b2064517af8497ef7363041394c91e03549a2dfc83265000275cb1d",
+    "README.md": "32437e9e7b4a24620567af25fe540885d5fbcfdb0967ecd37902192d13219ac8"
+  }
+}
