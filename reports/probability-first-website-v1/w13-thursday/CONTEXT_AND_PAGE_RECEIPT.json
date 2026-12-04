@@ -1,0 +1,23 @@
+{
+  "repository": "NickNicky19/nicks-expert-nfl-picks",
+  "run": 47234760647,
+  "job": 144710803306,
+  "artifact_id": 15789285147,
+  "artifact_url": "https://github.com/NickNicky19/nicks-expert-nfl-picks/actions/runs/47234760647/artifacts/15789285147",
+  "artifact_sha256": "58d22ae47ad045cbc4cc8ab4cff4a99020977b263a4b3a6eb3df867c66c2abf8",
+  "bytes": 192103,
+  "capture_step_started": "2026-12-04T00:17:54Z",
+  "capture_step_completed": "2026-12-04T00:17:57Z",
+  "github_created": "2026-12-04T00:17:58Z",
+  "production_forecast_input": false,
+  "witness": "GitHub workflow, constituent step conclusions, artifact metadata and hosted job log. Content GET for the current ZIP was unavailable on this execution route. Source-level coverage and first-observation clocks need the original members; no earlier artifact's coverage substituted.",
+  "served_pages": {
+    "files_matched": 6,
+    "file_count": 6,
+    "deployed_at": "2026-12-04T00:17:54Z",
+    "run_native": "https://github.com/NickNicky19/nicks-expert-nfl-picks/actions/runs/47234760647",
+    "application_browser_check": "No direct interactive browser check performed in this Website owner readback.",
+    "legacy_numerical": "NOT_EVALUATED_CURRENT_MODEL_INPUT_CLOSURE_REQUIRED",
+    "current_structural": "STRUCTURAL_CHECKS_PASSED"
+  }
+}

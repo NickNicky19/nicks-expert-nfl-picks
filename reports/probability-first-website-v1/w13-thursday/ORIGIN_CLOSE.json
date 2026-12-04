@@ -1,0 +1,46 @@
+{
+  "origin": "ABC-COMMON-W13-20261204T004500Z-v1",
+  "event": "401873096",
+  "closed_at": "2026-12-04T01:01:43.624376+00:00",
+  "input_cutoff_UTC": "2026-12-04T00:45:00Z",
+  "issuance_deadline_UTC": "2026-12-04T01:00:00Z",
+  "venue_settlement": "UNKNOWN",
+  "grades_at_close": 0,
+  "website": {
+    "state": "ON_TIME_NATIVE_FORECAST_DEPLOYED_SERVED_BYTES_VERIFIED",
+    "run": 47234760647,
+    "dispatch_count": 1,
+    "data_revision": "8534e47038645f9deb832c01528f2f48de4c3546",
+    "native_receipt": "NATIVE_READBACK_V1.json",
+    "offers": "EVENT_QUERY_V1.json",
+    "full_week_lists": "ORDERED_ORIGINAL_V1.json",
+    "capture_only": "CONTEXT_AND_PAGE_RECEIPT.json"
+  },
+  "A": {
+    "state": "NO_SAME_ORIGIN_PACKET_RECEIVED_ON_WEBSITE_ROUTE",
+    "independent_execution": "Unverified"
+  },
+  "B": {
+    "state": "NO_PACKET",
+    "originals": 0,
+    "evidence_url": "https://github.com/NickNicky19/NFL-forecasting-V2/blob/ca1268bafbde6fd7e056d32184ae0b30537776f7/reports/history-repair-weekly-20261201/B/weekly/cycles/2026-W13-THU-T30/ISSUANCE_RECEIPT_V1.json"
+  },
+  "C": {
+    "common_originals": 17,
+    "typed_final_envelopes": 0,
+    "final": "FAILED_REGISTERED_HOSTED_PROOF",
+    "receipt": "m3/ORIGINAL_REVIEW.json",
+    "earlier_native_packet": {
+      "points": 132,
+      "players": 30,
+      "separate_origin": true
+    }
+  },
+  "actual_all_four_common": false,
+  "late_packets_received": 0,
+  "Wednesday_primary": "MISSED",
+  "production": "sleeper-matchup-classic-verified-history-v3, full-strength scaled-gap",
+  "decision": "KEEP_INCUMBENT",
+  "scientific_coverage": "No Thursday accuracy estimate before outcomes. Preserve missing deliveries and different native horizons.",
+  "next_registered_origin": "December 9, 14:30 UTC input cutoff, 16:00 UTC issuance deadline"
+}

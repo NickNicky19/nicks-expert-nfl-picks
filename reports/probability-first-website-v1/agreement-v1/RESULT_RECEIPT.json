@@ -124,7 +124,9 @@
     "verification.cost": "real=4.738 user=4.235 sys=0.912",
     "selection.cost": "real=0.922 user=0.626 sys=0.296",
     "acquire.cost": "real=4.131 user=0.313 sys=0.379",
-    "slots.cost": "real=2.067 user=1.428 sys=0.638"
+    "slots.cost": "real=2.067 user=1.428 sys=0.638",
+    "reopen-v2.cost": "real=4.208 user=4.219 sys=0.320",
+    "reopen-v1.cost": "real=5.010 user=4.228 sys=1.122"
   },
   "cost_scope": "Local measured stages only; connector, publication, preliminary verification, system I/O and overhead incompletely metered. Existing Website analysis account, no new resource allocation. One main dispatch; no new schedule or fit.",
   "public_products": {
@@ -139,5 +141,6 @@
     "README.md": "32437e9e7b4a24620567af25fe540885d5fbcfdb0967ecd37902192d13219ac8",
     "future_snapshot.py": "e6d69582abcbd062140ff78e4730c572911c6a40313132daad3b41058ccbcb43"
   },
-  "same_bet_check": "Every repeated bet on the same book, line, origin, side, player, event and grade revision had identical settlement. Published weekly and cumulative digests stayed unchanged on producing the case export."
+  "same_bet_check": "Every repeated bet on the same book, line, origin, side, player, event and grade revision had identical settlement. Published weekly and cumulative digests stayed unchanged on producing the case export.",
+  "postpublication_check": "Regenerated both admission revisions from the consolidated script in a fresh output directory. Both files were identical, byte-for-byte, to their independently read-back Drive bodies."
 }

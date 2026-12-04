@@ -1,0 +1,54 @@
+{
+  "product": "C-M3-v1.1::rec::M3-0::base::MEAN_POINT",
+  "scope": "Immutable issued original independently checked by Website and B; final producer proof and envelope separately required.",
+  "preissue_commit": "a3ee8e0db23e6922c989fb3f4c0e55cd9a1952d1",
+  "preissue_receipt": "https://github.com/NickNicky19/nicks-expert-nfl-picks/pull/1#issuecomment-7396944598",
+  "C_preissue_verified_utc": "2026-12-04T00:39:51.979768+00:00",
+  "original_revision": "fdfc8aebba9ff7f444c50b18ab47cba72f10f865",
+  "original": {
+    "SHA256": "de055e75c82cab44d72f486fa57b22c11f1cd9cef0bef229ca8251255d19e66c",
+    "bytes": 1176,
+    "path": "prospective/runs/C-M3-REC-W13-KC-LA-THU-T30-v2/FORECASTS.json.xz"
+  },
+  "source_observation_utc": "2026-12-04T00:40:03.549802+00:00",
+  "issued_at": "2026-12-04T00:40:06.082720+00:00",
+  "expires_at": "2026-12-04T01:10:00Z",
+  "coverage": {
+    "exclusions": {
+      "CURRENT_ROSTER_CUT": 5,
+      "CURRENT_ROSTER_DEV": 7,
+      "CURRENT_ROSTER_RES": 11,
+      "MISSING_OR_AMBIGUOUS_IDENTITY": 1
+    },
+    "roster_rows": 41,
+    "supported": 17,
+    "unavailable": 24
+  },
+  "native": 17,
+  "prior_only": 0,
+  "website_max_mean_error": 1.3322676295501878e-15,
+  "comparison": "preissue independently evaluated 32-tree point mean vs each immutable C original",
+  "B_original_check": "https://github.com/NickNicky19/NFL-forecasting-NGS-C/pull/65#issuecomment-7397306835",
+  "B_roles": {
+    "WR": 9,
+    "TE": 8
+  },
+  "proof_run": "https://github.com/NickNicky19/NFL-forecasting-NGS-C/actions/runs/47238475093",
+  "proof_completed_utc": "2026-12-04T00:46:49Z",
+  "proof_result": "failure",
+  "failing_C_test_guard": "C06_NEW_TYPED_CAPTURE_IN_ELIGIBLE_TRAINING_WINDOW",
+  "failed_checks": 3,
+  "site_disposition": "KEEP_INCUMBENT; M3 original retained for statistical SHADOW evaluation. No primary activation.",
+  "verified_at": "2026-12-04T00:58:02.681318+00:00",
+  "producer_terminal": "https://github.com/NickNicky19/nicks-expert-nfl-picks/pull/1#issuecomment-7397328689",
+  "producer_original_readback_utc": "2026-12-04T00:40:51Z",
+  "typed_envelope_received": false,
+  "qualification": "FAILED_REGISTERED_HOSTED_PROOF; ORIGINALS_PRESERVED; NO_PRIMARY_COMMON_PANEL",
+  "B_result_source": "https://github.com/NickNicky19/NFL-forecasting-V2/blob/0a0b2b4e25d445d8770d70149cddc4ba6c424565/reports/history-repair-weekly-20261201/B/weekly/cycles/2026-W13-THU-T30/C_M3_INDEPENDENT_RECEIPT_V1.json",
+  "B_result_sha256": "1add306f1f3c803cb766d90c7b6072a30a7621e358b34d4a1c80e97811100ef4",
+  "B_original_state": "ORIGINAL_VALUES_CHECKED_DELIVERY_PROOF_SEPARATE",
+  "range_unrounded": [
+    0.48816945250695976,
+    4.636735121909254
+  ]
+}
