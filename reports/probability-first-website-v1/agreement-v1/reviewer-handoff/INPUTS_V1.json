@@ -1,0 +1,374 @@
+{
+  "inputs/boards/board6.json": {
+    "bytes": 1641894,
+    "sha256": "17e5dca0b067aad98ebe11ae7075347c06604bde3183d1fe5a99832d8cf3da8a",
+    "binding": {
+      "repository": "NickNicky19/nicks-expert-nfl-picks",
+      "revision": "5a0d664e40dfce8626a581b3371ccd8d43e92cb4",
+      "path": "output/data/week.json"
+    }
+  },
+  "inputs/boards/board7.json": {
+    "bytes": 1812206,
+    "sha256": "85c648c87526cab765205ed307f6964c775c273cb1271b90eb1db51455580527",
+    "binding": {
+      "repository": "NickNicky19/nicks-expert-nfl-picks",
+      "revision": "a57b529862a6ea84b57eae77758cf3a95714a3b9",
+      "path": "output/data/week.json"
+    }
+  },
+  "inputs/boards/board8.json": {
+    "bytes": 2033939,
+    "sha256": "12638b545ade73e91d2a6312731491e61c8225949546afb39eba71d5d908ae40",
+    "binding": {
+      "repository": "NickNicky19/nicks-expert-nfl-picks",
+      "revision": "911a81a31f822de58e0f9c04ded070f8c9752670",
+      "path": "output/data/week.json"
+    }
+  },
+  "inputs/boards/board9.json": {
+    "bytes": 3344678,
+    "sha256": "6f24faded73f29e72a98f8eb13c419f7b79d76be2420cf075c14e0ba5ac1b5a5",
+    "binding": {
+      "repository": "NickNicky19/nicks-expert-nfl-picks",
+      "revision": "a478db86e2702d9fa632a23bfaf9c575a67ea902",
+      "path": "output/data/week.json"
+    }
+  },
+  "inputs/boards/board10.json": {
+    "bytes": 3394226,
+    "sha256": "d37acb08cd3a65158440816997f0f696edb3b6f83d68d8ec89d936808e1aea2a",
+    "binding": {
+      "repository": "NickNicky19/nicks-expert-nfl-picks",
+      "revision": "b2dcc88604ccf925a2f0a144ffb8f3d57018fb3f",
+      "path": "output/data/week.json"
+    }
+  },
+  "inputs/boards/board11.json": {
+    "bytes": 3368121,
+    "sha256": "2d96d44223014a8911f49e9069c42b56fb6e919b19848a62c8100233aca6a700",
+    "binding": {
+      "repository": "NickNicky19/nicks-expert-nfl-picks",
+      "revision": "04257ea7c21f59db6bb47d39b59f6ce72d60d77c",
+      "path": "output/data/week.json"
+    }
+  },
+  "inputs/boards/board12.json": {
+    "bytes": 4418691,
+    "sha256": "2e2a0b478d9b9bf6a108765f5cb03b280ccf9caf396735a0439ee8b8a49e72bc",
+    "binding": {
+      "repository": "NickNicky19/nicks-expert-nfl-picks",
+      "revision": "6815eaa3e3b57eacc4833f43a5710c7bc09d49a5",
+      "path": "output/data/week.json"
+    }
+  },
+  "inputs/boards/morning.json": {
+    "bytes": 5355589,
+    "sha256": "8a7b7ace3ce0c74c244495e95248e7fabeaadecaebe650d0593f91f6afbf5970",
+    "binding": {
+      "repository": "NickNicky19/nicks-expert-nfl-picks",
+      "revision": "c218236cc3a5ddeeb449828f11ea382caa35db1e",
+      "path": "output/data/week.json"
+    }
+  },
+  "bindings/morning-ranking-pointer.json": {
+    "bytes": 474,
+    "sha256": "5bbf48974fc27e83a657752ba290acf31fb40c6a42f7753cab515e2c25a764f9",
+    "binding": {
+      "repository": "NickNicky19/nicks-expert-nfl-picks",
+      "revision": "c218236cc3a5ddeeb449828f11ea382caa35db1e",
+      "path": "output/data/weekly-selected-rankings.json"
+    }
+  },
+  "inputs/morning-ranking.json": {
+    "bytes": 11991,
+    "sha256": "c7a5143df790d767bcc23ea4b8e0ebce0d9245c861d836d5d03c6c80ae2a0d72",
+    "binding": {
+      "repository": "NickNicky19/nicks-expert-nfl-picks",
+      "revision": "c218236cc3a5ddeeb449828f11ea382caa35db1e",
+      "path": "output/data/weekly-selected-rankings/c7a5143df790d767bcc23ea4b8e0ebce0d9245c861d836d5d03c6c80ae2a0d72.json"
+    }
+  },
+  "inputs/boards/thursday.json": {
+    "bytes": 5344334,
+    "sha256": "9345e6c997a02cd4d190288b5b9eddfe69d0019fa3a8c3b643cceeacf62fef1c",
+    "binding": {
+      "repository": "NickNicky19/nicks-expert-nfl-picks",
+      "revision": "8534e47038645f9deb832c01528f2f48de4c3546",
+      "path": "output/data/week.json"
+    }
+  },
+  "bindings/thursday-ranking-pointer.json": {
+    "bytes": 474,
+    "sha256": "088d73d15ad6889f7a670677f2bb64a9798bd35bdd501c6468271a06e23be609",
+    "binding": {
+      "repository": "NickNicky19/nicks-expert-nfl-picks",
+      "revision": "8534e47038645f9deb832c01528f2f48de4c3546",
+      "path": "output/data/weekly-selected-rankings.json"
+    }
+  },
+  "inputs/thursday-ranking.json": {
+    "bytes": 11956,
+    "sha256": "43e4b221452080fc6ae0cbb0fcec6f12ab24d4481a29ad2ea4247b1dfd502f2f",
+    "binding": {
+      "repository": "NickNicky19/nicks-expert-nfl-picks",
+      "revision": "8534e47038645f9deb832c01528f2f48de4c3546",
+      "path": "output/data/weekly-selected-rankings/43e4b221452080fc6ae0cbb0fcec6f12ab24d4481a29ad2ea4247b1dfd502f2f.json"
+    }
+  },
+  "inputs/board-refs.json": {
+    "bytes": 1782,
+    "sha256": "534e739d522789d50cfeaf45906cac5d04a51a4e5e767b754983cacd612f08ca",
+    "binding": {
+      "repository": "NickNicky19/nicks-expert-nfl-picks",
+      "revision": "9e0168ea0676d77b6f355df995cec608d3a58a22",
+      "path": "reports/probability-first-website-v1/agreement-v1/RESULT_RECEIPT.json",
+      "field": "board_inputs"
+    }
+  },
+  "inputs/native/WEEKLY_SELECTIONS.csv": {
+    "bytes": 42879,
+    "sha256": "d5cdb882739a6a56d40d51f129b5d7d5c65136e76e7679882272d5f7d6ffff51",
+    "binding": {
+      "repository": "NickNicky19/nicks-expert-nfl-picks",
+      "revision": "13a63adf9630b4d0f4b83bdcbfcb061771a87861",
+      "path": "reports/matchup-strength-2026-w1-w12-v1/native/WEEKLY_SELECTIONS.csv"
+    }
+  },
+  "inputs/native/RESULTS.md": {
+    "bytes": 8876,
+    "sha256": "4e0f718743fcc5a598a1f87338c053fb5517e5b748f9816193f1bd52cebdc1f9",
+    "binding": {
+      "repository": "NickNicky19/nicks-expert-nfl-picks",
+      "revision": "13a63adf9630b4d0f4b83bdcbfcb061771a87861",
+      "path": "reports/matchup-strength-2026-w1-w12-v1/native/RESULTS.md"
+    }
+  },
+  "inputs/native/forecast-freeze.json": {
+    "bytes": 429,
+    "sha256": "61bf26e9018508d2c0c4b4c45b5fb202fc07c63fc0c2f519ffb54d692b34fd41",
+    "binding": {
+      "repository": "NickNicky19/nicks-expert-nfl-picks",
+      "revision": "13a63adf9630b4d0f4b83bdcbfcb061771a87861",
+      "path": "reports/matchup-strength-2026-w1-w12-v1/native/forecast-freeze.json"
+    }
+  },
+  "inputs/native/graded-cases.json.gz": {
+    "bytes": 2138109,
+    "sha256": "74bc2c517e4d6e78ebe658bd1d19e35d981a1c701aafa8e692edc8bdf5ab48fb",
+    "binding": {
+      "repository": "NickNicky19/nicks-expert-nfl-picks",
+      "revision": "13a63adf9630b4d0f4b83bdcbfcb061771a87861",
+      "path": "reports/matchup-strength-2026-w1-w12-v1/native/graded-cases.json.gz"
+    }
+  },
+  "inputs/native/SHA256SUMS": {
+    "bytes": 1174,
+    "sha256": "03c5940e835c813d119bc05e53752acaefb57ff104f344be87652c8f7f427178",
+    "binding": {
+      "repository": "NickNicky19/nicks-expert-nfl-picks",
+      "revision": "13a63adf9630b4d0f4b83bdcbfcb061771a87861",
+      "path": "reports/matchup-strength-2026-w1-w12-v1/native/SHA256SUMS"
+    }
+  },
+  "inputs/native/points.json.gz": {
+    "bytes": 1781241,
+    "sha256": "47310cd5db75a14eabb473567078863bdeef141e149c84c8be83fce77c615bbd",
+    "binding": {
+      "repository": "NickNicky19/nicks-expert-nfl-picks",
+      "revision": "13a63adf9630b4d0f4b83bdcbfcb061771a87861",
+      "path": "reports/matchup-strength-2026-w1-w12-v1/native/points.json.gz"
+    }
+  },
+  "inputs/native/BINDINGS.json": {
+    "bytes": 15115,
+    "sha256": "96f1c4522457f5304cec9f765c8525b7fc3ea1b17bac45a363cd026680cd1080",
+    "binding": {
+      "repository": "NickNicky19/nicks-expert-nfl-picks",
+      "revision": "13a63adf9630b4d0f4b83bdcbfcb061771a87861",
+      "path": "reports/matchup-strength-2026-w1-w12-v1/native/BINDINGS.json"
+    }
+  },
+  "inputs/native/ORDERED_MEMBERSHIPS.csv": {
+    "bytes": 393793,
+    "sha256": "6d29eca57f0b1eb84d249f3d7456baa7004300119b3b2c148dc3154637ed3b77",
+    "binding": {
+      "repository": "NickNicky19/nicks-expert-nfl-picks",
+      "revision": "13a63adf9630b4d0f4b83bdcbfcb061771a87861",
+      "path": "reports/matchup-strength-2026-w1-w12-v1/native/ORDERED_MEMBERSHIPS.csv"
+    }
+  },
+  "inputs/native/boards.json": {
+    "bytes": 53836,
+    "sha256": "475ef3da39697ef6a7e060c08821153c68bdd035a7df72969b8359d3b8025429",
+    "binding": {
+      "repository": "NickNicky19/nicks-expert-nfl-picks",
+      "revision": "13a63adf9630b4d0f4b83bdcbfcb061771a87861",
+      "path": "reports/matchup-strength-2026-w1-w12-v1/native/boards.json"
+    }
+  },
+  "website/ADOPTION.json": {
+    "bytes": 7054,
+    "sha256": "0ab591bbb7700da9b9163b54374afbc9b154f24f905f87efd84ebbfda4aed862",
+    "binding": {
+      "repository": "NickNicky19/nicks-expert-nfl-picks",
+      "revision": "9e0168ea0676d77b6f355df995cec608d3a58a22",
+      "path": "reports/probability-first-website-v1/agreement-v1/ADOPTION.json"
+    }
+  },
+  "website/FROZEN_LISTS.json": {
+    "bytes": 196604,
+    "sha256": "cb6de6e180bc13a36275644916ad970ebd059eca6ed24a8894e7b5860f9655c5",
+    "binding": {
+      "repository": "NickNicky19/nicks-expert-nfl-picks",
+      "revision": "9e0168ea0676d77b6f355df995cec608d3a58a22",
+      "path": "reports/probability-first-website-v1/agreement-v1/FROZEN_LISTS.json"
+    }
+  },
+  "website/POLICY_RESULTS.json": {
+    "bytes": 83605,
+    "sha256": "4dbcecddd3e92ac83e1b55b1648c375898238239f96da4b67c8562e76438b500",
+    "binding": {
+      "repository": "NickNicky19/nicks-expert-nfl-picks",
+      "revision": "9e0168ea0676d77b6f355df995cec608d3a58a22",
+      "path": "reports/probability-first-website-v1/agreement-v1/POLICY_RESULTS.json"
+    }
+  },
+  "website/POINT_AND_DIRECTION_RESULTS.json.gz": {
+    "bytes": 56417,
+    "sha256": "63cd5a534ab66063947e9db00ec44caded165f61787ee5e5032cd3dc50e32e50",
+    "binding": {
+      "repository": "NickNicky19/nicks-expert-nfl-picks",
+      "revision": "9e0168ea0676d77b6f355df995cec608d3a58a22",
+      "path": "reports/probability-first-website-v1/agreement-v1/POINT_AND_DIRECTION_RESULTS.json.gz"
+    }
+  },
+  "website/factor_view.py": {
+    "bytes": 5887,
+    "sha256": "0a4b337dd7067ee1035470525adbcf390e7c52b9b62221a556093b49c3a1c607",
+    "binding": {
+      "repository": "NickNicky19/nicks-expert-nfl-picks",
+      "revision": "9e0168ea0676d77b6f355df995cec608d3a58a22",
+      "path": "reports/probability-first-website-v1/agreement-v1/factor_view.py"
+    }
+  },
+  "website/verify_grades.py": {
+    "bytes": 11624,
+    "sha256": "a40e16950fa33ab3fb575b7eddbe6d96f66997ac02c359c7f24ff3c00f73b752",
+    "binding": {
+      "repository": "NickNicky19/nicks-expert-nfl-picks",
+      "revision": "9e0168ea0676d77b6f355df995cec608d3a58a22",
+      "path": "reports/probability-first-website-v1/agreement-v1/verify_grades.py"
+    }
+  },
+  "website/measure.py": {
+    "bytes": 8959,
+    "sha256": "27015ebf80708a84098d81c404f63019e403f7b3b6c8a09232b7e77401dfcd79",
+    "binding": {
+      "repository": "NickNicky19/nicks-expert-nfl-picks",
+      "revision": "9e0168ea0676d77b6f355df995cec608d3a58a22",
+      "path": "reports/probability-first-website-v1/agreement-v1/measure.py"
+    }
+  },
+  "website/selection.py": {
+    "bytes": 7484,
+    "sha256": "27fb0e469b2064517af8497ef7363041394c91e03549a2dfc83265000275cb1d",
+    "binding": {
+      "repository": "NickNicky19/nicks-expert-nfl-picks",
+      "revision": "9e0168ea0676d77b6f355df995cec608d3a58a22",
+      "path": "reports/probability-first-website-v1/agreement-v1/selection.py"
+    }
+  },
+  "website/README.md": {
+    "bytes": 11501,
+    "sha256": "32437e9e7b4a24620567af25fe540885d5fbcfdb0967ecd37902192d13219ac8",
+    "binding": {
+      "repository": "NickNicky19/nicks-expert-nfl-picks",
+      "revision": "9e0168ea0676d77b6f355df995cec608d3a58a22",
+      "path": "reports/probability-first-website-v1/agreement-v1/README.md"
+    }
+  },
+  "website/future_snapshot.py": {
+    "bytes": 2659,
+    "sha256": "e6d69582abcbd062140ff78e4730c572911c6a40313132daad3b41058ccbcb43",
+    "binding": {
+      "repository": "NickNicky19/nicks-expert-nfl-picks",
+      "revision": "9e0168ea0676d77b6f355df995cec608d3a58a22",
+      "path": "reports/probability-first-website-v1/agreement-v1/future_snapshot.py"
+    }
+  },
+  "website/RESULT_RECEIPT.json": {
+    "bytes": 6766,
+    "sha256": "303bbb00c0dafc758da570d55f11cc93341094dedae2a18c19018824321b7c12",
+    "binding": {
+      "repository": "NickNicky19/nicks-expert-nfl-picks",
+      "revision": "9e0168ea0676d77b6f355df995cec608d3a58a22",
+      "path": "reports/probability-first-website-v1/agreement-v1/RESULT_RECEIPT.json"
+    }
+  },
+  "registration/C_REGISTRATION.json": {
+    "bytes": 38183,
+    "sha256": "79cb2f6581d8954f370613703240ebaab1198e88f351b4dbf2d9eec732a9df67",
+    "binding": {
+      "repository": "NickNicky19/NFL-forecasting-NGS-C",
+      "revision": "9af2ed0aa32435368f3965680228f7d4278b7da1",
+      "path": "reports/abc-championship/weekly-forecast-20261201/cross-project-value-v1/REGISTRATION.json"
+    }
+  },
+  "inputs/corrected-grade-bindings-v1.zip": {
+    "bytes": 222141,
+    "sha256": "3b4aee9ab068c3ece96a05f3803f10eaf4a495710ee0e06419a470ce6c37907e",
+    "binding": {
+      "exchange_name": "corrected-grade-bindings-v1.zip",
+      "approved_private": true
+    }
+  },
+  "inputs/identity-bridge-v1.zip": {
+    "bytes": 60511,
+    "sha256": "f601730bbbb46902317cd2244aa20c05ba0b8e63ba2cf969bada09bdb3143703",
+    "binding": {
+      "exchange_name": "identity-bridge-v1.zip",
+      "approved_private": true
+    }
+  },
+  "inputs/website-grade-overlay-v1.zip": {
+    "bytes": 111751,
+    "sha256": "8d6d0a22f200ab53cd27e9339ab1bff7e392b9a89c157f5c251106c588ed5eb8",
+    "binding": {
+      "exchange_name": "website-grade-overlay-v1-8d6d0a22.zip",
+      "approved_private": true
+    }
+  },
+  "inputs/website-grade-overlay-v2.zip": {
+    "bytes": 112976,
+    "sha256": "00d41426b0ef3eb53bd8e6f88d9db1bd4d91517ef18a0529222c6f2f716d8736",
+    "binding": {
+      "exchange_name": "website-grade-overlay-v2-00d41426.zip",
+      "approved_private": true
+    }
+  },
+  "inputs/website-graded-policy-slots-v1.json.gz": {
+    "bytes": 15764,
+    "sha256": "7aa5697d704740f494d4f788b68789872da91bb9f4f3540e7d47e9351c57aa22",
+    "binding": {
+      "exchange_name": "website-agreement-graded-slots-v1-7aa5697d.json.gz",
+      "approved_private": true
+    }
+  },
+  "bindings/SOURCE_WITNESSES_V1.json": {
+    "bytes": 15485,
+    "sha256": "282be11973007156ac3b9be5efbb1cd26c9d501d1f2181eb824a8a70a3397b66",
+    "binding": {
+      "member": "SOURCE_WITNESSES.json",
+      "source": "inputs/website-grade-overlay-v1.zip"
+    }
+  },
+  "bindings/SOURCE_WITNESSES_V2.json": {
+    "bytes": 15485,
+    "sha256": "282be11973007156ac3b9be5efbb1cd26c9d501d1f2181eb824a8a70a3397b66",
+    "binding": {
+      "member": "SOURCE_WITNESSES.json",
+      "source": "inputs/website-grade-overlay-v2.zip"
+    }
+  }
+}

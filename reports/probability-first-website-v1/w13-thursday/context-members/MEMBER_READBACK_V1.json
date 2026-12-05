@@ -1,0 +1,806 @@
+{
+  "all_observed_bytes": 4276386,
+  "archive_bytes": 192103,
+  "archive_sha256": "58d22ae47ad045cbc4cc8ab4cff4a99020977b263a4b3a6eb3df867c66c2abf8",
+  "board_bytes": 5344334,
+  "board_generated": "2026-12-04T00:17:19.736339+00:00",
+  "board_persisted_not_after": "2026-12-04T00:17:44Z",
+  "board_ref": "8534e47038645f9deb832c01528f2f48de4c3546",
+  "board_sha256": "9345e6c997a02cd4d190288b5b9eddfe69d0019fa3a8c3b643cceeacf62fef1c",
+  "companion_points": 0,
+  "companions_observed": "2026-12-04T00:17:57.872067+00:00",
+  "context_materialized": "2026-12-04T00:17:57.726233+00:00",
+  "context_observation_end": "2026-12-04T00:17:57.722008+00:00",
+  "context_observation_start": "2026-12-04T00:17:55.065400+00:00",
+  "crc": "PASS",
+  "freshness_max_age_seconds": 21600,
+  "games": [
+    {
+      "away": "SF",
+      "board_player_rows": 57,
+      "board_restrictions": 18,
+      "dated_report_rows": 10,
+      "event_id": "401873095",
+      "event_source_observed": "2026-12-04T00:17:55.202341+00:00",
+      "event_specific_roof": "UNKNOWN",
+      "field_exposure": "UNKNOWN",
+      "home": "NYG",
+      "kickoff_utc": "2026-12-06T18:00Z",
+      "qb_relation_targets": 5,
+      "relation_facts": {
+        "own_player": 4,
+        "teammate": 34,
+        "teammate_quarterback": 6
+      },
+      "restriction_positions": {
+        "QB": 4,
+        "RB": 3,
+        "TE": 1,
+        "WR": 10
+      },
+      "source_reported_indoor": false,
+      "source_reported_neutral_site": false,
+      "venue": "MetLife Stadium",
+      "venue_id": "3839",
+      "weather": {
+        "grid_age_seconds_at_cutoff": 9498.0,
+        "grid_fields": {
+          "probabilityOfPrecipitation": {
+            "full_four_hour_window_with_values": true,
+            "intervals": 1
+          },
+          "quantitativePrecipitation": {
+            "full_four_hour_window_with_values": true,
+            "intervals": 1
+          },
+          "windGust": {
+            "full_four_hour_window_with_values": true,
+            "intervals": 1
+          }
+        },
+        "grid_observed": "2026-12-04T00:17:55.416747+00:00",
+        "grid_revision": "2026-12-03T22:06:42+00:00",
+        "hourly_age_seconds_at_cutoff": 9498.0,
+        "hourly_generation": "2026-12-04T00:17:19+00:00",
+        "hourly_observed": "2026-12-04T00:17:55.369387+00:00",
+        "hourly_periods": 4,
+        "hourly_revision": "2026-12-03T22:06:42+00:00",
+        "points_observed": "2026-12-04T00:17:55.333108+00:00",
+        "source_capture_complete": "2026-12-04T00:17:55.417107+00:00",
+        "source_sha256": {
+          "grid": "b99480f5423eb82e4f7d188516fb62958d8815f4f972f1eab3af810bb66b3dd0",
+          "hourly": "8f02e30c9b9be196ac37e0e71457558937d37a6196de2a5314b0150f8dd27e23",
+          "point": "3d50431f992f2523f3526c6744f2af8c9cdbd2a61dd45d08072a45fe99d3f26b"
+        },
+        "state_at_capture": "QUALIFIED_CONTEXT_ONLY",
+        "state_at_thursday_cutoff": "FRESH_CONTEXT_ONLY"
+      }
+    },
+    {
+      "away": "KC",
+      "board_player_rows": 57,
+      "board_restrictions": 16,
+      "dated_report_rows": 4,
+      "event_id": "401873096",
+      "event_source_observed": "2026-12-04T00:17:55.202341+00:00",
+      "event_specific_roof": "UNKNOWN",
+      "field_exposure": "UNKNOWN",
+      "home": "LAR",
+      "kickoff_utc": "2026-12-04T01:15Z",
+      "qb_relation_targets": 3,
+      "relation_facts": {
+        "teammate": 25
+      },
+      "restriction_positions": {
+        "K": 2,
+        "RB": 3,
+        "TE": 4,
+        "WR": 7
+      },
+      "source_reported_indoor": false,
+      "source_reported_neutral_site": false,
+      "venue": "SoFi Stadium",
+      "venue_id": "7065",
+      "weather": {
+        "grid_age_seconds_at_cutoff": 14897.0,
+        "grid_fields": {
+          "probabilityOfPrecipitation": {
+            "full_four_hour_window_with_values": true,
+            "intervals": 1
+          },
+          "quantitativePrecipitation": {
+            "full_four_hour_window_with_values": true,
+            "intervals": 1
+          },
+          "windGust": {
+            "full_four_hour_window_with_values": true,
+            "intervals": 2
+          }
+        },
+        "grid_observed": "2026-12-04T00:17:55.467581+00:00",
+        "grid_revision": "2026-12-03T20:36:43+00:00",
+        "hourly_age_seconds_at_cutoff": 14897.0,
+        "hourly_generation": "2026-12-03T23:00:52+00:00",
+        "hourly_observed": "2026-12-04T00:17:55.442795+00:00",
+        "hourly_periods": 5,
+        "hourly_revision": "2026-12-03T20:36:43+00:00",
+        "points_observed": "2026-12-04T00:17:55.432810+00:00",
+        "source_capture_complete": "2026-12-04T00:17:55.467979+00:00",
+        "source_sha256": {
+          "grid": "ee7c7507e51a1115338fc8bbb03d184e182c4ed779f0d0cb3a6aaf61c68efd47",
+          "hourly": "97dffa2082c7a0fce4396ad2db6b73b0d9fa5d799765efacfd2e5f00c9c1402b",
+          "point": "1e28132541867d5fc2c4a1cbda6fb66be4ba225b4c63cc6c15077413f80fc52b"
+        },
+        "state_at_capture": "QUALIFIED_CONTEXT_ONLY",
+        "state_at_thursday_cutoff": "FRESH_CONTEXT_ONLY"
+      }
+    },
+    {
+      "away": "CIN",
+      "board_player_rows": 46,
+      "board_restrictions": 10,
+      "dated_report_rows": 7,
+      "event_id": "401873097",
+      "event_source_observed": "2026-12-04T00:17:55.202341+00:00",
+      "event_specific_roof": "UNKNOWN",
+      "field_exposure": "UNKNOWN",
+      "home": "CLE",
+      "kickoff_utc": "2026-12-06T18:00Z",
+      "qb_relation_targets": 3,
+      "relation_facts": {
+        "own_player": 1,
+        "teammate": 15,
+        "teammate_quarterback": 1
+      },
+      "restriction_positions": {
+        "QB": 1,
+        "TE": 4,
+        "WR": 5
+      },
+      "source_reported_indoor": false,
+      "source_reported_neutral_site": false,
+      "venue": "Huntington Bank Field",
+      "venue_id": "3679",
+      "weather": {
+        "reason": "NO_UNIQUE_VENUE_COORDINATE_ROW",
+        "state_at_capture": "UNSUPPORTED",
+        "state_at_thursday_cutoff": "UNSUPPORTED"
+      }
+    },
+    {
+      "away": "DET",
+      "board_player_rows": 49,
+      "board_restrictions": 7,
+      "dated_report_rows": 3,
+      "event_id": "401873098",
+      "event_source_observed": "2026-12-04T00:17:55.202341+00:00",
+      "event_specific_roof": "UNKNOWN",
+      "field_exposure": "UNKNOWN",
+      "home": "ATL",
+      "kickoff_utc": "2026-12-06T18:00Z",
+      "qb_relation_targets": 3,
+      "relation_facts": {
+        "teammate": 11
+      },
+      "restriction_positions": {
+        "RB": 3,
+        "WR": 4
+      },
+      "source_reported_indoor": true,
+      "source_reported_neutral_site": false,
+      "venue": "Mercedes-Benz Stadium",
+      "venue_id": "5348",
+      "weather": {
+        "grid_age_seconds_at_cutoff": 6804.0,
+        "grid_fields": {
+          "probabilityOfPrecipitation": {
+            "full_four_hour_window_with_values": true,
+            "intervals": 1
+          },
+          "quantitativePrecipitation": {
+            "full_four_hour_window_with_values": true,
+            "intervals": 1
+          },
+          "windGust": {
+            "full_four_hour_window_with_values": true,
+            "intervals": 2
+          }
+        },
+        "grid_observed": "2026-12-04T00:17:55.551747+00:00",
+        "grid_revision": "2026-12-03T22:51:36+00:00",
+        "hourly_age_seconds_at_cutoff": 6804.0,
+        "hourly_generation": "2026-12-04T00:17:19+00:00",
+        "hourly_observed": "2026-12-04T00:17:55.525809+00:00",
+        "hourly_periods": 4,
+        "hourly_revision": "2026-12-03T22:51:36+00:00",
+        "points_observed": "2026-12-04T00:17:55.502489+00:00",
+        "source_capture_complete": "2026-12-04T00:17:55.552114+00:00",
+        "source_sha256": {
+          "grid": "9f43bde51a4da2bb109ed124ebc89d0eddb160d78aefdd66e234542708ed5ecb",
+          "hourly": "ff0e7a9ef309dd43c17e7edd12dc38d86f72540c268aa50ae295e31507268482",
+          "point": "00181c7b36873a6534a6477796073bd2e32c2a96144b8757b8112d9a84ed4a12"
+        },
+        "state_at_capture": "QUALIFIED_CONTEXT_ONLY",
+        "state_at_thursday_cutoff": "FRESH_CONTEXT_ONLY"
+      }
+    },
+    {
+      "away": "GB",
+      "board_player_rows": 58,
+      "board_restrictions": 15,
+      "dated_report_rows": 7,
+      "event_id": "401873099",
+      "event_source_observed": "2026-12-04T00:17:55.202341+00:00",
+      "event_specific_roof": "UNKNOWN",
+      "field_exposure": "UNKNOWN",
+      "home": "NO",
+      "kickoff_utc": "2026-12-06T18:00Z",
+      "qb_relation_targets": 3,
+      "relation_facts": {
+        "own_player": 1,
+        "teammate": 20,
+        "teammate_quarterback": 1
+      },
+      "restriction_positions": {
+        "QB": 1,
+        "RB": 2,
+        "TE": 8,
+        "WR": 4
+      },
+      "source_reported_indoor": true,
+      "source_reported_neutral_site": false,
+      "venue": "Caesars Superdome",
+      "venue_id": "3493",
+      "weather": {
+        "reason": "NO_UNIQUE_VENUE_COORDINATE_ROW",
+        "state_at_capture": "UNSUPPORTED",
+        "state_at_thursday_cutoff": "UNSUPPORTED"
+      }
+    },
+    {
+      "away": "JAX",
+      "board_player_rows": 52,
+      "board_restrictions": 11,
+      "dated_report_rows": 7,
+      "event_id": "401873100",
+      "event_source_observed": "2026-12-04T00:17:55.202341+00:00",
+      "event_specific_roof": "UNKNOWN",
+      "field_exposure": "UNKNOWN",
+      "home": "CHI",
+      "kickoff_utc": "2026-12-06T18:00Z",
+      "qb_relation_targets": 4,
+      "relation_facts": {
+        "teammate": 23
+      },
+      "restriction_positions": {
+        "RB": 3,
+        "TE": 6,
+        "WR": 2
+      },
+      "source_reported_indoor": false,
+      "source_reported_neutral_site": false,
+      "venue": "Soldier Field",
+      "venue_id": "3933",
+      "weather": {
+        "grid_age_seconds_at_cutoff": 14641.0,
+        "grid_fields": {
+          "probabilityOfPrecipitation": {
+            "full_four_hour_window_with_values": true,
+            "intervals": 1
+          },
+          "quantitativePrecipitation": {
+            "full_four_hour_window_with_values": true,
+            "intervals": 1
+          },
+          "windGust": {
+            "full_four_hour_window_with_values": true,
+            "intervals": 4
+          }
+        },
+        "grid_observed": "2026-12-04T00:17:55.783253+00:00",
+        "grid_revision": "2026-12-03T20:40:59+00:00",
+        "hourly_age_seconds_at_cutoff": 14641.0,
+        "hourly_generation": "2026-12-03T23:30:26+00:00",
+        "hourly_observed": "2026-12-04T00:17:55.585862+00:00",
+        "hourly_periods": 4,
+        "hourly_revision": "2026-12-03T20:40:59+00:00",
+        "points_observed": "2026-12-04T00:17:55.562976+00:00",
+        "source_capture_complete": "2026-12-04T00:17:55.783720+00:00",
+        "source_sha256": {
+          "grid": "02dbb833894c4bb422ffcc5cbeeebd6ba3491247a2453d929b03a707b52dd10e",
+          "hourly": "98d61d1bc3b1a89d33fd557730fe4655cb7bd2e8ac10a9ce1f79a4f5e816cc8a",
+          "point": "5eae859a481442c49601ad604d7f2319b65a2915846bc744a7f0011f8c63c9ce"
+        },
+        "state_at_capture": "QUALIFIED_CONTEXT_ONLY",
+        "state_at_thursday_cutoff": "FRESH_CONTEXT_ONLY"
+      }
+    },
+    {
+      "away": "LAC",
+      "board_player_rows": 48,
+      "board_restrictions": 9,
+      "dated_report_rows": 9,
+      "event_id": "401873101",
+      "event_source_observed": "2026-12-04T00:17:55.202341+00:00",
+      "event_specific_roof": "UNKNOWN",
+      "field_exposure": "UNKNOWN",
+      "home": "TB",
+      "kickoff_utc": "2026-12-06T18:00Z",
+      "qb_relation_targets": 4,
+      "relation_facts": {
+        "own_player": 1,
+        "teammate": 16,
+        "teammate_quarterback": 1
+      },
+      "restriction_positions": {
+        "QB": 1,
+        "RB": 3,
+        "TE": 1,
+        "WR": 4
+      },
+      "source_reported_indoor": false,
+      "source_reported_neutral_site": false,
+      "venue": "Raymond James Stadium",
+      "venue_id": "3886",
+      "weather": {
+        "grid_age_seconds_at_cutoff": 2582.0,
+        "grid_fields": {
+          "probabilityOfPrecipitation": {
+            "full_four_hour_window_with_values": true,
+            "intervals": 1
+          },
+          "quantitativePrecipitation": {
+            "full_four_hour_window_with_values": true,
+            "intervals": 1
+          },
+          "windGust": {
+            "full_four_hour_window_with_values": true,
+            "intervals": 3
+          }
+        },
+        "grid_observed": "2026-12-04T00:17:56.331270+00:00",
+        "grid_revision": "2026-12-04T00:01:58+00:00",
+        "hourly_age_seconds_at_cutoff": 2582.0,
+        "hourly_generation": "2026-12-04T00:17:56+00:00",
+        "hourly_observed": "2026-12-04T00:17:56.151773+00:00",
+        "hourly_periods": 4,
+        "hourly_revision": "2026-12-04T00:01:58+00:00",
+        "points_observed": "2026-12-04T00:17:55.910268+00:00",
+        "source_capture_complete": "2026-12-04T00:17:56.331781+00:00",
+        "source_sha256": {
+          "grid": "eb9e2bb99793af0bf41428ed1ef017e7eb028c6ea79c884a8cc2cd8c00b6a554",
+          "hourly": "881f25d25fe57be5710d5152d50fc1725b85946bc74801de5d75229d1dcf7a29",
+          "point": "2a2758cf17f3e83cffd83b85f648d2ab834958941289ef15fdf589a59eac916e"
+        },
+        "state_at_capture": "QUALIFIED_CONTEXT_ONLY",
+        "state_at_thursday_cutoff": "FRESH_CONTEXT_ONLY"
+      }
+    },
+    {
+      "away": "WAS",
+      "board_player_rows": 55,
+      "board_restrictions": 13,
+      "dated_report_rows": 7,
+      "event_id": "401873102",
+      "event_source_observed": "2026-12-04T00:17:55.202341+00:00",
+      "event_specific_roof": "UNKNOWN",
+      "field_exposure": "UNKNOWN",
+      "home": "TEN",
+      "kickoff_utc": "2026-12-06T18:00Z",
+      "qb_relation_targets": 3,
+      "relation_facts": {
+        "teammate": 21
+      },
+      "restriction_positions": {
+        "RB": 3,
+        "TE": 1,
+        "WR": 9
+      },
+      "source_reported_indoor": false,
+      "source_reported_neutral_site": false,
+      "venue": "Nissan Stadium",
+      "venue_id": "3810",
+      "weather": {
+        "grid_age_seconds_at_cutoff": 22158.0,
+        "grid_fields": {
+          "probabilityOfPrecipitation": {
+            "full_four_hour_window_with_values": true,
+            "intervals": 1
+          },
+          "quantitativePrecipitation": {
+            "full_four_hour_window_with_values": true,
+            "intervals": 1
+          },
+          "windGust": {
+            "full_four_hour_window_with_values": true,
+            "intervals": 3
+          }
+        },
+        "grid_observed": "2026-12-04T00:17:56.411250+00:00",
+        "grid_revision": "2026-12-03T18:35:42+00:00",
+        "hourly_age_seconds_at_cutoff": 22158.0,
+        "hourly_generation": "2026-12-03T23:54:43+00:00",
+        "hourly_observed": "2026-12-04T00:17:56.374813+00:00",
+        "hourly_periods": 4,
+        "hourly_revision": "2026-12-03T18:35:42+00:00",
+        "points_observed": "2026-12-04T00:17:56.355896+00:00",
+        "source_capture_complete": "2026-12-04T00:17:56.411595+00:00",
+        "source_sha256": {
+          "grid": "ffed2e088714c71e4d5f4e9767a3628cd22593dc274295ffb8a18883f883a179",
+          "hourly": "d67fa6f9ab3fd64e7d011c4ff06c11a889456eb6ac5cce64d449b8fda6cb409f",
+          "point": "b24a8ffbdcb226b5b7ab5566658ccdb2493420b9d2352ba6039eab86545d492a"
+        },
+        "state_at_capture": "QUALIFIED_CONTEXT_ONLY",
+        "state_at_thursday_cutoff": "STALE_CONTEXT_ONLY"
+      }
+    },
+    {
+      "away": "MIA",
+      "board_player_rows": 53,
+      "board_restrictions": 8,
+      "dated_report_rows": 6,
+      "event_id": "401873103",
+      "event_source_observed": "2026-12-04T00:17:55.202341+00:00",
+      "event_specific_roof": "UNKNOWN",
+      "field_exposure": "UNKNOWN",
+      "home": "DEN",
+      "kickoff_utc": "2026-12-06T21:05Z",
+      "qb_relation_targets": 3,
+      "relation_facts": {
+        "own_player": 1,
+        "teammate": 12,
+        "teammate_quarterback": 1
+      },
+      "restriction_positions": {
+        "QB": 1,
+        "RB": 2,
+        "TE": 3,
+        "WR": 2
+      },
+      "source_reported_indoor": false,
+      "source_reported_neutral_site": false,
+      "venue": "Empower Field at Mile High",
+      "venue_id": "3937",
+      "weather": {
+        "grid_age_seconds_at_cutoff": 20951.0,
+        "grid_fields": {
+          "probabilityOfPrecipitation": {
+            "full_four_hour_window_with_values": true,
+            "intervals": 2
+          },
+          "quantitativePrecipitation": {
+            "full_four_hour_window_with_values": true,
+            "intervals": 2
+          },
+          "windGust": {
+            "full_four_hour_window_with_values": true,
+            "intervals": 4
+          }
+        },
+        "grid_observed": "2026-12-04T00:17:56.875236+00:00",
+        "grid_revision": "2026-12-03T18:55:49+00:00",
+        "hourly_age_seconds_at_cutoff": 20951.0,
+        "hourly_generation": "2026-12-04T00:17:56+00:00",
+        "hourly_observed": "2026-12-04T00:17:56.719661+00:00",
+        "hourly_periods": 5,
+        "hourly_revision": "2026-12-03T18:55:49+00:00",
+        "points_observed": "2026-12-04T00:17:56.437337+00:00",
+        "source_capture_complete": "2026-12-04T00:17:56.875721+00:00",
+        "source_sha256": {
+          "grid": "66ebb8d5f53ba3900e329b9442d29755bcd42e59fa93ec15c01dd08babfc47bf",
+          "hourly": "cc7cb9eafdc18ea10ab62ec2e872a0b6a136ac7b19269665e71d4c084a99b03a",
+          "point": "c9ea4573f61a03bc465c896834d5c485ee410a509e70c616877c23d7d01d6466"
+        },
+        "state_at_capture": "QUALIFIED_CONTEXT_ONLY",
+        "state_at_thursday_cutoff": "FRESH_CONTEXT_ONLY"
+      }
+    },
+    {
+      "away": "PHI",
+      "board_player_rows": 58,
+      "board_restrictions": 18,
+      "dated_report_rows": 7,
+      "event_id": "401873104",
+      "event_source_observed": "2026-12-04T00:17:55.202341+00:00",
+      "event_specific_roof": "UNKNOWN",
+      "field_exposure": "UNKNOWN",
+      "home": "ARI",
+      "kickoff_utc": "2026-12-06T21:05Z",
+      "qb_relation_targets": 6,
+      "relation_facts": {
+        "own_player": 2,
+        "teammate": 48,
+        "teammate_quarterback": 4
+      },
+      "restriction_positions": {
+        "QB": 2,
+        "RB": 7,
+        "TE": 2,
+        "WR": 7
+      },
+      "source_reported_indoor": true,
+      "source_reported_neutral_site": false,
+      "venue": "State Farm Stadium",
+      "venue_id": "3970",
+      "weather": {
+        "grid_age_seconds_at_cutoff": 6488.0,
+        "grid_fields": {
+          "probabilityOfPrecipitation": {
+            "full_four_hour_window_with_values": true,
+            "intervals": 1
+          },
+          "quantitativePrecipitation": {
+            "full_four_hour_window_with_values": true,
+            "intervals": 2
+          },
+          "windGust": {
+            "full_four_hour_window_with_values": true,
+            "intervals": 2
+          }
+        },
+        "grid_observed": "2026-12-04T00:17:57.133000+00:00",
+        "grid_revision": "2026-12-03T22:56:52+00:00",
+        "hourly_age_seconds_at_cutoff": 6488.0,
+        "hourly_generation": "2026-12-04T00:00:28+00:00",
+        "hourly_observed": "2026-12-04T00:17:56.938720+00:00",
+        "hourly_periods": 5,
+        "hourly_revision": "2026-12-03T22:56:52+00:00",
+        "points_observed": "2026-12-04T00:17:56.904157+00:00",
+        "source_capture_complete": "2026-12-04T00:17:57.133580+00:00",
+        "source_sha256": {
+          "grid": "3a5d59deae2a7677b5fdf6f252313e9a85ec893f2d05019735bdc699c826638b",
+          "hourly": "514c270e89a61c2fe4b7821eec1c8f5a9aa59a0d73821df533b771bc25653510",
+          "point": "f2afae6ee18b0a3ca73fcadc3b7e3b45849af7062b4e590b34ef23fafc9a3192"
+        },
+        "state_at_capture": "QUALIFIED_CONTEXT_ONLY",
+        "state_at_thursday_cutoff": "FRESH_CONTEXT_ONLY"
+      }
+    },
+    {
+      "away": "BUF",
+      "board_player_rows": 49,
+      "board_restrictions": 10,
+      "dated_report_rows": 8,
+      "event_id": "401873105",
+      "event_source_observed": "2026-12-04T00:17:55.202341+00:00",
+      "event_specific_roof": "UNKNOWN",
+      "field_exposure": "UNKNOWN",
+      "home": "NE",
+      "kickoff_utc": "2026-12-06T21:25Z",
+      "qb_relation_targets": 4,
+      "relation_facts": {
+        "own_player": 1,
+        "teammate": 18,
+        "teammate_quarterback": 1
+      },
+      "restriction_positions": {
+        "QB": 1,
+        "RB": 4,
+        "TE": 1,
+        "WR": 4
+      },
+      "source_reported_indoor": false,
+      "source_reported_neutral_site": false,
+      "venue": "Gillette Stadium",
+      "venue_id": "3738",
+      "weather": {
+        "grid_age_seconds_at_cutoff": 12632.0,
+        "grid_fields": {
+          "probabilityOfPrecipitation": {
+            "full_four_hour_window_with_values": true,
+            "intervals": 3
+          },
+          "quantitativePrecipitation": {
+            "full_four_hour_window_with_values": true,
+            "intervals": 5
+          },
+          "windGust": {
+            "full_four_hour_window_with_values": true,
+            "intervals": 3
+          }
+        },
+        "grid_observed": "2026-12-04T00:17:57.281869+00:00",
+        "grid_revision": "2026-12-03T21:14:28+00:00",
+        "hourly_age_seconds_at_cutoff": 12632.0,
+        "hourly_generation": "2026-12-03T23:19:13+00:00",
+        "hourly_observed": "2026-12-04T00:17:57.193838+00:00",
+        "hourly_periods": 5,
+        "hourly_revision": "2026-12-03T21:14:28+00:00",
+        "points_observed": "2026-12-04T00:17:57.166093+00:00",
+        "source_capture_complete": "2026-12-04T00:17:57.282353+00:00",
+        "source_sha256": {
+          "grid": "ec154b88fc2ecf4802d2605f2625592ecf678a11967eb0ac3aee93422117dc4d",
+          "hourly": "bf4322bc3fc8fb95e9055df40a12bed4b695a1ce4cc9b9794e413a3c66af1211",
+          "point": "60c03a806aa35aa3b477e6fe5acbb8c567cb089009ebb7616ef51cb4f40fa199"
+        },
+        "state_at_capture": "QUALIFIED_CONTEXT_ONLY",
+        "state_at_thursday_cutoff": "FRESH_CONTEXT_ONLY"
+      }
+    },
+    {
+      "away": "CAR",
+      "board_player_rows": 54,
+      "board_restrictions": 9,
+      "dated_report_rows": 5,
+      "event_id": "401873106",
+      "event_source_observed": "2026-12-04T00:17:55.202341+00:00",
+      "event_specific_roof": "UNKNOWN",
+      "field_exposure": "UNKNOWN",
+      "home": "MIN",
+      "kickoff_utc": "2026-12-06T21:25Z",
+      "qb_relation_targets": 5,
+      "relation_facts": {
+        "teammate": 23
+      },
+      "restriction_positions": {
+        "RB": 1,
+        "TE": 3,
+        "WR": 5
+      },
+      "source_reported_indoor": true,
+      "source_reported_neutral_site": false,
+      "venue": "U.S. Bank Stadium",
+      "venue_id": "5239",
+      "weather": {
+        "grid_age_seconds_at_cutoff": 9505.0,
+        "grid_fields": {
+          "probabilityOfPrecipitation": {
+            "full_four_hour_window_with_values": true,
+            "intervals": 2
+          },
+          "quantitativePrecipitation": {
+            "full_four_hour_window_with_values": true,
+            "intervals": 2
+          },
+          "windGust": {
+            "full_four_hour_window_with_values": true,
+            "intervals": 4
+          }
+        },
+        "grid_observed": "2026-12-04T00:17:57.717909+00:00",
+        "grid_revision": "2026-12-03T22:06:35+00:00",
+        "hourly_age_seconds_at_cutoff": 9505.0,
+        "hourly_generation": "2026-12-04T00:17:57+00:00",
+        "hourly_observed": "2026-12-04T00:17:57.551787+00:00",
+        "hourly_periods": 5,
+        "hourly_revision": "2026-12-03T22:06:35+00:00",
+        "points_observed": "2026-12-04T00:17:57.310055+00:00",
+        "source_capture_complete": "2026-12-04T00:17:57.718360+00:00",
+        "source_sha256": {
+          "grid": "cb1d4ed9856417c25b6a9eb615f5e5fb02295e7e895cfc4ac385cfaa86d085ac",
+          "hourly": "e45411bc1da11b8d7d20551685d223dbb0094a8800136ffd41727ba7b8ac66ea",
+          "point": "c2a4cd6484b76a5fd1f76d9c9931799f2395d1e77205eb170bd9a0815a139b14"
+        },
+        "state_at_capture": "QUALIFIED_CONTEXT_ONLY",
+        "state_at_thursday_cutoff": "FRESH_CONTEXT_ONLY"
+      }
+    },
+    {
+      "away": "HOU",
+      "board_player_rows": 52,
+      "board_restrictions": 14,
+      "dated_report_rows": 8,
+      "event_id": "401873107",
+      "event_source_observed": "2026-12-04T00:17:55.202341+00:00",
+      "event_specific_roof": "UNKNOWN",
+      "field_exposure": "UNKNOWN",
+      "home": "PIT",
+      "kickoff_utc": "2026-12-07T01:20Z",
+      "qb_relation_targets": 2,
+      "relation_facts": {
+        "teammate": 14
+      },
+      "restriction_positions": {
+        "RB": 4,
+        "TE": 2,
+        "WR": 8
+      },
+      "source_reported_indoor": false,
+      "source_reported_neutral_site": false,
+      "venue": "Acrisure Stadium",
+      "venue_id": "3752",
+      "weather": {
+        "reason": "NO_UNIQUE_VENUE_COORDINATE_ROW",
+        "state_at_capture": "UNSUPPORTED",
+        "state_at_thursday_cutoff": "UNSUPPORTED"
+      }
+    },
+    {
+      "away": "DAL",
+      "board_player_rows": 52,
+      "board_restrictions": 14,
+      "dated_report_rows": 6,
+      "event_id": "401873108",
+      "event_source_observed": "2026-12-04T00:17:55.202341+00:00",
+      "event_specific_roof": "UNKNOWN",
+      "field_exposure": "UNKNOWN",
+      "home": "SEA",
+      "kickoff_utc": "2026-12-08T01:15Z",
+      "qb_relation_targets": 3,
+      "relation_facts": {
+        "own_player": 1,
+        "teammate": 20,
+        "teammate_quarterback": 1
+      },
+      "restriction_positions": {
+        "QB": 1,
+        "RB": 6,
+        "TE": 3,
+        "WR": 4
+      },
+      "source_reported_indoor": false,
+      "source_reported_neutral_site": false,
+      "venue": "Lumen Field",
+      "venue_id": "3673",
+      "weather": {
+        "reason": "NO_UNIQUE_VENUE_COORDINATE_ROW",
+        "state_at_capture": "UNSUPPORTED",
+        "state_at_thursday_cutoff": "UNSUPPORTED"
+      }
+    }
+  ],
+  "github_artifact_created_utc": "2026-12-04T00:17:58Z",
+  "github_artifact_persisted_not_after": "2026-12-04T00:17:59+00:00",
+  "nws_bodies_reopened": 30,
+  "nws_bytes": 4018695,
+  "opportunity_points": 0,
+  "original_capture_cpu_seconds": 0.306945773,
+  "original_capture_elapsed_seconds": 2.660844,
+  "original_opportunity_origin": {
+    "capture_scope": "LATE_ORIGIN_CONTEXT_ONLY",
+    "cutoff": "2026-12-02T14:30:00+00:00",
+    "deadline": "2026-12-02T16:00:00+00:00",
+    "track": "OUTSIDE_REGISTERED_FORECAST_ORIGIN"
+  },
+  "other_sources_receipt_only": [
+    {
+      "captured_at": "2026-12-04T00:17:55.202341+00:00",
+      "sha256": "c6f355712529ba2c3f026aa46de21a685c26d58385503dab19bdea04b7fc86ff",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?seasontype=2&week=13&dates=2026"
+    },
+    {
+      "captured_at": "2026-12-04T00:17:55.289140+00:00",
+      "sha256": "785f5a9dc3cd4602ba28771f1e30011909d4b98509478eecf6012cd6ac877e64",
+      "url": "https://raw.githubusercontent.com/ThompsonJamesBliss/WeatherData/master/data/stadium_coordinates.csv"
+    }
+  ],
+  "producer_coverage": {
+    "captured": 14,
+    "event": {
+      "QUALIFIED_EVENT_FIELDS": 14
+    },
+    "expected": 14,
+    "personnel": "Board-reported restrictions for the listed positions; complete team, offensive-line and defensive availability unknown",
+    "restriction_rows_by_position": {
+      "K": 2,
+      "QB": 12,
+      "RB": 44,
+      "TE": 39,
+      "WR": 75
+    },
+    "weather": {
+      "MISSING": 0,
+      "PARTIAL": 0,
+      "QUALIFIED_CONTEXT_ONLY": 10,
+      "STALE": 0,
+      "UNSUPPORTED": 4
+    }
+  },
+  "qb_relation_facts": {
+    "own_player": 12,
+    "teammate": 300,
+    "teammate_quarterback": 16
+  },
+  "qb_relation_targets": 51,
+  "restrictions": 172,
+  "selection_status": "NO_QUALIFIED_FULL_PRE_SLATE_PACKET",
+  "thursday_cutoff": "2026-12-04T00:45:00+00:00",
+  "thursday_weather": {
+    "FRESH_CONTEXT_ONLY": 9,
+    "STALE_CONTEXT_ONLY": 1,
+    "UNSUPPORTED": 4
+  },
+  "undated_restrictions": 78,
+  "version": "WEBSITE-W13-CONTEXT-MEMBER-CHECK-v1",
+  "zip_members": 35
+}
