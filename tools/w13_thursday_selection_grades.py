@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 import subprocess
 
+from classic_failure_v1 import immutable as install_immutable
 import weekly_comparison_v1 as weekly
 
 REVISION = "8534e47038645f9deb832c01528f2f48de4c3546"
@@ -97,8 +98,11 @@ def append(root="."):
                              native_stats_path=stats_path, native_stats_sha256=weekly.sha(stats_body),
                              grader_code_sha256=weekly.sha(Path(weekly.grade.__file__).read_bytes()))
     path = OUTPUT + "/GRADE-" + weekly.digest(result) + ".json"
-    weekly.immutable(root, path, result)
-    return dict(path=path, state="APPENDED_OR_REOPENED_IDENTICAL", sha256=weekly.digest(result))
+    target = weekly.safe_path(root, path)
+    body = weekly.canonical(result)
+    install_immutable(target, body)
+    weekly.require(target.read_bytes() == body, "THURSDAY_GRADE_READBACK")
+    return dict(path=path, state="APPENDED_OR_REOPENED_IDENTICAL", sha256=weekly.sha(body))
 
 
 if __name__ == "__main__":
