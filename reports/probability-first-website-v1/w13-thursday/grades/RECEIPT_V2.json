@@ -1,0 +1,88 @@
+{
+  "version": "THU-W13-WEBSITE-20261205-v2",
+  "origin": "ABC-COMMON-W13-20261204T004500Z-v1",
+  "grade_revision": "THU-STATISTICAL-20261205-v2",
+  "forecast_revisions": {
+    "website": "8534e47038645f9deb832c01528f2f48de4c3546",
+    "C": "fdfc8aebba9ff7f444c50b18ab47cba72f10f865",
+    "C_query": "61838aa3a9499886ee7522c76525c327babb8f12"
+  },
+  "grading_input_revision": "d4b0aa80acc2bf6e18baae929434bf7d23f01707",
+  "decision_time_context": "Postgame statistical grades. No new input eligibility or feature admission.",
+  "original_manifest": {
+    "query_SHA256": "c8cf2a18bd8da545f8457bf6f4ed9629dc190923366a809f6ce4a01d78093752",
+    "selection_SHA256": "060f621e3a5c500d1cb05a649bae68ccb993d0a81d37b69b1cde7af5e5c8a3f7",
+    "query_records": 145,
+    "input_available_not_after_utc": "2026-12-04T00:17:21.603544Z"
+  },
+  "source_observation_range_utc": [
+    "2026-12-05T03:09:28.318958+00:00",
+    "2026-12-05T03:17:04.070142+00:00"
+  ],
+  "account": {
+    "authority": "Website existing original statistical grading/reporting; no scientific fit or extra allocation",
+    "source_lock_logical_bodies": 21,
+    "source_lock_bytes": 14996044,
+    "discovery": "Two source-discovery searches, one official team game-center document (427090 bytes) and one Rams page HTTP 404; unused for grading. No NFL gamebook body acquired or redistributed.",
+    "metering": "Measured canonical/extraction replay below. Earlier code preparation, independent QA, discovery, connector and assistant elapsed/CPU overhead not fully metered. No forecast run or model fit.",
+    "validation": {
+      "native_grader_version": "statistical-presence-verified-int-v7-20261112",
+      "native_points_known": 52,
+      "native_event_probabilities_known": 1,
+      "full_member_extraction_readback": "PASS",
+      "v1_and_v2_frozen_forecast_and_grade_conservation": "PASS",
+      "native_MAE_by_category": "PASS",
+      "verification_cpu_seconds": 0.9159009930000002,
+      "verification_wall_seconds": 0.9184660770000619,
+      "verification_max_rss_kib": 75692
+    },
+    "admission_disposition": "16 missing field values qualified in v1; seven confirmed reserve cases supply 15 statistical DNP. v2 adds 12 numeric explicit-zero observations, two resolved TD-probability outcomes and one explicit DNP. Zero added to production features."
+  },
+  "normalized_private_exchange": {
+    "SHA256": "effb984f27474cc37581c01bd0a3bba511d9825a9d5d16780ae8d7f38c43fcb8",
+    "bytes": 45738,
+    "members": 11,
+    "created_utc": "2026-12-05T03:19:28.859Z",
+    "verification": "Returned Drive file bytes matched local archive SHA and every member passed CRC; publishing owner readback. B/C readback of these new grades remains separate.",
+    "route": "Existing private owner exchange"
+  },
+  "independent_check": "Website independent QA agent compared all 145 identities, v1/v2 DNP and event outcomes, all C originals/shared means and 12 external C thresholds. B earlier verified original C numerical reproduction. B/C review of the new outcome grades not asserted.",
+  "files": {
+    "C_SCIENTIFIC_ORIGINAL_V1.json": {
+      "bytes": 15415,
+      "sha256": "7896a77c256412dd737ea10d17d8b5a82788c5a69e3ff56310ac7e4480113309"
+    },
+    "C_SCIENTIFIC_ORIGINAL_V2.json": {
+      "bytes": 15402,
+      "sha256": "d5ae4fe8ed525cf578bbc34100755432558f34abae814d2e70ee58fd06bdbbe3"
+    },
+    "EVENT_GRADES_V1.json": {
+      "bytes": 163432,
+      "sha256": "2591ea2f8b386a99c7988bd4cb0350e0154091926c73dcdf448fc28d26f63eb9"
+    },
+    "EVENT_GRADES_V2.json": {
+      "bytes": 162872,
+      "sha256": "eff1131d7247fc703c21c75f9d7aec3d006d95e6b66a3bf601c8a2a9c721d361"
+    },
+    "FULL_SLATE_PENDING_V1.json": {
+      "bytes": 12961,
+      "sha256": "0e32d3925e3a6dbd2e19c9efbd6a91d088741a63425d6a7241d2559099c7481a"
+    },
+    "OUTCOME_WITNESSES_V1.json": {
+      "bytes": 50728,
+      "sha256": "638a57c207fe887b0fe756f5f0fa7c0b0d9c624bf77ea9a71a3cfc38abd84b7e"
+    },
+    "SOURCE_LOCK.json": {
+      "bytes": 7951,
+      "sha256": "ca5fd3b658ccf08f7cb60d4f381fa3b06fd485c1da57333a981f1e027aaf84a9"
+    },
+    "check_native.py": {
+      "bytes": 2880,
+      "sha256": "8d880a8ba014f120d68c0a4fa19eda59317bf2536d5c61c3824c83a937f4d3e1"
+    },
+    "grade_originals.py": {
+      "bytes": 20704,
+      "sha256": "98c659a6d242ee7fb2b1e4c8abe1428e1e0de39df6710dfd4cf9794d88daec38"
+    }
+  }
+}

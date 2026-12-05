@@ -1,0 +1,322 @@
+{
+  "board_git_blob": "bfe31bab0f2a5689143624893c11f6b9bbd5b8ba",
+  "bounded_script_run": {
+    "cpu_seconds": 6.293038,
+    "excludes": "setup, connector operations, workbook acquisition, integrity inspection, publication and agent reasoning; no fits or inference",
+    "ru_maxrss_KiB": 202332,
+    "wall_seconds": 5.592303
+  },
+  "casewise_lab_outcome_value_and_dnp_matches": 8664,
+  "changed_frozen_selections": 0,
+  "created_utc": "2026-12-05T03:17:39.937475+00:00",
+  "execution_note": "One initial extraction stopped when an annual roster team was required to match the W6 team for a player who subsequently changed teams. Identifier bridges are verified on the season roster. Week-specific team and opponent bindings are tested against the original archived event, exact game box, PFR snaps and reciprocal schedule. Successful scoped run measured below. No scientific worker, fit or historical selection replay.",
+  "lab_bindings": "3b4aee9ab068c3ece96a05f3803f10eaf4a495710ee0e06419a470ce6c37907e",
+  "metric_scope": "Literal provider rush_rec_yd; no other numerical category changed. Signed error is prediction minus actual. Both rows have only an internal threshold. No offered-side or list score changes.",
+  "new_offered_grades": 0,
+  "new_production_features": 0,
+  "new_venue_settlements": 0,
+  "numerical_metrics": [
+    {
+      "period": "6",
+      "strength": "0",
+      "v2": {
+        "MAE": 19.938743455497384,
+        "RMSE": 27.514151503985964,
+        "above": 114,
+        "available": 218,
+        "below": 77,
+        "exact": 0,
+        "known": 191,
+        "signed_error": -1.5196858638743442,
+        "statistical_dnp": 0,
+        "unknown": 27
+      },
+      "v3": {
+        "MAE": 19.962279792746116,
+        "RMSE": 27.522154806289187,
+        "above": 115,
+        "available": 218,
+        "below": 78,
+        "exact": 0,
+        "known": 193,
+        "signed_error": -1.3225906735751285,
+        "statistical_dnp": 0,
+        "unknown": 25
+      }
+    },
+    {
+      "period": "6",
+      "strength": "0.5",
+      "v2": {
+        "MAE": 19.89167539267016,
+        "RMSE": 27.449105050307693,
+        "above": 111,
+        "available": 218,
+        "below": 80,
+        "exact": 0,
+        "known": 191,
+        "signed_error": -1.5856020942408384,
+        "statistical_dnp": 0,
+        "unknown": 27
+      },
+      "v3": {
+        "MAE": 19.929481865284977,
+        "RMSE": 27.473789138691917,
+        "above": 112,
+        "available": 218,
+        "below": 81,
+        "exact": 0,
+        "known": 193,
+        "signed_error": -1.3808808290155454,
+        "statistical_dnp": 0,
+        "unknown": 25
+      }
+    },
+    {
+      "period": "6",
+      "strength": "1",
+      "v2": {
+        "MAE": 19.917225130890046,
+        "RMSE": 27.53876488160259,
+        "above": 111,
+        "available": 218,
+        "below": 80,
+        "exact": 0,
+        "known": 191,
+        "signed_error": -1.64612565445026,
+        "statistical_dnp": 0,
+        "unknown": 27
+      },
+      "v3": {
+        "MAE": 19.968497409326417,
+        "RMSE": 27.579190416715466,
+        "above": 112,
+        "available": 218,
+        "below": 81,
+        "exact": 0,
+        "known": 193,
+        "signed_error": -1.4337823834196883,
+        "statistical_dnp": 0,
+        "unknown": 25
+      }
+    },
+    {
+      "period": "W6-7",
+      "strength": "0",
+      "v2": {
+        "MAE": 21.191878306878312,
+        "RMSE": 29.255391991597218,
+        "above": 220,
+        "available": 446,
+        "below": 158,
+        "exact": 0,
+        "known": 378,
+        "signed_error": -2.991296296296297,
+        "statistical_dnp": 0,
+        "unknown": 68
+      },
+      "v3": {
+        "MAE": 21.197236842105266,
+        "RMSE": 29.250323313552766,
+        "above": 221,
+        "available": 446,
+        "below": 159,
+        "exact": 0,
+        "known": 380,
+        "signed_error": -2.8834473684210526,
+        "statistical_dnp": 0,
+        "unknown": 66
+      }
+    },
+    {
+      "period": "W6-7",
+      "strength": "0.5",
+      "v2": {
+        "MAE": 21.24960317460317,
+        "RMSE": 29.321241740345297,
+        "above": 214,
+        "available": 446,
+        "below": 164,
+        "exact": 0,
+        "known": 378,
+        "signed_error": -3.1733597883597877,
+        "statistical_dnp": 0,
+        "unknown": 68
+      },
+      "v3": {
+        "MAE": 21.26165789473684,
+        "RMSE": 29.32344459463685,
+        "above": 215,
+        "available": 446,
+        "below": 165,
+        "exact": 0,
+        "known": 380,
+        "signed_error": -3.061026315789473,
+        "statistical_dnp": 0,
+        "unknown": 66
+      }
+    },
+    {
+      "period": "W6-7",
+      "strength": "1",
+      "v2": {
+        "MAE": 21.35373015873015,
+        "RMSE": 29.558027231355,
+        "above": 214,
+        "available": 446,
+        "below": 164,
+        "exact": 0,
+        "known": 378,
+        "signed_error": -3.3526190476190494,
+        "statistical_dnp": 0,
+        "unknown": 68
+      },
+      "v3": {
+        "MAE": 21.372210526315783,
+        "RMSE": 29.56690453334962,
+        "above": 215,
+        "available": 446,
+        "below": 165,
+        "exact": 0,
+        "known": 380,
+        "signed_error": -3.2357894736842128,
+        "statistical_dnp": 0,
+        "unknown": 66
+      }
+    },
+    {
+      "period": "W6-12",
+      "strength": "0",
+      "v2": {
+        "MAE": 22.251086082059512,
+        "RMSE": 31.809603583331892,
+        "above": 708,
+        "available": 1474,
+        "below": 535,
+        "exact": 0,
+        "known": 1243,
+        "signed_error": -3.1485921158487487,
+        "statistical_dnp": 4,
+        "unknown": 227
+      },
+      "v3": {
+        "MAE": 22.251020080321265,
+        "RMSE": 31.80424199687809,
+        "above": 709,
+        "available": 1474,
+        "below": 536,
+        "exact": 0,
+        "known": 1245,
+        "signed_error": -3.1154216867469833,
+        "statistical_dnp": 4,
+        "unknown": 225
+      }
+    },
+    {
+      "period": "W6-12",
+      "strength": "0.5",
+      "v2": {
+        "MAE": 22.337642799678193,
+        "RMSE": 31.968056697183957,
+        "above": 690,
+        "available": 1474,
+        "below": 553,
+        "exact": 0,
+        "known": 1243,
+        "signed_error": -3.2568543845534945,
+        "statistical_dnp": 4,
+        "unknown": 227
+      },
+      "v3": {
+        "MAE": 22.33957429718875,
+        "RMSE": 31.964597330327184,
+        "above": 691,
+        "available": 1474,
+        "below": 554,
+        "exact": 0,
+        "known": 1245,
+        "signed_error": -3.2224337349397536,
+        "statistical_dnp": 4,
+        "unknown": 225
+      }
+    },
+    {
+      "period": "W6-12",
+      "strength": "1",
+      "v2": {
+        "MAE": 22.4981898632341,
+        "RMSE": 32.2892792957922,
+        "above": 686,
+        "available": 1474,
+        "below": 557,
+        "exact": 0,
+        "known": 1243,
+        "signed_error": -3.3649155269509303,
+        "statistical_dnp": 4,
+        "unknown": 227
+      },
+      "v3": {
+        "MAE": 22.501991967871472,
+        "RMSE": 32.28755798014595,
+        "above": 687,
+        "available": 1474,
+        "below": 558,
+        "exact": 0,
+        "known": 1245,
+        "signed_error": -3.3292369477911707,
+        "statistical_dnp": 4,
+        "unknown": 225
+      }
+    }
+  ],
+  "parent_outcome_revision": "00d41426b0ef3eb53bd8e6f88d9db1bd4d91517ef18a0529222c6f2f716d8736",
+  "private_delta_bytes": 13719,
+  "private_delta_sha256": "942b628782e8d17026c89b4fa6bdad7757be21fcd82150f79c289ca74d294da3",
+  "private_overlay": {
+    "bytes": 116455,
+    "members": [
+      "adjudications.json",
+      "SOURCE_WITNESSES.json",
+      "W6_COMPONENT_DELTAS.json"
+    ],
+    "publication_route": "Existing private Lab owner exchange; no permission changes",
+    "recipient_verification": "Owned independently by designated reviewer",
+    "sender_readback_reapplied_utc": "2026-12-05T03:18:41Z",
+    "sha256": "db8bba9c692cdd6a4879651e25d1f739812069ab5fd15e661ce79c82dff841dc"
+  },
+  "retained_revisions": {
+    "Lab_workbook_registry_commit": "a67104ed9e2255f53c11bbab75c05901b0cd090b",
+    "primary_export_parity": "Exact SHA-256 match",
+    "registered": {
+      "numeric": 4925,
+      "statistical_dnp": 3,
+      "unknown": 3736
+    },
+    "secondary_export_parity": "Matched native source modification clock and field-level provenance; reconstructed XLSX container SHA differs from original Lab export",
+    "v2": "00d41426b0ef3eb53bd8e6f88d9db1bd4d91517ef18a0529222c6f2f716d8736"
+  },
+  "rows_changed": 2,
+  "source_weeks": [
+    6
+  ],
+  "transfer_measures": {
+    "additional_final_boxes": 2,
+    "additional_weekly_box_roster_snap_downloads": 0,
+    "later_espn_final_body_bytes": 1255671,
+    "other_source_reads_and_tool_overhead_metering": "Partial; no project CPU/wall account transfer",
+    "retained_v3_bytes": 116455,
+    "workbooks_reopened_bytes": 7935596
+  },
+  "version": "WEBSITE-HISTORICAL-STATISTICAL-GRADE-v3-W6-COMBINED-DELTA",
+  "website_v2": {
+    "numeric": 7157,
+    "statistical_dnp": 20,
+    "unknown": 1487
+  },
+  "website_v3": {
+    "dnp": 20,
+    "numeric": 7159,
+    "unknown": 1485
+  },
+  "week6_native_git_blob": "b74d2d338723db2bfc9ca6991f4d38a646ffbee4"
+}

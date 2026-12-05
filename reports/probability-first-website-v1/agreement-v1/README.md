@@ -1,5 +1,7 @@
 # December 3 Website agreement and grading results
 
+December 5 update. The append-only W6 grade revision resolves both combined-yardage conflicts. The original agreement lists and exposed W9–12 records below are preserved. [Two-case adjudication](conflict-review/README.md) · [Reviewer handoff](reviewer-handoff/README.md) · [Thursday production checkpoint](../w13-thursday/DEC04_FOLLOW_THROUGH.md)
+
 On the four exposed W9–12 pre-slate boards, the full-strength Website ranked more winning Unders than either registered agreement challenger. Every arm had one all-hit first-six Under week. The weakest-margin procedure ranked more winning Overs than full strength. This evidence supports keeping the production ranking and retaining the two prospective comparisons in SHADOW.
 
 ## Ranking against the incumbent

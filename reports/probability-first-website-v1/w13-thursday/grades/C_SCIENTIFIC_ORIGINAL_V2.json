@@ -1,0 +1,636 @@
+{
+  "C_all": {
+    "above": 13,
+    "below": 4,
+    "bias_prediction_minus_actual": 0.1933637374269139,
+    "dnp": 0,
+    "equal": 0,
+    "known": 17,
+    "mae": 0.9974094903773993,
+    "rmse": 1.3999032704050578,
+    "total": 17,
+    "unknown": 0
+  },
+  "C_eligible_roster": {
+    "exclusions": {
+      "CURRENT_ROSTER_CUT": 5,
+      "CURRENT_ROSTER_DEV": 7,
+      "CURRENT_ROSTER_RES": 11,
+      "MISSING_OR_AMBIGUOUS_IDENTITY": 1
+    },
+    "roster_rows": 41,
+    "supported": 17,
+    "unavailable": 24
+  },
+  "C_expired_utc": "2026-12-04T01:10:00Z",
+  "C_issued_utc": "2026-12-04T00:40:06.082720+00:00",
+  "C_native_originals": 17,
+  "C_only": [
+    "8500"
+  ],
+  "C_original_observed_utc": "2026-12-04T00:40:03.549802+00:00",
+  "C_original_read_back_utc": "2026-12-04T00:40:51Z",
+  "C_shared": {
+    "above": 12,
+    "below": 4,
+    "bias_prediction_minus_actual": 0.12029718921407706,
+    "dnp": 0,
+    "equal": 0,
+    "known": 16,
+    "mae": 0.974595801723968,
+    "rmse": 1.4022121894675967,
+    "total": 16,
+    "unknown": 0
+  },
+  "calibrated_probabilities": null,
+  "overlaps": 16,
+  "product": "C-M3-v1.1::rec::M3-0::base::MEAN_POINT",
+  "records": [
+    {
+      "C_attribution": "LEARNED_LEAF_WITH_EXPLICIT_PRIOR_TAIL",
+      "actual": 3.0,
+      "forecast_id": "c36c0601a6ddaa04c862a7c5",
+      "forecast_value": 3.45012083504159,
+      "gsis": "00-0030506",
+      "line": 3.5,
+      "line_from": "dk",
+      "margin": {
+        "point_equal": false,
+        "result": "abstain",
+        "side": null
+      },
+      "name": "Travis Kelce",
+      "prior_mixture": 0.05,
+      "sleeper_id": "1466",
+      "state": "KNOWN",
+      "strict": {
+        "point_equal": false,
+        "result": "hit",
+        "side": "under"
+      },
+      "website": 3.92,
+      "website_base": 4.26,
+      "website_margin": {
+        "point_equal": false,
+        "result": "miss",
+        "side": "over"
+      },
+      "website_strict": {
+        "point_equal": false,
+        "result": "miss",
+        "side": "over"
+      }
+    },
+    {
+      "C_attribution": "LEARNED_LEAF_WITH_EXPLICIT_PRIOR_TAIL",
+      "actual": 2.0,
+      "forecast_id": "78975d7669b8ecc6bebf89e0",
+      "forecast_value": 2.6374402966954564,
+      "gsis": "00-0033110",
+      "line": 3.5,
+      "line_from": "dk",
+      "margin": {
+        "point_equal": false,
+        "result": "hit",
+        "side": "under"
+      },
+      "name": "Tyler Higbee",
+      "prior_mixture": 0.05,
+      "sleeper_id": "3271",
+      "state": "KNOWN",
+      "strict": {
+        "point_equal": false,
+        "result": "hit",
+        "side": "under"
+      },
+      "website": 3.5,
+      "website_base": 3.13,
+      "website_margin": {
+        "point_equal": true,
+        "result": "abstain",
+        "side": null
+      },
+      "website_strict": {
+        "point_equal": true,
+        "result": "abstain",
+        "side": null
+      }
+    },
+    {
+      "C_attribution": "LEARNED_LEAF_WITH_EXPLICIT_PRIOR_TAIL",
+      "actual": 4.0,
+      "forecast_id": "eb7455af9b1f2b89833d4ce9",
+      "forecast_value": 2.636143595293173,
+      "gsis": "00-0036244",
+      "line": 2.5,
+      "line_from": "dk",
+      "margin": {
+        "point_equal": false,
+        "result": "abstain",
+        "side": null
+      },
+      "name": "Colby Parkinson",
+      "prior_mixture": 0.05,
+      "sleeper_id": "6865",
+      "state": "KNOWN",
+      "strict": {
+        "point_equal": false,
+        "result": "hit",
+        "side": "over"
+      },
+      "website": 2.75,
+      "website_base": 2.42,
+      "website_margin": {
+        "point_equal": false,
+        "result": "abstain",
+        "side": null
+      },
+      "website_strict": {
+        "point_equal": false,
+        "result": "hit",
+        "side": "over"
+      }
+    },
+    {
+      "C_attribution": "LEARNED_LEAF_WITH_EXPLICIT_PRIOR_TAIL",
+      "actual": 2.0,
+      "forecast_id": "4f7ed08bdda0606d6398d340",
+      "forecast_value": 2.3618893200800675,
+      "gsis": "00-0036637",
+      "line": 1.5,
+      "line_from": "dk",
+      "margin": {
+        "point_equal": false,
+        "result": "hit",
+        "side": "over"
+      },
+      "name": "Noah Gray",
+      "prior_mixture": 0.05,
+      "sleeper_id": "7828",
+      "state": "KNOWN",
+      "strict": {
+        "point_equal": false,
+        "result": "hit",
+        "side": "over"
+      },
+      "website": 1.46,
+      "website_base": 1.52,
+      "website_margin": {
+        "point_equal": false,
+        "result": "abstain",
+        "side": null
+      },
+      "website_strict": {
+        "point_equal": false,
+        "result": "miss",
+        "side": "under"
+      }
+    },
+    {
+      "C_attribution": "LEARNED_LEAF_WITH_EXPLICIT_PRIOR_TAIL",
+      "actual": 0,
+      "forecast_id": "c19c3ffaedac3402dbaaf033",
+      "forecast_value": 1.2377496118493438,
+      "gsis": "00-0036741",
+      "line": 0.5,
+      "line_from": "ours",
+      "name": "Jack Stoll",
+      "prior_mixture": 0.05,
+      "sleeper_id": "7946",
+      "state": "KNOWN",
+      "website": 0.04,
+      "website_base": 0.04
+    },
+    {
+      "C_attribution": "LEARNED_LEAF_WITH_EXPLICIT_PRIOR_TAIL",
+      "actual": 1.0,
+      "forecast_id": "61da7479ea0affcbf5e3e7ef",
+      "forecast_value": 1.8054647029172861,
+      "gsis": "00-0036849",
+      "line": 0.5,
+      "line_from": "dk",
+      "margin": {
+        "point_equal": false,
+        "result": "hit",
+        "side": "over"
+      },
+      "name": "Tutu Atwell",
+      "prior_mixture": 0.05,
+      "sleeper_id": "7562",
+      "state": "KNOWN",
+      "strict": {
+        "point_equal": false,
+        "result": "hit",
+        "side": "over"
+      },
+      "website": 2.09,
+      "website_base": 1.71,
+      "website_margin": {
+        "point_equal": false,
+        "result": "hit",
+        "side": "over"
+      },
+      "website_strict": {
+        "point_equal": false,
+        "result": "hit",
+        "side": "over"
+      }
+    },
+    {
+      "C_attribution": "LEARNED_LEAF_WITH_EXPLICIT_PRIOR_TAIL",
+      "actual": 0,
+      "forecast_id": "834e54776c534f485275aef3",
+      "forecast_value": 1.3624285088323034,
+      "gsis": "00-0037306",
+      "line": null,
+      "line_from": null,
+      "name": "John FitzPatrick",
+      "prior_mixture": 0.05,
+      "sleeper_id": "8500",
+      "state": "KNOWN",
+      "website": null,
+      "website_base": null
+    },
+    {
+      "C_attribution": "LEARNED_LEAF_WITH_EXPLICIT_PRIOR_TAIL",
+      "actual": 0,
+      "forecast_id": "a1b4007ed1ac86fe3ddf0242",
+      "forecast_value": 1.2743094620634268,
+      "gsis": "00-0038359",
+      "line": 1.5,
+      "line_from": "dk",
+      "margin": {
+        "point_equal": false,
+        "result": "abstain",
+        "side": null
+      },
+      "name": "Xavier Smith",
+      "prior_mixture": 0.05,
+      "sleeper_id": "11168",
+      "state": "KNOWN",
+      "strict": {
+        "point_equal": false,
+        "result": "hit",
+        "side": "under"
+      },
+      "website": 3.11,
+      "website_base": 2.55,
+      "website_margin": {
+        "point_equal": false,
+        "result": "miss",
+        "side": "over"
+      },
+      "website_strict": {
+        "point_equal": false,
+        "result": "miss",
+        "side": "over"
+      }
+    },
+    {
+      "C_attribution": "LEARNED_LEAF_WITH_EXPLICIT_PRIOR_TAIL",
+      "actual": 8.0,
+      "forecast_id": "1728a74344cab62ecfeef416",
+      "forecast_value": 3.416472552114653,
+      "gsis": "00-0038997",
+      "line": 3.5,
+      "line_from": "sleeper",
+      "margin": {
+        "point_equal": false,
+        "result": "abstain",
+        "side": null
+      },
+      "name": "Josh Downs",
+      "prior_mixture": 0.05,
+      "sleeper_id": "9500",
+      "state": "KNOWN",
+      "strict": {
+        "point_equal": false,
+        "result": "miss",
+        "side": "under"
+      },
+      "website": 2.47,
+      "website_base": 2.94,
+      "website_margin": {
+        "point_equal": false,
+        "result": "miss",
+        "side": "under"
+      },
+      "website_strict": {
+        "point_equal": false,
+        "result": "miss",
+        "side": "under"
+      }
+    },
+    {
+      "C_attribution": "LEARNED_LEAF_WITH_EXPLICIT_PRIOR_TAIL",
+      "actual": 4.0,
+      "forecast_id": "efaee2c61f50655d608fa2de",
+      "forecast_value": 4.636735121909254,
+      "gsis": "00-0039067",
+      "line": 3.5,
+      "line_from": "dk",
+      "margin": {
+        "point_equal": false,
+        "result": "hit",
+        "side": "over"
+      },
+      "name": "Rashee Rice",
+      "prior_mixture": 0.05,
+      "sleeper_id": "10229",
+      "state": "KNOWN",
+      "strict": {
+        "point_equal": false,
+        "result": "hit",
+        "side": "over"
+      },
+      "website": 4.18,
+      "website_base": 5.06,
+      "website_margin": {
+        "point_equal": false,
+        "result": "hit",
+        "side": "over"
+      },
+      "website_strict": {
+        "point_equal": false,
+        "result": "hit",
+        "side": "over"
+      }
+    },
+    {
+      "C_attribution": "LEARNED_LEAF_WITH_EXPLICIT_PRIOR_TAIL",
+      "actual": 3.0,
+      "forecast_id": "4b009ca4c9ba20ba569ddcf0",
+      "forecast_value": 3.0534745386373325,
+      "gsis": "00-0039894",
+      "line": 1.5,
+      "line_from": "dk",
+      "margin": {
+        "point_equal": false,
+        "result": "hit",
+        "side": "over"
+      },
+      "name": "Xavier Worthy",
+      "prior_mixture": 0.05,
+      "sleeper_id": "11624",
+      "state": "KNOWN",
+      "strict": {
+        "point_equal": false,
+        "result": "hit",
+        "side": "over"
+      },
+      "website": 1.92,
+      "website_base": 2.33,
+      "website_margin": {
+        "point_equal": false,
+        "result": "hit",
+        "side": "over"
+      },
+      "website_strict": {
+        "point_equal": false,
+        "result": "hit",
+        "side": "over"
+      }
+    },
+    {
+      "C_attribution": "LEARNED_LEAF_WITH_EXPLICIT_PRIOR_TAIL",
+      "actual": 0,
+      "forecast_id": "34bf130b8cdc973e936feb51",
+      "forecast_value": 1.2289534307829764,
+      "gsis": "00-0040081",
+      "line": 0.5,
+      "line_from": "ours",
+      "name": "Jake Briningstool",
+      "prior_mixture": 0.05,
+      "sleeper_id": "12817",
+      "state": "KNOWN",
+      "website": 0.31,
+      "website_base": 0.3
+    },
+    {
+      "C_attribution": "LEARNED_LEAF_WITH_EXPLICIT_PRIOR_TAIL",
+      "actual": 0,
+      "forecast_id": "c23e2abf60d664b748abe1b7",
+      "forecast_value": 1.100192156129155,
+      "gsis": "00-0040298",
+      "line": 0.5,
+      "line_from": "ours",
+      "name": "Andrew Armstrong",
+      "prior_mixture": 0.05,
+      "sleeper_id": "12863",
+      "state": "KNOWN",
+      "website": 0.11,
+      "website_base": 0.1
+    },
+    {
+      "C_attribution": "LEARNED_LEAF_WITH_EXPLICIT_PRIOR_TAIL",
+      "actual": 3.0,
+      "forecast_id": "924017970460e579a1da1d84",
+      "forecast_value": 2.398112289949159,
+      "gsis": "00-0040590",
+      "line": 3.5,
+      "line_from": "dk",
+      "margin": {
+        "point_equal": false,
+        "result": "hit",
+        "side": "under"
+      },
+      "name": "Konata Mumpfield",
+      "prior_mixture": 0.05,
+      "sleeper_id": "12718",
+      "state": "KNOWN",
+      "strict": {
+        "point_equal": false,
+        "result": "hit",
+        "side": "under"
+      },
+      "website": 2.88,
+      "website_base": 2.78,
+      "website_margin": {
+        "point_equal": false,
+        "result": "hit",
+        "side": "under"
+      },
+      "website_strict": {
+        "point_equal": false,
+        "result": "hit",
+        "side": "under"
+      }
+    },
+    {
+      "C_attribution": "LEARNED_LEAF_WITH_EXPLICIT_PRIOR_TAIL",
+      "actual": 0,
+      "forecast_id": "9a3e3ab8e31a7772ead0fa48",
+      "forecast_value": 0.48816945250695976,
+      "gsis": "00-0040597",
+      "line": 0.5,
+      "line_from": "ours",
+      "name": "Brennan Presley",
+      "prior_mixture": 0.05,
+      "sleeper_id": "13011",
+      "state": "KNOWN",
+      "website": 0.04,
+      "website_base": 0.04
+    },
+    {
+      "C_attribution": "LEARNED_LEAF_WITH_EXPLICIT_PRIOR_TAIL",
+      "actual": 2.0,
+      "forecast_id": "670371d4b83d6a459a8ccf56",
+      "forecast_value": 1.7148826625638875,
+      "gsis": "00-0040890",
+      "line": 1.5,
+      "line_from": "dk",
+      "margin": {
+        "point_equal": false,
+        "result": "abstain",
+        "side": null
+      },
+      "name": "Cyrus Allen",
+      "prior_mixture": 0.05,
+      "sleeper_id": "13413",
+      "state": "KNOWN",
+      "strict": {
+        "point_equal": false,
+        "result": "hit",
+        "side": "over"
+      },
+      "website": 0.86,
+      "website_base": 0.85,
+      "website_margin": {
+        "point_equal": false,
+        "result": "miss",
+        "side": "under"
+      },
+      "website_strict": {
+        "point_equal": false,
+        "result": "miss",
+        "side": "under"
+      }
+    },
+    {
+      "C_attribution": "LEARNED_LEAF_WITH_EXPLICIT_PRIOR_TAIL",
+      "actual": 1.0,
+      "forecast_id": "9630370784b7360bc7520467",
+      "forecast_value": 1.4846449988915114,
+      "gsis": "00-0041510",
+      "line": 0.5,
+      "line_from": "dk",
+      "margin": {
+        "point_equal": false,
+        "result": "hit",
+        "side": "over"
+      },
+      "name": "Max Klare",
+      "prior_mixture": 0.05,
+      "sleeper_id": "13278",
+      "state": "KNOWN",
+      "strict": {
+        "point_equal": false,
+        "result": "hit",
+        "side": "over"
+      },
+      "website": 0.04,
+      "website_base": 0.04,
+      "website_margin": {
+        "point_equal": false,
+        "result": "miss",
+        "side": "under"
+      },
+      "website_strict": {
+        "point_equal": false,
+        "result": "miss",
+        "side": "under"
+      }
+    }
+  ],
+  "same_external_thresholds": {
+    "margin": {
+      "abstain": 5,
+      "expected": 12,
+      "over": {
+        "hit": 5,
+        "selected": 5
+      },
+      "point_equal": 0,
+      "under": {
+        "hit": 2,
+        "selected": 2
+      }
+    },
+    "strict": {
+      "abstain": 0,
+      "expected": 12,
+      "over": {
+        "hit": 7,
+        "selected": 7
+      },
+      "point_equal": 0,
+      "under": {
+        "hit": 4,
+        "miss": 1,
+        "selected": 5
+      }
+    },
+    "website_margin": {
+      "abstain": 3,
+      "expected": 12,
+      "over": {
+        "hit": 3,
+        "miss": 2,
+        "selected": 5
+      },
+      "point_equal": 1,
+      "under": {
+        "hit": 1,
+        "miss": 3,
+        "selected": 4
+      }
+    },
+    "website_strict": {
+      "abstain": 1,
+      "expected": 12,
+      "over": {
+        "hit": 4,
+        "miss": 2,
+        "selected": 6
+      },
+      "point_equal": 1,
+      "under": {
+        "hit": 1,
+        "miss": 4,
+        "selected": 5
+      }
+    }
+  },
+  "status": "FAILED_REGISTERED_HOSTED_PROOF; ORIGINALS_PRESERVED; NO_PRIMARY_COMMON_PANEL",
+  "website_input_available_not_after": "2026-12-04T00:17:21.603544Z",
+  "website_only": [
+    "10214",
+    "11586",
+    "11623",
+    "12487",
+    "12505",
+    "13270",
+    "13337",
+    "13419",
+    "2133",
+    "8150",
+    "8151",
+    "8188",
+    "8195",
+    "9493"
+  ],
+  "website_persisted_not_after": "2026-12-04T00:17:44Z",
+  "website_reception_points": 30,
+  "website_shared": {
+    "above": 9,
+    "below": 7,
+    "bias_prediction_minus_actual": -0.20750000000000002,
+    "dnp": 0,
+    "equal": 0,
+    "known": 16,
+    "mae": 1.1199999999999999,
+    "rmse": 1.7666599842640913,
+    "total": 16,
+    "unknown": 0
+  }
+}

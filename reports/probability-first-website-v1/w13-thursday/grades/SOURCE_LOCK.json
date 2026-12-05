@@ -1,0 +1,170 @@
+{
+  "board": {
+    "url": "https://raw.githubusercontent.com/NickNicky19/nicks-expert-nfl-picks/8534e47038645f9deb832c01528f2f48de4c3546/output/data/week.json",
+    "bytes": 5344334,
+    "sha256": "9345e6c997a02cd4d190288b5b9eddfe69d0019fa3a8c3b643cceeacf62fef1c",
+    "observed_utc": "2026-12-05T03:09:29.263129+00:00",
+    "http_date": "Sat, 05 Dec 2026 03:09:28 GMT",
+    "modified": null
+  },
+  "grade_board": {
+    "url": "https://raw.githubusercontent.com/NickNicky19/nicks-expert-nfl-picks/d4b0aa80acc2bf6e18baae929434bf7d23f01707/output/data/week.json",
+    "bytes": 5357243,
+    "sha256": "cff596b07115998892bf4afd5c562d0223376cdabeb17c13b4d6fefeeeb87ec2",
+    "observed_utc": "2026-12-05T03:09:28.734827+00:00",
+    "http_date": "Sat, 05 Dec 2026 03:09:28 GMT",
+    "modified": null
+  },
+  "stats": {
+    "url": "https://raw.githubusercontent.com/NickNicky19/nicks-expert-nfl-picks/d4b0aa80acc2bf6e18baae929434bf7d23f01707/data/cache/stat-keys-presence-strict-v3/stats_2026_13.json",
+    "bytes": 50914,
+    "sha256": "30d8247757b37f6e9a4b439291fd63a8a0af45f5e7e5674185b5b5762bb0941d",
+    "observed_utc": "2026-12-05T03:09:28.318958+00:00",
+    "http_date": "Sat, 05 Dec 2026 03:09:28 GMT",
+    "modified": null
+  },
+  "espn": {
+    "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873096",
+    "bytes": 589130,
+    "sha256": "245e1d6b95dbd56791f4d05732337dd9ab40af4a1abfa2cb0a3d834de89859b3",
+    "observed_utc": "2026-12-05T03:09:28.697291+00:00",
+    "http_date": "Sat, 05 Dec 2026 03:09:28 GMT",
+    "modified": null
+  },
+  "slate": {
+    "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?seasontype=2&week=13&dates=2026",
+    "bytes": 254508,
+    "sha256": "521f7752e7abc1f79e0ba5b64d4feb2fdd171a336f13bd638c0ae1ba2f2bda42",
+    "observed_utc": "2026-12-05T03:09:28.880068+00:00",
+    "http_date": "Sat, 05 Dec 2026 03:09:28 GMT",
+    "modified": null
+  },
+  "C_orig": {
+    "url": "https://raw.githubusercontent.com/NickNicky19/NFL-forecasting-NGS-C/fdfc8aebba9ff7f444c50b18ab47cba72f10f865/prospective/runs/C-M3-REC-W13-KC-LA-THU-T30-v2/FORECASTS.json.xz",
+    "bytes": 1176,
+    "sha256": "de055e75c82cab44d72f486fa57b22c11f1cd9cef0bef229ca8251255d19e66c",
+    "observed_utc": "2026-12-05T03:09:28.983280+00:00",
+    "http_date": "Sat, 05 Dec 2026 03:09:28 GMT",
+    "modified": null
+  },
+  "C_query": {
+    "url": "https://raw.githubusercontent.com/NickNicky19/NFL-forecasting-NGS-C/61838aa3a9499886ee7522c76525c327babb8f12/prospective/runs/C-M3-REC-W13-KC-LA-THU-T30-v2/QUERY_PROJECTION.json",
+    "bytes": 8424,
+    "sha256": "82554b7501d5f11a8341586949611e1ea9fb8122ea70846a1060e4f3709ac8be",
+    "observed_utc": "2026-12-05T03:09:29.060466+00:00",
+    "http_date": "Sat, 05 Dec 2026 03:09:29 GMT",
+    "modified": null
+  },
+  "roster": {
+    "url": "https://github.com/nflverse/nflverse-data/releases/download/rosters/roster_2026.csv.gz",
+    "bytes": 382663,
+    "sha256": "e2863465a2f2a2ca0409988d06ccd75e30788d8e438c9b098c5d20291f5d0170",
+    "observed_utc": "2026-12-05T03:09:29.374605+00:00",
+    "http_date": "Sat, 05 Dec 2026 03:09:29 GMT",
+    "modified": "Fri, 04 Dec 2026 07:01:51 GMT"
+  },
+  "snaps": {
+    "url": "https://github.com/nflverse/nflverse-data/releases/download/snap_counts/snap_counts_2026.csv.gz",
+    "bytes": 317980,
+    "sha256": "5c9a4f2223ed48824c50be15ace4d36efb731a00ad93bbb04a9ae9d5f2fe08d2",
+    "observed_utc": "2026-12-05T03:09:29.586760+00:00",
+    "http_date": "Sat, 05 Dec 2026 03:09:29 GMT",
+    "modified": "Fri, 04 Dec 2026 12:01:02 GMT"
+  },
+  "weekly": {
+    "url": "https://github.com/nflverse/nflverse-data/releases/download/stats_player/stats_player_week_2026.csv.gz",
+    "bytes": 810747,
+    "sha256": "a696c458c096a2cac3c97034f5c0f950bd3afdd97eaee8a47cd9c4bb12c5b0bb",
+    "observed_utc": "2026-12-05T03:09:29.620397+00:00",
+    "http_date": "Sat, 05 Dec 2026 03:09:29 GMT",
+    "modified": "Fri, 04 Dec 2026 17:54:24 GMT"
+  },
+  "kc_inactive": {
+    "url": "https://www.chiefs.com/news/week-13-inactive-players-chiefs-vs-rams",
+    "sha256": "6de6290aec6a912777799a064aa65bab864497033efa5b02c1caf16b18d55b4c",
+    "bytes": 420974,
+    "observed_utc": "2026-12-05T03:13:06.432965+00:00",
+    "http_date": "Sat, 05 Dec 2026 03:13:06 GMT",
+    "modified": null
+  },
+  "la_inactive": {
+    "url": "https://www.therams.com/news/coleman-shelton-and-larrell-murchison-among-rams-inactives-for-thursday-night-football-vs-chiefs-in-week-13-2026",
+    "sha256": "428c923abef3c28126315e0214982c7633333288060c97b3b9167d3259a65ea9",
+    "bytes": 610873,
+    "observed_utc": "2026-12-05T03:13:06.649369+00:00",
+    "http_date": "Sat, 05 Dec 2026 03:13:06 GMT",
+    "modified": null
+  },
+  "kc_tx": {
+    "url": "https://www.chiefs.com/team/transactions/2026",
+    "sha256": "1ae3fc15035ccd1ced1ac74f68b37fd76e4ac869648f4c6df7b1b6d70695b11d",
+    "bytes": 292550,
+    "observed_utc": "2026-12-05T03:13:06.452150+00:00",
+    "http_date": "Sat, 05 Dec 2026 03:13:06 GMT",
+    "modified": null
+  },
+  "la_tx": {
+    "url": "https://www.therams.com/team/transactions/2026",
+    "sha256": "9960d62612586af51bde1f28a0b1fc097c58700438c42c5a824268243f468d7d",
+    "bytes": 299461,
+    "observed_utc": "2026-12-05T03:13:06.657521+00:00",
+    "http_date": "Sat, 05 Dec 2026 03:13:06 GMT",
+    "modified": null
+  },
+  "log_4243003": {
+    "url": "https://site.web.api.espn.com/apis/common/v3/sports/football/nfl/athletes/4243003/gamelog?season=2026",
+    "sha256": "b18a56fce1e8604f2ca1889f4ac60d72af261bbadaa3d8da5b974138fa56de3e",
+    "bytes": 59924,
+    "observed_utc": "2026-12-05T03:16:31.039688+00:00",
+    "http_date": "Sat, 05 Dec 2026 03:16:30 GMT",
+    "modified": null
+  },
+  "log_4685489": {
+    "url": "https://site.web.api.espn.com/apis/common/v3/sports/football/nfl/athletes/4685489/gamelog?season=2026",
+    "sha256": "dac8e0786cfba0de9413689a7ac64a6bc4b4dde2afeca235c9e9bea1b0aedcca",
+    "bytes": 59243,
+    "observed_utc": "2026-12-05T03:16:31.016709+00:00",
+    "http_date": "Sat, 05 Dec 2026 03:16:30 GMT",
+    "modified": null
+  },
+  "log_4034862": {
+    "url": "https://site.web.api.espn.com/apis/common/v3/sports/football/nfl/athletes/4034862/gamelog?season=2026",
+    "sha256": "d63fbdb47fbf753e6ce22422948fedf7341d02390535156b90e8266839ba1367",
+    "bytes": 21249,
+    "observed_utc": "2026-12-05T03:16:30.953895+00:00",
+    "http_date": "Sat, 05 Dec 2026 03:16:30 GMT",
+    "modified": null
+  },
+  "log_4379401": {
+    "url": "https://site.web.api.espn.com/apis/common/v3/sports/football/nfl/athletes/4379401/gamelog?season=2026",
+    "sha256": "31bf3cae696527818552fdcb3537a0d336339ee5232f60a282d91e2507802abd",
+    "bytes": 11685,
+    "observed_utc": "2026-12-05T03:16:30.974292+00:00",
+    "http_date": "Sat, 05 Dec 2026 03:16:30 GMT",
+    "modified": null
+  },
+  "log_4605841": {
+    "url": "https://site.web.api.espn.com/apis/common/v3/sports/football/nfl/athletes/4605841/gamelog?season=2026",
+    "sha256": "2dfbd2e4522f0450e4a432ac60547c7210ad9a3744e3cdd881c1efd8d972d154",
+    "bytes": 30762,
+    "observed_utc": "2026-12-05T03:16:31.335241+00:00",
+    "http_date": "Sat, 05 Dec 2026 03:16:31 GMT",
+    "modified": null
+  },
+  "log_4362887": {
+    "url": "https://site.web.api.espn.com/apis/common/v3/sports/football/nfl/athletes/4362887/gamelog?season=2026",
+    "sha256": "45163cee40f06ca90b8b4032091e4041591206ac28b1ad2f90291ec861682cf9",
+    "bytes": 40940,
+    "observed_utc": "2026-12-05T03:16:31.595247+00:00",
+    "http_date": "Sat, 05 Dec 2026 03:16:31 GMT",
+    "modified": null
+  },
+  "kc_event_roster": {
+    "url": "https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873096/competitions/401873096/competitors/12/roster?limit=150",
+    "sha256": "e8cf8c9d027c5c510809289fe0b7bacbf5405e4a9b888ba377f7f1faec1d5fcc",
+    "bytes": 31264,
+    "observed_utc": "2026-12-05T03:17:04.070142+00:00",
+    "http_date": "Sat, 05 Dec 2026 03:17:04 GMT",
+    "modified": null
+  }
+}

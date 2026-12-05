@@ -1,0 +1,141 @@
+{
+  "scope": "Website issue, postgame statistical grades, capture-only evidence and future owner-path integration",
+  "original_report": "9e0168ea0676d77b6f355df995cec608d3a58a22",
+  "original_forecast": "8534e47038645f9deb832c01528f2f48de4c3546",
+  "served_main": "d4b0aa80acc2bf6e18baae929434bf7d23f01707",
+  "production": "sleeper-matchup-classic-verified-history-v3; full-strength scaled-gap",
+  "served_readbacks": [
+    {
+      "path": "week.json",
+      "sha256": "cff596b07115998892bf4afd5c562d0223376cdabeb17c13b4d6fefeeeb87ec2",
+      "bytes": 5357243,
+      "matches_main": true,
+      "server_date": "Sat, 05 Dec 2026 03:22:38 GMT",
+      "at": "2026-12-05T03:22:38.815127+00:00"
+    },
+    {
+      "path": "weekly-selected-rankings.json",
+      "sha256": "ec9a359030e17aab16fddd9dae85829206a70c4012b2fc41e2c480b0635db38e",
+      "bytes": 474,
+      "matches_main": true,
+      "server_date": "Sat, 05 Dec 2026 03:22:39 GMT",
+      "at": "2026-12-05T03:22:39.126905+00:00"
+    },
+    {
+      "path": "weekly-selected-rankings/1d5f481969e4ca540d09aabde95016033e49adfca2dd8982589c74fa6fe9d9b4.json",
+      "sha256": "1d5f481969e4ca540d09aabde95016033e49adfca2dd8982589c74fa6fe9d9b4",
+      "bytes": 11988,
+      "matches_main": true,
+      "server_date": "Sat, 05 Dec 2026 03:22:39 GMT",
+      "at": "2026-12-05T03:22:39.410245+00:00"
+    }
+  ],
+  "agreement_release_candidate": {
+    "pr": 30,
+    "head": "8eb80bc8fd07ad023bbe0b1f0b6ae158b6d4616f",
+    "base": "d4b0aa80acc2bf6e18baae929434bf7d23f01707",
+    "mergeable": true,
+    "change": "capture, statistical grading and project owner instructions",
+    "hosted_checks": {
+      "push": 47472978275,
+      "pull_request": 47472984162,
+      "conclusions": [
+        "success",
+        "success"
+      ]
+    },
+    "state": "REVIEWED_TESTED_PUBLISHED_PENDING_EXACT_HEAD_LANDING_AUTHORIZATION",
+    "deployed": false,
+    "issued_w14": false,
+    "research_primary_activated": false
+  },
+  "local_tests": {
+    "repository_unittest": {
+      "passed": 422,
+      "command": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-v"
+      ],
+      "exit": 0,
+      "cpu_seconds": 14.0551,
+      "elapsed": 14.364373591999879,
+      "peak_rss_kib": 185856
+    },
+    "publisher_pytest": {
+      "passed": 52,
+      "deselected": 7,
+      "command": [
+        "python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_weekly_mae_display_v2.py",
+        "-k",
+        "not TypedPointWireChecks"
+      ],
+      "exit": 0,
+      "cpu_seconds": 0.682839,
+      "elapsed": 0.6861119250000911,
+      "peak_rss_kib": 32628
+    },
+    "javascript": "All seven workflow UI/browser regression groups and five production script syntax checks passed. Weekly primary fixture used actual DOM at 320/390/1280; current production HTTP bytes reopened separately.",
+    "release_mode": "phase1",
+    "historical_PR1_about_check": "tests/test-about.cjs absent on this production base; current base CI suite passed",
+    "compile_and_diff_check": "PASS",
+    "prior_attempts": "An initial local integration run exposed a changed production hash pin and missing original R0 Git blobs. Restored original code bytes, reopened original immutable Git objects and passed the full suite. Initial restricted subprocess checks required the permitted Git route; final hosted runs passed. No waiver."
+  },
+  "next_origin": {
+    "dates_chicago": [
+      "2026-12-09",
+      "2026-12-16",
+      "2026-12-23",
+      "2026-12-30",
+      "2027-01-06"
+    ],
+    "cutoff_utc": "2026-12-09T14:30:00Z",
+    "issuance_deadline_utc": "2026-12-09T16:00:00Z",
+    "current_w14_expected_games": 15,
+    "earliest_scheduled_kickoff_utc": "2026-12-11T01:15:00Z",
+    "earliest_scheduled_game_id": "401873109",
+    "schedule_source": "d4b0aa80acc2bf6e18baae929434bf7d23f01707:output/data/teams.json",
+    "actual_future_validity": "PENDING TIMELY NATIVE RUN AND VERIFIED EXPIRY"
+  },
+  "handoff": {
+    "published": "a2bc438aa997254c4824c54e57c36a0cd95f7bcb",
+    "comment_id": 7430973434,
+    "b_new_agreement_disposition": "PENDING_RECIPIENT",
+    "c_new_agreement_readback": "PENDING_RECIPIENT",
+    "B_prior": "17 original C means independently checked",
+    "website_sender_verified": true
+  },
+  "original_list_grader_on_latest_main": {
+    "mode": "ISOLATED_READBACK_ONLY",
+    "relative_output": "output/data/weekly-comparison-v1/2026/w13/thursday/GRADE-efe6abb51848dad86decbb070b2b16f71e458fe2acb649a85349e604da8184ca.json",
+    "digest": "efe6abb51848dad86decbb070b2b16f71e458fe2acb649a85349e604da8184ca",
+    "games": 10,
+    "pending_over": 12,
+    "pending_under": 12,
+    "pending_first_six": 6
+  },
+  "source_date_utc": "2026-12-05T03:25:20.536819+00:00",
+  "subagents": {
+    "invoked": 6,
+    "independent_cross_project_review": false,
+    "roles": [
+      "event grades",
+      "context members",
+      "W6 conflicts",
+      "reviewer exchange",
+      "owned writer implementation",
+      "independent Website QA"
+    ],
+    "new_fits": 0,
+    "new_schedulers": 0,
+    "limits": "Work shares existing Website authority. Individual measurements have different scope, and overlapping elapsed times are not summed. Whole-session cost and savings were not measured."
+  }
+}
