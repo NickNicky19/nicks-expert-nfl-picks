@@ -143,8 +143,15 @@ jobs:
       - name: Freeze the registered weekly reference without replacing earlier tickets
         id: weekly
         run: python tools/weekly_comparison_v1.py --root . capture > "$RUNNER_TEMP/weekly-comparison-capture.json"
+      - name: Freeze W14–18 agreement originals against the first native reference
+        id: agreement
+        continue-on-error: true
+        run: python tools/weekly_agreement_capture_v1.py capture --receipt "$RUNNER_TEMP/weekly-comparison-capture.json" --proof-root "$RUNNER_TEMP/weekly-agreement-proof"
       - name: Append qualified weekly grades and expected-versus-issued records
         run: python tools/weekly_comparison_v1.py --root . grade > "$RUNNER_TEMP/weekly-comparison-grade.json"
+      - name: Append statistical grades for the frozen Thursday W13 selections
+        continue-on-error: true
+        run: python tools/w13_thursday_selection_grades.py
       - name: Commit validated data and immutable receipts
         id: commit
         run: |
@@ -192,6 +199,19 @@ jobs:
           path: ${{ runner.temp }}/weekly-comparison-proof/*.json
           if-no-files-found: ignore
           retention-days: 30
+      - name: Verify the exact agreement original at the published data revision
+        if: steps.agreement.outcome == 'success'
+        continue-on-error: true
+        run: python tools/weekly_agreement_capture_v1.py seal --receipt "$RUNNER_TEMP/weekly-agreement-proof/AGREEMENT-CAPTURE.json" --proof-root "$RUNNER_TEMP/weekly-agreement-proof" --revision "$(git rev-parse HEAD)"
+      - name: Preserve agreement origin statuses and exact immutable readback
+        if: ${{ !cancelled() && steps.agreement.outcome != 'skipped' }}
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: weekly-agreement-proof-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/weekly-agreement-proof/*.json
+          if-no-files-found: ignore
+          retention-days: 90
       - name: Bind the published data head and complete output inventory
         run: python tools/publication_guard_v1.py sealed --receipt "$RUNNER_TEMP/publication-fence-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.json"
       - uses: actions/configure-pages@v5
