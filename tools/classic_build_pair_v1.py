@@ -264,7 +264,8 @@ def bind_reference_origins(board,previous, *, model=MODEL):
     old_default=previous.get('execution_model',{}).get('model',ORIGINAL_MODEL)
     if old_default not in known_models:raise ValueError('UNKNOWN_INHERITED_REFERENCE_MODEL')
     def started(game):
-        return game['state']!='pre'or datetime.fromisoformat(game['kickoff'].replace('Z','+00:00'))<=generated
+        return (game.get('issue_state') in ('FROZEN_PREVIOUS', 'LATE_NO_ORIGINAL')
+                or game['state'] != 'pre' or datetime.fromisoformat(game['kickoff'].replace('Z','+00:00')) <= generated)
     for player in board['players']:
         old=old_players.get(player['id'])
         inherited=old and old.get('game_id')==player['game_id']and started(games[player['game_id']])
@@ -393,7 +394,7 @@ def install_pair_outputs(source,run):
             if not file.is_file():continue
             target=source/lane/file.relative_to(root)
             confined(target,source)
-            if 'grading-history'in target.parts or any(target.is_relative_to(source/p) for p in getattr(profile, 'OUTPUT_LANES', ())):immutable_copy(file,target)
+            if {'grading-history', 'issued-editions-v1'}.intersection(target.parts) or any(target.is_relative_to(source/p) for p in getattr(profile, 'OUTPUT_LANES', ())):immutable_copy(file,target)
             else:atomic_copy(file,target)
     reliability.atomic_json(source/'data/classic-r0-shadow/latest.json',dict(path=shadow.name+'/state',pair_sha256=sha((shadow/'PAIR.json').read_bytes())))
     return dict(state='STAGED_OUTPUT_INSTALLED_LOCALLY',model=result['model'],original_shadow=shadow.relative_to(source).as_posix(),

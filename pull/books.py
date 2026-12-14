@@ -1,7 +1,7 @@
 """Sportsbook player prop lines: DraftKings, as carried by ESPN's odds API.
 
 ESPN keeps each game's DraftKings props after the game ("open" and "current" lines; provider 100 is the pregame
-book, so "current" on a finished game is the closing line). Only lines are published, not prices.
+book). A later refresh is a new observation. It must never overwrite an issued quote.
 
 ESPN identifies players by ESPN athlete id. Sleeper only lists ESPN ids for some players, so the rest are matched
 by name and team; ESPN athlete lookups are cached in data/cache/espn_athletes.json.
@@ -10,6 +10,7 @@ import json
 import re
 import unicodedata
 from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 from pathlib import Path
 
 import sources
@@ -45,7 +46,7 @@ def _ref_id(ref, kind):
     return m.group(1) if m else None
 
 
-def game_props(game_id):
+def game_props(game_id, *, retain_quote=False):
     """[(espn_athlete_id, key, open_line, close_line)] for one game's DraftKings props. Empty if none posted."""
     url = f"{CORE}/events/{game_id}/competitions/{game_id}/odds/{PREGAME}/propBets"
     try:
@@ -60,7 +61,22 @@ def game_props(game_id):
         if not key or not athlete or current is None:
             continue
         opened = (item.get("open") or {}).get("target", {}).get("value")
-        out.append((athlete, key, opened, current))
+        row = (athlete, key, opened, current)
+        if retain_quote:
+            refs = (("competition", "events", game_id), ("competition", "competitions", game_id),
+                    ("provider", "casinos", PREGAME))
+            if any(_ref_id((item.get(field) or {}).get("$ref"), kind) not in (None, str(expected))
+                   for field, kind, expected in refs):
+                continue
+            # ESPN often supplies a threshold with neither price. The target
+            # value and our historical Over count are never prices.
+            side = item.get("current") or {}
+            row += ({"game_id": game_id, "espn_id": athlete, "provider": PREGAME,
+                     "market": item["type"]["name"], "period": "FULL_GAME_INCL_OT",
+                     "source_updated_at": item.get("lastUpdated"), "quote_at": None,
+                     "price_unit": "AMERICAN", "over": _american(side.get("overOdds")),
+                     "under": _american(side.get("underOdds"))},)
+        out.append(row)
     return out
 
 
@@ -93,23 +109,26 @@ def athlete_lookup(season, espn_ids):
     return cache
 
 
-def espn_team_codes(season, week):
+def espn_team_codes(season, week, observed_states=None):
     """ESPN team id -> team code (Sleeper's), from that week's scoreboard."""
     codes = {}
     for e in sources.scoreboard(season, week).get("events", []):
+        if observed_states is not None:
+            observed_states[e["id"]] = e["competitions"][0]["status"]["type"]["state"]
         for c in e["competitions"][0]["competitors"]:
             codes[c["team"]["id"]] = sources.team_code(c["team"]["abbreviation"])
     return codes
 
 
-def week_lines(season, week, game_ids, players, espn_ids=None):
+def week_lines(season, week, game_ids, players, espn_ids=None, *, event_by_team=None, observed_states=None):
     """{sleeper_id: {key: {"open": x, "close": y}}} for the given games.
 
     players: Sleeper id -> {"name", "team", "espn_id" (optional)}.
     espn_ids: if given, filled with Sleeper id -> ESPN athlete id for every player matched.
     """
     with ThreadPoolExecutor(8) as pool:
-        per_game = list(pool.map(game_props, game_ids))
+        read = partial(game_props, retain_quote=True) if event_by_team is not None else game_props
+        per_game = list(pool.map(read, game_ids))
     rows = [r for g in per_game for r in g]
     if not rows:
         return {}
@@ -117,15 +136,18 @@ def week_lines(season, week, game_ids, players, espn_ids=None):
     by_name = {(norm_name(p["name"]), p["team"]): pid for pid, p in players.items() if p.get("name")}
     unknown = sorted({a for a, *_ in rows if a not in by_espn})
     info = athlete_lookup(season, unknown) if unknown else {}
-    teams = espn_team_codes(season, week)
+    teams = espn_team_codes(season, week, observed_states)
     out = {}
-    for athlete, key, opened, current in rows:
+    for athlete, key, opened, current, *extra in rows:
         pid = by_espn.get(athlete)
         if not pid and athlete in info:
             a = info[athlete]
             pid = by_name.get((norm_name(a["name"] or ""), teams.get(a["team_id"])))
         if pid:
-            out.setdefault(pid, {})[key] = {"open": opened, "close": current}
+            if extra and (event_by_team.get(players[pid]["team"]) != extra[0]["game_id"]
+                          or (players[pid].get("espn_id") and str(players[pid]["espn_id"]) != athlete)):
+                continue
+            out.setdefault(pid, {})[key] = {"open": opened, "close": current, **(extra[0] if extra else {})}
             if espn_ids is not None:
                 espn_ids[pid] = athlete
     return out
@@ -145,7 +167,7 @@ SLEEPER_MARKETS = {
 def sleeper_lines():
     """{sleeper_id: {key: {"line": x, "over": payout, "under": payout}}} for NFL games not yet started.
 
-    Sleeper Picks takes lines down at kickoff, so these only exist before each game; the hourly build saves them
+    Sleeper Picks takes lines down at kickoff, so these only exist before each game. The scheduled build saves them
     then, and they stay frozen with the rest of the game's entries.
     """
     data = sources.get_json(SLEEPER_LINES, {"dynamic": "true", "include_preseason": "true", "eg": "15.control"}) or []
@@ -160,12 +182,22 @@ def sleeper_lines():
             continue
         if key == "pass_int" and o.get("subject_position") != "QB":
             continue  # defensive interceptions use the same market name
-        by_side = {x.get("outcome"): x for x in opts}
+        # Never pair two different subjects, periods or events as one quote.
+        identity = ("sport", "subject_id", "subject_type", "game_id", "wager_type",
+                    "line_type", "game_status", "period")
+        by_side = {x.get("outcome"): x for x in opts if all(x.get(k) == o.get(k) for k in identity)}
         line = by_side.get("over", o).get("outcome_value")
         if line is None:
             continue
-        mult = lambda side: float(by_side[side]["payout_multiplier"]) if side in by_side and by_side[side].get("payout_multiplier") else None
-        out.setdefault(str(o["subject_id"]), {})[key] = {"line": line, "over": mult("over"), "under": mult("under")}
+        def mult(side):
+            item = by_side.get(side, {})
+            value = item.get("payout_multiplier")
+            return float(value) if item.get("outcome_value") == line and value is not None else None
+        out.setdefault(str(o["subject_id"]), {})[key] = {
+            "line": line, "over": mult("over"), "under": mult("under"),
+            "player_id": str(o["subject_id"]), "source_event_id": o.get("game_id"),
+            "market": o["wager_type"], "period": o.get("period"), "quote_at": None,
+            "price_unit": "SLEEPER_PAYOUT_MULTIPLIER"}
     return out
 
 
@@ -173,8 +205,9 @@ def sleeper_lines():
 
 def _american(x):
     try:
-        return int(float(str(x).replace("+", "")))
-    except (TypeError, ValueError):
+        price = float(x)
+        return int(price) if price.is_integer() and abs(price) >= 100 else None
+    except (TypeError, ValueError, OverflowError):
         return None
 
 
@@ -190,10 +223,16 @@ def game_odds(game_id):
     item = next((i for i in (data or {}).get("items", []) if i.get("provider", {}).get("id") == PREGAME), None)
     if not item or item.get("overUnder") is None or item.get("spread") is None:
         return None
+    if any(_ref_id(item.get("$ref"), kind) not in (None, str(game_id)) for kind in ("events", "competitions")):
+        return None
     home, away = item.get("homeTeamOdds") or {}, item.get("awayTeamOdds") or {}
     spread, total = float(item["spread"]), float(item["overUnder"])
     opened = ((home.get("open") or {}).get("pointSpread") or {}).get("american")
     return {
+        "game_id": game_id, "provider": PREGAME, "period": "FULL_GAME",
+        "price_unit": "AMERICAN", "source_updated_at": item.get("lastUpdated"), "quote_at": None,
+        "spread_home_price": _american(home.get("spreadOdds")), "spread_away_price": _american(away.get("spreadOdds")),
+        "over_price": _american(item.get("overOdds")), "under_price": _american(item.get("underOdds")),
         "spread": spread, "total": total, "details": item.get("details"),
         "spread_open": float(opened) if opened not in (None, "") else None,
         "ml_home": _american(home.get("moneyLine")), "ml_away": _american(away.get("moneyLine")),
