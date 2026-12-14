@@ -1,0 +1,44 @@
+{
+  "id": "WEBSITE-STRENGTH-AGREEMENT-RANK-20261203-v1",
+  "website_disposition": "ADOPTED_SHADOW_BEFORE_NEW_GRADING",
+  "registered_by": "C",
+  "C_source": "https://github.com/NickNicky19/NFL-forecasting-NGS-C/blob/9af2ed0aa32435368f3965680228f7d4278b7da1/reports/abc-championship/weekly-forecast-20261201/cross-project-value-v1/REGISTRATION.json",
+  "C_source_sha256": "79cb2f6581d8954f370613703240ebaab1198e88f351b4dbf2d9eec732a9df67",
+  "registration": {
+    "id": "WEBSITE-STRENGTH-AGREEMENT-RANK-20261203-v1",
+    "state": "C_REGISTERED_FOR_WEBSITE_OWNER_ADOPTION_BEFORE_EXECUTION",
+    "owner": "Website owns original ordered snapshots, deterministic replay and future issuance. C receives and coordinates the result; B independently checks the policy implementation, fixed memberships and grades under scoped authority.",
+    "source": {
+      "reference": "https://github.com/NickNicky19/nicks-expert-nfl-picks/blob/c218236cc3a5ddeeb449828f11ea382caa35db1e/output/data/weekly-selected-rankings/c7a5143df790d767bcc23ea4b8e0ebce0d9245c861d836d5d03c6c80ae2a0d72.json",
+      "board_sha256": "8a7b7ace3ce0c74c244495e95248e7fabeaadecaebe650d0593f91f6afbf5970",
+      "actual_selector_sha256": "551ee07861774ba2c90ad0e8097136c359807f92843dde5cd4b96ecffbe958ed",
+      "version": "selected-projection-gap-classic-presence-v2",
+      "dec3_full_slots": [
+        12,
+        12
+      ],
+      "reported_three_way_overlap": {
+        "top12_under": 9,
+        "top12_over": 6,
+        "first6_under": 4,
+        "first6_over": 2,
+        "status": "Reported on the December 3 reproduction. Exact half/none ordering for that particular board has not been delivered to C."
+      }
+    },
+    "population": "One Website-owned immutable pre-slate at a time, ten ordinary categories under their native selector. Use full eligible same-origin primary external offers, cutoff, exact book/line/venue, player/game/category/period and ordinal. Preserve signed forecasts and per-arm eligibility before outcomes. Unavailable mass never becomes zero. Keep historical selector vintage and current selector version separate.",
+    "fixed_candidates": {
+      "R0": "Original full-strength Website selector and its saved scale, eligibility, order, ties, one-player/side, carry-forward of occupied slots and capacity.",
+      "R1": "Among otherwise eligible full-strength same-side candidates with three comparable arm values, sort descending by the number of exact same-side Top-12 memberships among the unchanged no/half/full lists (0–3). Break ties by the original full-strength comparator. Apply identical capacity and uniqueness rules.",
+      "R2": "Same candidates and direction as R1. For an Over use each arm’s signed scaled Over gap, and for an Under its negative. Rank descending by the minimum of those three side-oriented gaps. An arm that faces the other way retains its negative value. Break ties with the original full-strength comparator. No additional minimum, tuning or sign inversion."
+    },
+    "comparison": "R0 whole system and R0 restricted to the eligible common three-value board. Preserve rows outside with reason and empty slots. Apply the Website timer, min eligibility, fallback, score rounding and stable tie-break to each relevant vintage. Once a game starts, each arm owns its originally frozen slots. Confirm exact R0 replay before scoring R1/R2. A final board alone cannot establish sequential policy.",
+    "evaluation": "Use W9–12 complete compatible pre-slate snapshots only as exposed development. Separately label the reported Dec 3 snapshot as already inspected. Prospectively evaluate five consecutive W14–18 pre-slate snapshots only if the Website owner adopts this companion before the first included original. Preserve missed weeks without replacing them. Each snapshot is sealed before first kickoff. Primary descriptive estimates: Top-12 Under win fraction R1/R2 minus R0 at equal capacity; report separate Over and per-side six-prefix ticket outcomes, numerical inputs without changed claims. Own lists, discordant choices, turnover, abstentions, all eligible/available/selected/decided, empty/DNP/push/unknown, player-games, week counts, shared-game/weekly uncertainty. For historical paired descriptive uncertainty use common weekly blocks and leave-one-week-out; report only empirical counts if support is insufficient. Treat the two prospective contrasts as one family with Holm adjustment if a test is reported; no fitted ticket probability, independence of strength variants or automatic promotion.",
+    "external_owners": "Only a separately identified matched-horizon original A/B/C output, with the same functional, event, quote, support and timing, can enter a later external-agreement comparison. No new contender selected from historical outcomes."
+  },
+  "control": "R0 full on full board and on the common three-value pool. Half and none use the identical Website selector and their own lists. All grade variants are append-only.",
+  "eligibility": "Only otherwise Website-eligible full-strength side/offer candidates with three valid same-origin point values enter R1/R2. All three points need not qualify for an individual lean. The side is the full-strength side. Use complete exact book/line/player/game/category/period keys. Retain negative minimum margin. Sort before choosing one entry per player per side. Missing fields cannot add agreement.",
+  "snapshots": "The primary unit is a single complete pre-slate snapshot. W9–12 use the four original-input COMMON boards in the pinned native result at 13a63adf9630b4d0f4b83bdcbfcb061771a87861. Morning December 3 is exposed, and tonight is a separate pregame descriptive replay only; prospective test uses W14–18 registered Wednesday origins (08:30 input cutoff, 10:00 immutable issuance Chicago) before the earliest included kickoff. Missing originals are retained. These results cannot establish a sequential policy without every preceding batch and each arm’s occupied slots.",
+  "evaluation": "Retain all own lists and ordered six-prefixes without replacements. Missing board means unavailable, fewer than six means no ticket. A known loss fails an all-hit combination, DNP/push/unknown retain separate statistical states. Report R1/R2 versus R0 Under as paired descriptive weekly contrasts and omit-one-week sensitivity on four exposed blocks. No formal hypothesis test here. A future formal comparison handles two contrasts together with Holm. Review after W18 without early stopping. Keep all W14–18 misses and original W13 status.",
+  "operations": "The existing single Website owner and existing capture/account routes apply. Future issuance counts only when the actual SHADOW list and clock are persisted; no scheduler or extra execution allocation is created. A missing execution hook requires explicit identification before claiming weekly operation.",
+  "external": "A/B/C extension needs separately registered exact same-origin products, support and source clocks. No cross-system agreement or probability inferred here."
+}
