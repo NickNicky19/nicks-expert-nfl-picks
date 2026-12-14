@@ -1,0 +1,129 @@
+{
+  "cases": [
+    {
+      "actual": null,
+      "adj": 30.24,
+      "category": "rush_yd",
+      "game_id": "401873039",
+      "line": 36.5,
+      "line_from": "dk",
+      "player_id": "9757",
+      "season": 2026,
+      "side": "under",
+      "state": "dnp",
+      "venue_settlement": "UNKNOWN",
+      "week": 9
+    },
+    {
+      "actual": null,
+      "adj": 37.6,
+      "category": "rush_rec_yd",
+      "game_id": "401873039",
+      "line": 46.5,
+      "line_from": "dk",
+      "player_id": "9757",
+      "season": 2026,
+      "side": "under",
+      "state": "dnp",
+      "venue_settlement": "UNKNOWN",
+      "week": 9
+    }
+  ],
+  "event": {
+    "away": "CLE",
+    "away_score": 22,
+    "completed": true,
+    "detail": "Final/OT",
+    "home": "NO",
+    "home_score": 23,
+    "id": "401873039",
+    "kickoff": "2026-11-08T18:00Z",
+    "state": "post"
+  },
+  "evidence": {
+    "corroboration": "Exact weekly NO roster CUT/W03. No contrary participation in event ESPN team entry, game log, native cache, weekly stats or snaps. Missing rows alone are insufficient.",
+    "dispositive": "New Orleans Saints 2026 transaction register explicitly waived linked RB Kendre Miller on November 7 before kickoff November 8. No intervening return shown.",
+    "time_of_day": null,
+    "transaction_date": "2026-11-07",
+    "transaction_html_row_sha256": "e6365d4c5224c6525584b3e2b1e7ed6769865a50b428b35900433b215751349d",
+    "transaction_player_slug": "kendre-miller"
+  },
+  "identity": {
+    "espn_id": "4599739",
+    "full_name": "Kendre Miller",
+    "game_type": "REG",
+    "gsis_id": "00-0038551",
+    "pfr_id": "MillKe01",
+    "position": "RB",
+    "season": "2026",
+    "sleeper_id": "9757",
+    "status": "CUT",
+    "status_description_abbr": "W03",
+    "team": "NO",
+    "week": "9"
+  },
+  "inputs": {
+    "data/cache/stat-keys-presence-strict-v3/stats_2026_09.json": "43a6899c5c83a1c130df5b9f777a4080f36bbdfdccb8ce143a6911121d8fa3a1",
+    "output/data/weeks/2026_w09.json": "b23f1430341daad913ba7dd96557101a46b92259d982aae73ba656e41e175d7a"
+  },
+  "original": {
+    "commit": "8dbbea51dd4b71428e2e1f770751980100880762",
+    "path": "output/data/archive/2026_w09.json",
+    "quote_clock": "unknown",
+    "saved_at": "2026-11-07T18:38:50Z",
+    "sha256": "4425c117670b8e7c9c02b7d70ccb9b1a6b2e1e882adf3f3cbecb3c1cfa9c9348"
+  },
+  "revision": "dec14-miller-early-edition-dnp-v1",
+  "scope": "Original W9 prestart archive only. Statistical participation grading. Not production features, an Under hit, an operator void or a claim that the waiver was known before the saved forecast.",
+  "source_head": "c7708345b171184cc67788d40654d5c0f97aef48",
+  "sources": {
+    "log": {
+      "bytes": 69765,
+      "modified": null,
+      "observed_at": "2026-12-14T18:34:31.209039+00:00",
+      "server": "Mon, 14 Dec 2026 18:34:31 GMT",
+      "sha256": "0f4b9e4957c4c93b4da26cbf65ad2c00b17343b053ff82023b02caef5ed33f4c",
+      "url": "https://site.web.api.espn.com/apis/common/v3/sports/football/nfl/athletes/4599739/gamelog?season=2026"
+    },
+    "roster": {
+      "bytes": 32236,
+      "modified": null,
+      "observed_at": "2026-12-14T18:34:01.090675+00:00",
+      "server": "Mon, 14 Dec 2026 18:34:01 GMT",
+      "sha256": "4999816a0b920f340741b4a091a4246eec6c3800e1141fcd2f29e80c6181ee3d",
+      "url": "https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/events/401873039/competitions/401873039/competitors/18/roster?limit=150"
+    },
+    "roster_weekly": {
+      "bytes": 653473,
+      "modified": "Mon, 14 Dec 2026 17:02:30 GMT",
+      "observed_at": "2026-12-14T18:18:12.329167+00:00",
+      "server": "Mon, 14 Dec 2026 18:18:12 GMT",
+      "sha256": "6e930371dfd857658e43b0b3658286cc3580dc262f373ae15db1c72332f0a965",
+      "url": "https://github.com/nflverse/nflverse-data/releases/download/weekly_rosters/roster_weekly_2026.csv.gz"
+    },
+    "snaps": {
+      "bytes": 366373,
+      "modified": "Mon, 14 Dec 2026 12:01:32 GMT",
+      "observed_at": "2026-12-14T18:17:17.554442+00:00",
+      "server": "Mon, 14 Dec 2026 18:17:17 GMT",
+      "sha256": "e6f1b4f51b5ee3aa6d58c5871d4ab3779b6c1f5954bb49919ebb7128ebfc461e",
+      "url": "https://github.com/nflverse/nflverse-data/releases/download/snap_counts/snap_counts_2026.csv.gz"
+    },
+    "transactions": {
+      "bytes": 315734,
+      "modified": null,
+      "observed_at": "2026-12-14T18:34:01.381016+00:00",
+      "server": "Mon, 14 Dec 2026 18:34:01 GMT",
+      "sha256": "96dcc87113c5127958469ba5627d773ba3098a1dfa2f8805fed9cc251031b87d",
+      "url": "https://www.neworleanssaints.com/team/transactions/2026"
+    },
+    "weekly": {
+      "bytes": 931135,
+      "modified": "Mon, 14 Dec 2026 10:02:24 GMT",
+      "observed_at": "2026-12-14T18:17:17.565212+00:00",
+      "server": "Mon, 14 Dec 2026 18:17:17 GMT",
+      "sha256": "783b256268eb985321bc39f277cee14481510eb554c94a8a63bdf58f3bb39d9e",
+      "url": "https://github.com/nflverse/nflverse-data/releases/download/stats_player/stats_player_week_2026.csv.gz"
+    }
+  }
+}

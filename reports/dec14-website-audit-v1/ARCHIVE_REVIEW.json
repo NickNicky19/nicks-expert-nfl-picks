@@ -1,0 +1,291 @@
+{
+  "archive_positions": {
+    "last_prestart_commit": 6213,
+    "retained": 6202
+  },
+  "boundary": {
+    "commit": "11bcb692ccf3814df5edce26d0e883fd80d81ed4",
+    "event": {
+      "away": "DAL",
+      "home": "GB",
+      "id": "401873007",
+      "kickoff": "2026-10-19T00:20Z",
+      "odds": {
+        "away_pts": 28.0,
+        "details": "DAL -1.5",
+        "home_pts": 26.5,
+        "ml_away": -115,
+        "ml_home": -105,
+        "spread": 1.5,
+        "spread_open": -3.0,
+        "total": 54.5
+      },
+      "ours": {
+        "away_pts": 28.8,
+        "home_pts": 28.5,
+        "home_win": 0.491,
+        "lean_spread": null,
+        "lean_total": null,
+        "ml_away": -104,
+        "ml_home": 104,
+        "spread": 0.3,
+        "total": 57.3
+      },
+      "ours_late": false
+    },
+    "saved_at": "2026-10-19T00:20:02Z",
+    "seconds_after_scheduled_kickoff": 2.0
+  },
+  "changed_core_terms": {
+    "ml_away": 91,
+    "ml_home": 90,
+    "spread": 37,
+    "total": 41
+  },
+  "changed_grade_states": 16,
+  "changes": {
+    "absent_later": 12,
+    "changed": 55,
+    "present_only_later": 1
+  },
+  "core": {
+    "earlier": {
+      "book_favorite": {
+        "hit": 88,
+        "miss": 39,
+        "tie": 1
+      },
+      "games": 128,
+      "hypothetical_one_unit": {
+        "count": 77,
+        "executable_price": "UNKNOWN",
+        "losses": 48,
+        "tie_refunds": 1,
+        "units": -6.0151684067039595,
+        "venue_settlement": "UNKNOWN",
+        "wins": 28
+      },
+      "market": {
+        "brier": 0.20086127174269602,
+        "log_loss": 0.5876877464362976,
+        "n": 127
+      },
+      "model": {
+        "brier": 0.2048652440944882,
+        "log_loss": 0.5987114532853739,
+        "n": 127
+      },
+      "outright": {
+        "hit": 90,
+        "miss": 37,
+        "tie": 1
+      },
+      "spread": {
+        "hit": 13,
+        "miss": 14,
+        "no_decision": 100,
+        "push": 1
+      },
+      "total": {
+        "hit": 10,
+        "miss": 13,
+        "no_decision": 105
+      }
+    },
+    "retained": {
+      "book_favorite": {
+        "hit": 90,
+        "miss": 37,
+        "tie": 1
+      },
+      "games": 128,
+      "hypothetical_one_unit": {
+        "count": 86,
+        "executable_price": "UNKNOWN",
+        "losses": 51,
+        "tie_refunds": 1,
+        "units": -5.84615428506503,
+        "venue_settlement": "UNKNOWN",
+        "wins": 34
+      },
+      "market": {
+        "brier": 0.1998472927514219,
+        "log_loss": 0.5860950973884356,
+        "n": 127
+      },
+      "model": {
+        "brier": 0.20354770078740156,
+        "log_loss": 0.595978230073975,
+        "n": 127
+      },
+      "outright": {
+        "hit": 90,
+        "miss": 37,
+        "tie": 1
+      },
+      "spread": {
+        "hit": 13,
+        "miss": 14,
+        "no_decision": 101
+      },
+      "total": {
+        "hit": 10,
+        "miss": 12,
+        "no_decision": 106
+      }
+    }
+  },
+  "core_games": 128,
+  "correction_sha256": "cb8219b87531f9049f61e57bcd2af39bdc27e8bc1d1912067e5e11aaba590c6f",
+  "dated_revision": "22000d7e443de5324039776158a1d78f96d765f3",
+  "decisions": {
+    "last_prestart_commit": {
+      "loss": 1569,
+      "none": 2148,
+      "unknown": 513,
+      "win": 1983
+    },
+    "retained": {
+      "loss": 1563,
+      "none": 2147,
+      "unknown": 512,
+      "win": 1980
+    }
+  },
+  "games": 132,
+  "included": {
+    "earlier": {
+      "book_favorite": {
+        "hit": 89,
+        "miss": 42,
+        "tie": 1
+      },
+      "games": 132,
+      "hypothetical_one_unit": {
+        "count": 79,
+        "executable_price": "UNKNOWN",
+        "losses": 48,
+        "tie_refunds": 1,
+        "units": -2.0765719154758875,
+        "venue_settlement": "UNKNOWN",
+        "wins": 30
+      },
+      "market": {
+        "brier": 0.20565024363039533,
+        "log_loss": 0.5983987909522274,
+        "n": 131
+      },
+      "model": {
+        "brier": 0.20897127480916033,
+        "log_loss": 0.6075724837429507,
+        "n": 131
+      },
+      "outright": {
+        "hit": 91,
+        "miss": 40,
+        "tie": 1
+      },
+      "spread": {
+        "hit": 13,
+        "miss": 15,
+        "no_decision": 103,
+        "push": 1
+      },
+      "total": {
+        "hit": 10,
+        "miss": 14,
+        "no_decision": 108
+      }
+    },
+    "retained": {
+      "book_favorite": {
+        "hit": 91,
+        "miss": 40,
+        "tie": 1
+      },
+      "games": 132,
+      "hypothetical_one_unit": {
+        "count": 89,
+        "executable_price": "UNKNOWN",
+        "losses": 52,
+        "tie_refunds": 1,
+        "units": -2.6151198023064097,
+        "venue_settlement": "UNKNOWN",
+        "wins": 36
+      },
+      "market": {
+        "brier": 0.20448335931065398,
+        "log_loss": 0.5965883434605183,
+        "n": 131
+      },
+      "model": {
+        "brier": 0.20769396183206107,
+        "log_loss": 0.6049227177288464,
+        "n": 131
+      },
+      "outright": {
+        "hit": 91,
+        "miss": 40,
+        "tie": 1
+      },
+      "spread": {
+        "hit": 13,
+        "miss": 15,
+        "no_decision": 104
+      },
+      "total": {
+        "hit": 10,
+        "miss": 13,
+        "no_decision": 109
+      }
+    }
+  },
+  "pregame_eligibility": "Strictly earlier saved and Git commit times. External publication and original quote clocks unverified.",
+  "reconstruction_sha256": "80e36c82f1460265ee8f95e3aaf4d6c5e6b3d1844ced794dc7dd81517b1fb737",
+  "roster": {
+    "archive_editions": 915,
+    "archive_inactive_fantasy_status": 363,
+    "board_status_distinct_player_games": {
+      "Active": 3873,
+      "DNR": 3,
+      "Doubtful": 38,
+      "IR": 762,
+      "Injured Reserve": 1,
+      "NA": 1,
+      "Out": 798,
+      "PUP": 36,
+      "Questionable": 861,
+      "Sus": 2
+    },
+    "first_parent_player_games": 7296,
+    "inactive_and_removed": 1,
+    "inactive_and_returned": 0,
+    "multi_team_players": 46,
+    "players": 887,
+    "reappeared_distinct": 33,
+    "removed_distinct": 137,
+    "removed_multi_team_ids": 37,
+    "removed_never_returned": 104,
+    "scope": "Board status labels can overlap within a player-game. A roster change does not identify a trade or confirm a DNP.",
+    "transitions": {
+      "reappeared": 33,
+      "removed": 139
+    }
+  },
+  "saved_at": {
+    "4": "2026-10-06T03:34:03Z",
+    "5": "2026-10-13T03:36:52Z",
+    "6": "2026-10-20T03:52:31Z",
+    "7": "2026-10-25T10:15:15Z",
+    "8": "2026-11-02T22:57:56Z",
+    "9": "2026-11-09T23:22:50Z",
+    "10": "2026-11-16T23:55:08Z",
+    "11": "2026-11-24T01:37:00Z",
+    "12": "2026-12-01T04:37:17Z",
+    "13": "2026-12-08T03:28:59.635619+00:00",
+    "14": "2026-12-13T05:35:44.089506+00:00"
+  },
+  "schema": "website-dec14-archive-readback-v1",
+  "timeline_through": "c7708345b171184cc67788d40654d5c0f97aef48",
+  "verification": "ROW_PARITY_WITH_SUPPLIED_AUDIT"
+}

@@ -1,0 +1,63 @@
+{
+  "revision": "c7708345b171184cc67788d40654d5c0f97aef48",
+  "endpoint": "https://nicknicky19.github.io/nicks-expert-nfl-picks/",
+  "paths": {
+    "data/week.json": {
+      "status": 200,
+      "bytes": 6535385,
+      "retrieved_at": "2026-12-14T18:38:32.279240+00:00",
+      "source_sha256": "36d67a95b2ebd960da62787268379cbbc5c8c704953750f2b59bff41b3660c5e",
+      "served_sha256": "36d67a95b2ebd960da62787268379cbbc5c8c704953750f2b59bff41b3660c5e",
+      "matches": true
+    },
+    "data/track_record.json": {
+      "status": 200,
+      "bytes": 95334,
+      "retrieved_at": "2026-12-14T18:38:31.996756+00:00",
+      "source_sha256": "fbd2ed5c57c28e5fecd266ddfbd4c56a4a971cf254c577e5665319e1680a0b62",
+      "served_sha256": "fbd2ed5c57c28e5fecd266ddfbd4c56a4a971cf254c577e5665319e1680a0b62",
+      "matches": true
+    },
+    "data/weekly-selected-rankings.json": {
+      "status": 200,
+      "bytes": 474,
+      "retrieved_at": "2026-12-14T18:38:32.114910+00:00",
+      "source_sha256": "d58fabdd95369a48e772a06da2cefa9ddde750a4b0bf893c859a15b305736291",
+      "served_sha256": "d58fabdd95369a48e772a06da2cefa9ddde750a4b0bf893c859a15b305736291",
+      "matches": true
+    },
+    "data/health.json": {
+      "status": 200,
+      "bytes": 1364,
+      "retrieved_at": "2026-12-14T18:38:32.196165+00:00",
+      "source_sha256": "0dbfb15acee14b77986dc50c6853f1b3507f8da711c68e6c63a7153fb3932b8f",
+      "served_sha256": "0dbfb15acee14b77986dc50c6853f1b3507f8da711c68e6c63a7153fb3932b8f",
+      "matches": true
+    },
+    "data/weekly-selected-rankings/d748c40f018233c23389d9907d9d61175884fe8b0e7f1b69d2029c09b6c13816.json": {
+      "status": 200,
+      "bytes": 16158,
+      "retrieved_at": "2026-12-14T18:38:32.306302+00:00",
+      "source_sha256": "d748c40f018233c23389d9907d9d61175884fe8b0e7f1b69d2029c09b6c13816",
+      "served_sha256": "d748c40f018233c23389d9907d9d61175884fe8b0e7f1b69d2029c09b6c13816",
+      "matches": true
+    },
+    "app.js": {
+      "status": 200,
+      "bytes": 374657,
+      "retrieved_at": "2026-12-14T18:38:32.489297+00:00",
+      "source_sha256": "6ad5190aff98011f579e06b5618ae91ba1879b7d162a37f9cc3ce1563c2fbb17",
+      "served_sha256": "6ad5190aff98011f579e06b5618ae91ba1879b7d162a37f9cc3ce1563c2fbb17",
+      "matches": true
+    },
+    "index.html": {
+      "status": 200,
+      "bytes": 3857,
+      "retrieved_at": "2026-12-14T18:38:32.490048+00:00",
+      "source_sha256": "743259251bb0047bd4321e99e6596feef37e39e8131105ead15bafabe55110e3",
+      "served_sha256": "743259251bb0047bd4321e99e6596feef37e39e8131105ead15bafabe55110e3",
+      "matches": true
+    }
+  },
+  "scope": "Original live output only, before any merge of the correction"
+}

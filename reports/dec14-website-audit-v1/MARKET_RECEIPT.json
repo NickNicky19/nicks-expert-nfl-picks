@@ -1,0 +1,158 @@
+{
+  "accounting": {
+    "isolated_git_prefetch": {
+      "cpu_seconds": 8.211076,
+      "note": "Boards, closings, schedules. Reused archive cache from identity workstream.",
+      "peak_kib": 140992,
+      "wall_seconds": 29.426387
+    },
+    "offline_runs": [
+      {
+        "code": 1,
+        "cpu": 69.752035,
+        "name": "export1",
+        "rss": 90872,
+        "wall": 68.61033316500004
+      },
+      {
+        "code": 0,
+        "cpu": 114.422469,
+        "name": "export2",
+        "rss": 90924,
+        "wall": 113.301944489
+      },
+      {
+        "code": 0,
+        "cpu": 19.001977,
+        "name": "export2-verify",
+        "rss": 90924,
+        "wall": 19.06525689800003
+      }
+    ],
+    "units": "cpu, wall seconds and max child RSS in KiB. export1 partial stop on absent legacy archive games, export2 preserves bound player event ID even without game metadata. Exploratory probes, test harness, packaging, and review overhead unmetered."
+  },
+  "artifacts": {
+    "manifest.json": {
+      "bytes": 3555,
+      "sha256": "062358f5de98cd1ff232a03d339d5ee255828bc468062f031a84ddf57fb3769a"
+    },
+    "observations.ndjson.xz": {
+      "bytes": 8903440,
+      "sha256": "3a3f605b4f049b5c270137feda67e8338e90fc5b5cc306f7af2271159db5675a"
+    },
+    "revisions.ndjson": {
+      "bytes": 1231399,
+      "sha256": "9753c0e5e8689d7f7cb86db1e9ffd784995b2c28e846f6ab5543b42bd36d919d"
+    }
+  },
+  "code": {
+    "tests/test_dec14_market_export.py": {
+      "bytes": 6400,
+      "sha256": "d07a72310ab360adec1fdcf1ddee6e6bf96e5e490be39a01e7d45a7d1e64af79"
+    },
+    "tools/dec14_market_export.py": {
+      "bytes": 17833,
+      "sha256": "852cb1ada6f7e90c73a7e6d3c7ce38f9deb322725618760eda03697392079574"
+    }
+  },
+  "commands": [
+    "python tools/dec14_market_export.py export DEST --ref c7708345b171184cc67788d40654d5c0f97aef48",
+    "python tools/dec14_market_export.py verify DEST",
+    "python tools/dec14_market_export.py verify DEST --audit-revisions NFL_revision_coverage.csv --audit-db NFL_observations.sqlite",
+    "python -m unittest discover -s tests -p test_dec14_market_export.py -v"
+  ],
+  "evidence": {
+    "NFL_observations.sqlite": {
+      "bytes": 45187072,
+      "sha256": "f2886d43a723e2d9854951d766a84e3706b1ab959fe0951ddb753366451473ca"
+    },
+    "NFL_revision_coverage.csv": {
+      "bytes": 62077,
+      "sha256": "355a1438b3599bb5d60f9295580769ca638c54b13f4f1666a6a97a83a4609218"
+    }
+  },
+  "future": "Run export to a fresh destination with --after c7708345b171184cc67788d40654d5c0f97aef48 --ref NEXT_MAIN_COMMIT. New issued-edition-v1 readbacks remain separate from retained issued terms. No schedule, account, live selector or ranking mutation.",
+  "generator_environment": {
+    "git": "git version 2.56.1",
+    "python": "3.12.14",
+    "xz": "liblzma 5.8.1"
+  },
+  "private_transport": {
+    "website-market-exchange-20261214.zip": {
+      "bytes": 9308095,
+      "sha256": "19b3f824b9976a0a524896aeb6edb12b00473f6defa35668c78b3e6fef800bb5"
+    }
+  },
+  "readback": {
+    "counts": {
+      "archive": {
+        "DraftKings via ESPN": 465822,
+        "Sleeper": 14641,
+        "editions": 915,
+        "forecast_or_closing_rows": 2150454,
+        "game_ml_away": 13124,
+        "game_ml_home": 13123,
+        "game_spread": 13124,
+        "game_total": 13124,
+        "less_fields": 0,
+        "more_fields": 0,
+        "no_game_metadata": 27225,
+        "player_market_rows": 480463,
+        "player_observations": 480463,
+        "source_bytes": 320420188
+      },
+      "board": {
+        "DraftKings via ESPN": 472506,
+        "Sleeper": 391741,
+        "editions": 915,
+        "forecast_or_closing_rows": 2150454,
+        "game_ml_away": 13172,
+        "game_ml_home": 13171,
+        "game_spread": 13172,
+        "game_total": 13172,
+        "less_fields": 391741,
+        "more_fields": 391741,
+        "player_market_rows": 487149,
+        "player_observations": 864247,
+        "pre_by_board_clock": 529623,
+        "source_bytes": 1605910941
+      },
+      "closing": {
+        "DraftKings via ESPN": 61197,
+        "editions": 86,
+        "forecast_or_closing_rows": 61197,
+        "game_ml_away": 1266,
+        "game_ml_home": 1266,
+        "game_spread": 1266,
+        "game_total": 1266,
+        "player_market_rows": 61197,
+        "player_observations": 61197,
+        "source_bytes": 22105203
+      },
+      "schedule": {
+        "editions": 865,
+        "game_ml_away": 0,
+        "game_ml_home": 0,
+        "game_spread": 0,
+        "game_total": 0,
+        "scoreboard_terms": 17946,
+        "source_bytes": 165375204
+      }
+    },
+    "readback": "PASS",
+    "revision_coverage": {
+      "additional_revisions": [
+        "c7708345b171184cc67788d40654d5c0f97aef48"
+      ],
+      "original_index": 914
+    },
+    "sampled_editions": 99,
+    "sampled_observations": 104872
+  },
+  "ref": "c7708345b171184cc67788d40654d5c0f97aef48",
+  "repository": "NickNicky19/nicks-expert-nfl-picks",
+  "schema_version": "website-native-market-exchange-v1-receipt",
+  "scope": "All indexed SHA/commit clocks checked. Sampled 99 boards checked against the original SQLite by revision and blob, player/game/category/venue and threshold, opening term, source multipliers, pre_by_board_clock, proj, adj, primary line/venue/lean and row counts. Original quote time, executable side, payout, venue settlement and first hosted issue not inferred.",
+  "source": "Full Git main ancestry, exact retained bodies only, offline export and reopen. Overlapping editions are not independent opportunities. See manifest.json for source/units and clocks.",
+  "test_result": "7/7 local cases passed"
+}

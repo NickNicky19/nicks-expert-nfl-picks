@@ -1,0 +1,139 @@
+{
+  "label": "Selected owner child processes only, seconds. Includes failed checks. Agent and hosting charges separate. Not whole-session accounting.",
+  "metered_cpu": 85.620881,
+  "runs": [
+    {
+      "group": "dec14-regress1",
+      "wall": 34.817305154999985,
+      "cpu": 25.19472,
+      "peak_child_KiB": 185976,
+      "exit": 0
+    },
+    {
+      "group": "dec14-node",
+      "wall": 0.37496357899999566,
+      "cpu": 0.38158899999999996,
+      "peak_child_KiB": 32152,
+      "exit": 1
+    },
+    {
+      "group": "dec14-locks",
+      "wall": 3.7863605630000166,
+      "cpu": 3.7744899999999997,
+      "peak_child_KiB": 387320,
+      "exit": 0
+    },
+    {
+      "group": "dec14-mae",
+      "wall": 1.1577593030000344,
+      "cpu": 1.088153,
+      "peak_child_KiB": 32968,
+      "exit": 0
+    },
+    {
+      "group": "dec14-node2",
+      "wall": 1.197529515000042,
+      "cpu": 1.0961469999999998,
+      "peak_child_KiB": 75392,
+      "exit": 1
+    },
+    {
+      "group": "dec14-node3",
+      "wall": 5.414822960000038,
+      "cpu": 5.6467279999999995,
+      "peak_child_KiB": 201840,
+      "exit": 0
+    },
+    {
+      "group": "dec14-reconcile",
+      "wall": 4.1959715000000415,
+      "cpu": 4.17781,
+      "peak_child_KiB": 336720,
+      "exit": 0
+    },
+    {
+      "group": "dec14-regress2",
+      "wall": 24.13117504800016,
+      "cpu": 23.115081,
+      "peak_child_KiB": 186036,
+      "exit": 0
+    },
+    {
+      "group": "dec14-earlier",
+      "wall": 3.594600453000112,
+      "cpu": 3.649738,
+      "peak_child_KiB": 166224,
+      "exit": 0
+    },
+    {
+      "group": "dec14-final-ui",
+      "wall": 4.884631367000111,
+      "cpu": 5.015347,
+      "peak_child_KiB": 201924,
+      "exit": 0
+    },
+    {
+      "group": "dec14-mae-final",
+      "wall": 0.606500128000107,
+      "cpu": 5.588248999999999,
+      "peak_child_KiB": 201924,
+      "exit": 0
+    },
+    {
+      "group": "dec14-site",
+      "wall": 1.0022137450000628,
+      "cpu": 0.529085,
+      "peak_child_KiB": 47736,
+      "exit": 0
+    },
+    {
+      "group": "dec14-realrender",
+      "wall": 4.9300390410001,
+      "cpu": 5.1662479999999995,
+      "peak_child_KiB": 206092,
+      "exit": 0
+    },
+    {
+      "group": "dec14-waiver-recheck",
+      "wall": 0.8755932520000442,
+      "cpu": 0.8739699999999999,
+      "peak_child_KiB": 101392,
+      "exit": 0
+    },
+    {
+      "group": "dec14-lab-recheck",
+      "wall": 0.03367540400017788,
+      "cpu": 0.033199,
+      "peak_child_KiB": 8576,
+      "exit": 1
+    },
+    {
+      "group": "dec14-lab-recheck2",
+      "wall": 0.13075229700007185,
+      "cpu": 0.128975,
+      "peak_child_KiB": 23116,
+      "exit": 1
+    },
+    {
+      "group": "dec14-lab-recheck3",
+      "wall": 0.16191268300008232,
+      "cpu": 0.161352,
+      "peak_child_KiB": 23128,
+      "exit": 0
+    }
+  ],
+  "isolated_chromium": [
+    {
+      "width": 390,
+      "visible": "2026 Week 14 IN PROGRESS \u00b7 Overs 9-3 \u00b7 Unders 5-6 \u00b7 Leans 225-194\nTop Overs \u00b7 12 issued \u00b7 12 decided \u00b7 0 pending game \u00b7 0 missing outcome \u00b7 0 push \u00b7 0 DNP \u00b7 0 verified void \u00b7 0 unfilled\nTop Unders \u00b7 12 issued \u00b7 11 decided \u00b7 1 pending game \u00b7 0 missing outcome \u00b7 0 push \u00b7 0 DNP \u00b7 0 verified void \u00b7 0 unfilled\nLeans \u00b7 454 issued \u00b7 419 decided \u00b7 24 pending game \u00b7 0 missing outcome \u00b7 0 push \u00b7 11 DNP \u00b7 0 verified void \u00b7 0 unfilled\nBijan Robinson o91.5 Rush Yds\n31 ",
+      "slots": 24,
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "visible": "2026 Week 14 IN PROGRESS \u00b7 Overs 9-3 \u00b7 Unders 5-6 \u00b7 Leans 225-194\nTop Overs \u00b7 12 issued \u00b7 12 decided \u00b7 0 pending game \u00b7 0 missing outcome \u00b7 0 push \u00b7 0 DNP \u00b7 0 verified void \u00b7 0 unfilled\nTop Unders \u00b7 12 issued \u00b7 11 decided \u00b7 1 pending game \u00b7 0 missing outcome \u00b7 0 push \u00b7 0 DNP \u00b7 0 verified void \u00b7 0 unfilled\nLeans \u00b7 454 issued \u00b7 419 decided \u00b7 24 pending game \u00b7 0 missing outcome \u00b7 0 push \u00b7 11 DNP \u00b7 0 verified void \u00b7 0 unfilled\nBijan Robinson o91.5 Rush Yds\n31 ",
+      "slots": 24,
+      "errors": []
+    }
+  ]
+}

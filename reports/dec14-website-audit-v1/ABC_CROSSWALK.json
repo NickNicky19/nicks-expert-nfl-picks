@@ -1,0 +1,1072 @@
+{
+  "version": "website-ABC-metadata-20261214-v1",
+  "scope": "Owner public aggregates and identity metadata only. No edits to owners, fits, model admission or original records.",
+  "B": {
+    "matched": 4964,
+    "source_id_updates_by_record_id": {
+      "REPLAY-RETAINED-W7": [
+        "V2R-001",
+        "V2R-002",
+        "V2R-003",
+        "V2R-004",
+        "V2R-005",
+        "V2R-006",
+        "V2R-007",
+        "V2R-008",
+        "V2R-009",
+        "V2R-010",
+        "V2R-011",
+        "V2R-012",
+        "V2R-013",
+        "V2R-014",
+        "V2R-015",
+        "V2R-016",
+        "V2R-017",
+        "V2R-018",
+        "V2R-019",
+        "V2R-020",
+        "V2R-021",
+        "V2R-022",
+        "V2R-023",
+        "V2R-024",
+        "V2R-025",
+        "V2R-026",
+        "V2R-027",
+        "V2R-028",
+        "V2R-029",
+        "V2R-030",
+        "V2R-031",
+        "V2R-032",
+        "V2R-033",
+        "V2R-034",
+        "V2R-035",
+        "V2R-036",
+        "V2R-037",
+        "V2R-038",
+        "V2R-039",
+        "V2R-040",
+        "V2R-041",
+        "V2R-042",
+        "V2R-043",
+        "V2R-044",
+        "V2R-045",
+        "V2R-046",
+        "V2R-047",
+        "V2R-048",
+        "V2R-049",
+        "V2R-050",
+        "V2R-051",
+        "V2R-052",
+        "V2R-053",
+        "V2R-054",
+        "V2R-055",
+        "V2R-056",
+        "V2R-057",
+        "V2R-058",
+        "V2R-059",
+        "V2R-060",
+        "V2R-061",
+        "V2R-062",
+        "V2R-063",
+        "V2R-064",
+        "V2R-065",
+        "V2R-066"
+      ],
+      "LATER-W7-EXPLICIT-LABELS": [
+        "V2L-001",
+        "V2L-002",
+        "V2L-003",
+        "V2L-004",
+        "V2L-005",
+        "V2L-006",
+        "V2L-007",
+        "V2L-008",
+        "V2L-009",
+        "V2L-010",
+        "V2L-011",
+        "V2L-012",
+        "V2L-013",
+        "V2L-014",
+        "V2L-015",
+        "V2L-016",
+        "V2L-017",
+        "V2L-018",
+        "V2L-019",
+        "V2L-020",
+        "V2L-021",
+        "V2L-022",
+        "V2L-023",
+        "V2L-024",
+        "V2L-025",
+        "V2L-026",
+        "V2L-027",
+        "V2L-028",
+        "V2L-029",
+        "V2L-030",
+        "V2L-031",
+        "V2L-032",
+        "V2L-033",
+        "V2L-034",
+        "V2L-035",
+        "V2L-036",
+        "V2L-037",
+        "V2L-038",
+        "V2L-039",
+        "V2L-040",
+        "V2L-041",
+        "V2L-042",
+        "V2L-043",
+        "V2L-044",
+        "V2L-045",
+        "V2L-046",
+        "V2L-047",
+        "V2L-048",
+        "V2L-049",
+        "V2L-050",
+        "V2L-051",
+        "V2L-052",
+        "V2L-053",
+        "V2L-054",
+        "V2L-055",
+        "V2L-056",
+        "V2L-057",
+        "V2L-058",
+        "V2L-059",
+        "V2L-060",
+        "V2L-061",
+        "V2L-062",
+        "V2L-063",
+        "V2L-064",
+        "V2L-065",
+        "V2L-066"
+      ]
+    },
+    "blank_source_evaluation": "2026 W7",
+    "blank_seasons_by_source": {
+      "S001": 904,
+      "S003": 351
+    },
+    "blank_season_scope": "Join by source_id and evaluation_panel_id among empty evaluation_seasons only. Recovered reported panel periods, not verified training dates, exact weekly membership or single-season estimates. S001 and S003 pointers, dictionaries and source digests reconciled against A ledger. Underlying compressed parts not separately present in reviewed A PR tree. Owner B to backfill its year inventory, A to confirm original members and fit windows before reuse.",
+    "panel_counts": {
+      "[2022, 2023, 2024]": 546,
+      "[2026]": 293,
+      "[2022, 2023]": 112,
+      "[2024]": 158,
+      "[2023]": 70,
+      "[2023, 2024]": 46,
+      "[2022]": 30
+    },
+    "blank_season_crosswalk": [
+      {
+        "source_id": "S001",
+        "evaluation_panel_id": "NFLonly_854games_all_original_offered_A",
+        "records": 10,
+        "evaluation_years_reported": [
+          2022,
+          2023,
+          2024
+        ],
+        "weeks_reported": null,
+        "evidence": "role.md"
+      },
+      {
+        "source_id": "S001",
+        "evaluation_panel_id": "NFLonly_854games_all_original_offered_B",
+        "records": 10,
+        "evaluation_years_reported": [
+          2022,
+          2023,
+          2024
+        ],
+        "weeks_reported": null,
+        "evidence": "role.md"
+      },
+      {
+        "source_id": "S001",
+        "evaluation_panel_id": "NFLonly_854games_all_original_offered_base",
+        "records": 10,
+        "evaluation_years_reported": [
+          2022,
+          2023,
+          2024
+        ],
+        "weeks_reported": null,
+        "evidence": "role.md"
+      },
+      {
+        "source_id": "S001",
+        "evaluation_panel_id": "NFLonly_854games_all_original_offered_context",
+        "records": 10,
+        "evaluation_years_reported": [
+          2022,
+          2023,
+          2024
+        ],
+        "weeks_reported": null,
+        "evidence": "role.md"
+      },
+      {
+        "source_id": "S001",
+        "evaluation_panel_id": "NFLonly_854games_prior_primary_roles_A",
+        "records": 10,
+        "evaluation_years_reported": [
+          2022,
+          2023,
+          2024
+        ],
+        "weeks_reported": null,
+        "evidence": "role.md"
+      },
+      {
+        "source_id": "S001",
+        "evaluation_panel_id": "NFLonly_854games_prior_primary_roles_B",
+        "records": 10,
+        "evaluation_years_reported": [
+          2022,
+          2023,
+          2024
+        ],
+        "weeks_reported": null,
+        "evidence": "role.md"
+      },
+      {
+        "source_id": "S001",
+        "evaluation_panel_id": "NFLonly_854games_prior_primary_roles_base",
+        "records": 10,
+        "evaluation_years_reported": [
+          2022,
+          2023,
+          2024
+        ],
+        "weeks_reported": null,
+        "evidence": "role.md"
+      },
+      {
+        "source_id": "S001",
+        "evaluation_panel_id": "NFLonly_854games_prior_primary_roles_context",
+        "records": 10,
+        "evaluation_years_reported": [
+          2022,
+          2023,
+          2024
+        ],
+        "weeks_reported": null,
+        "evidence": "role.md"
+      },
+      {
+        "source_id": "S001",
+        "evaluation_panel_id": "W6_CDF_vintage_pass_att_raw",
+        "records": 5,
+        "evaluation_years_reported": [
+          2026
+        ],
+        "weeks_reported": [
+          6
+        ],
+        "evidence": "all.md"
+      },
+      {
+        "source_id": "S001",
+        "evaluation_panel_id": "W6_CDF_vintage_pass_att_simple",
+        "records": 5,
+        "evaluation_years_reported": [
+          2026
+        ],
+        "weeks_reported": [
+          6
+        ],
+        "evidence": "all.md"
+      },
+      {
+        "source_id": "S001",
+        "evaluation_panel_id": "W6_CDF_vintage_pass_att_website",
+        "records": 9,
+        "evaluation_years_reported": [
+          2026
+        ],
+        "weeks_reported": [
+          6
+        ],
+        "evidence": "all.md"
+      },
+      {
+        "source_id": "S001",
+        "evaluation_panel_id": "W6_CDF_vintage_pass_cmp_raw",
+        "records": 5,
+        "evaluation_years_reported": [
+          2026
+        ],
+        "weeks_reported": [
+          6
+        ],
+        "evidence": "all.md"
+      },
+      {
+        "source_id": "S001",
+        "evaluation_panel_id": "W6_CDF_vintage_pass_cmp_simple",
+        "records": 5,
+        "evaluation_years_reported": [
+          2026
+        ],
+        "weeks_reported": [
+          6
+        ],
+        "evidence": "all.md"
+      },
+      {
+        "source_id": "S001",
+        "evaluation_panel_id": "W6_CDF_vintage_pass_cmp_website",
+        "records": 9,
+        "evaluation_years_reported": [
+          2026
+        ],
+        "weeks_reported": [
+          6
+        ],
+        "evidence": "all.md"
+      },
+      {
+        "source_id": "S001",
+        "evaluation_panel_id": "W6_CDF_vintage_pass_int_raw",
+        "records": 5,
+        "evaluation_years_reported": [
+          2026
+        ],
+        "weeks_reported": [
+          6
+        ],
+        "evidence": "all.md"
+      },
+      {
+        "source_id": "S001",
+        "evaluation_panel_id": "W6_CDF_vintage_pass_int_simple",
+        "records": 5,
+        "evaluation_years_reported": [
+          2026
+        ],
+        "weeks_reported": [
+          6
+        ],
+        "evidence": "all.md"
+      },
+      {
+        "source_id": "S001",
+        "evaluation_panel_id": "W6_CDF_vintage_pass_int_website",
+        "records": 9,
+        "evaluation_years_reported": [
+          2026
+        ],
+        "weeks_reported": [
+          6
+        ],
+        "evidence": "all.md"
+      },
+      {
+        "source_id": "S001",
+        "evaluation_panel_id": "W6_CDF_vintage_pass_td_raw",
+        "records": 5,
+        "evaluation_years_reported": [
+          2026
+        ],
+        "weeks_reported": [
+          6
+        ],
+        "evidence": "all.md"
+      },
+      {
+        "source_id": "S001",
+        "evaluation_panel_id": "W6_CDF_vintage_pass_td_simple",
+        "records": 5,
+        "evaluation_years_reported": [
+          2026
+        ],
+        "weeks_reported": [
+          6
+        ],
+        "evidence": "all.md"
+      },
+      {
+        "source_id": "S001",
+        "evaluation_panel_id": "W6_CDF_vintage_pass_td_website",
+        "records": 9,
+        "evaluation_years_reported": [
+          2026
+        ],
+        "weeks_reported": [
+          6
+        ],
+        "evidence": "all.md"
+      },
+      {
+        "source_id": "S001",
+        "evaluation_panel_id": "W6_CDF_vintage_pass_yd_raw",
+        "records": 5,
+        "evaluation_years_reported": [
+          2026
+        ],
+        "weeks_reported": [
+          6
+        ],
+        "evidence": "all.md"
+      },
+      {
+        "source_id": "S001",
+        "evaluation_panel_id": "W6_CDF_vintage_pass_yd_simple",
+        "records": 5,
+        "evaluation_years_reported": [
+          2026
+        ],
+        "weeks_reported": [
+          6
+        ],
+        "evidence": "all.md"
+      },
+      {
+        "source_id": "S001",
+        "evaluation_panel_id": "W6_CDF_vintage_pass_yd_website",
+        "records": 9,
+        "evaluation_years_reported": [
+          2026
+        ],
+        "weeks_reported": [
+          6
+        ],
+        "evidence": "all.md"
+      },
+      {
+        "source_id": "S001",
+        "evaluation_panel_id": "W6_NFLonly_HGB_pass_att",
+        "records": 5,
+        "evaluation_years_reported": [
+          2026
+        ],
+        "weeks_reported": [
+          6
+        ],
+        "evidence": "all.md"
+      },
+      {
+        "source_id": "S001",
+        "evaluation_panel_id": "W6_NFLonly_HGB_pass_cmp",
+        "records": 5,
+        "evaluation_years_reported": [
+          2026
+        ],
+        "weeks_reported": [
+          6
+        ],
+        "evidence": "all.md"
+      },
+      {
+        "source_id": "S001",
+        "evaluation_panel_id": "W6_NFLonly_HGB_pass_int",
+        "records": 5,
+        "evaluation_years_reported": [
+          2026
+        ],
+        "weeks_reported": [
+          6
+        ],
+        "evidence": "all.md"
+      },
+      {
+        "source_id": "S001",
+        "evaluation_panel_id": "W6_NFLonly_HGB_pass_td",
+        "records": 5,
+        "evaluation_years_reported": [
+          2026
+        ],
+        "weeks_reported": [
+          6
+        ],
+        "evidence": "all.md"
+      },
+      {
+        "source_id": "S001",
+        "evaluation_panel_id": "W6_NFLonly_HGB_pass_yd",
+        "records": 5,
+        "evaluation_years_reported": [
+          2026
+        ],
+        "weeks_reported": [
+          6
+        ],
+        "evidence": "all.md"
+      },
+      {
+        "source_id": "S001",
+        "evaluation_panel_id": "W6_NFLonly_role_count_pass_att",
+        "records": 3,
+        "evaluation_years_reported": [
+          2026
+        ],
+        "weeks_reported": [
+          6
+        ],
+        "evidence": "all.md"
+      },
+      {
+        "source_id": "S001",
+        "evaluation_panel_id": "W6_NFLonly_role_count_pass_cmp",
+        "records": 3,
+        "evaluation_years_reported": [
+          2026
+        ],
+        "weeks_reported": [
+          6
+        ],
+        "evidence": "all.md"
+      },
+      {
+        "source_id": "S001",
+        "evaluation_panel_id": "W6_NFLonly_role_count_pass_int",
+        "records": 3,
+        "evaluation_years_reported": [
+          2026
+        ],
+        "weeks_reported": [
+          6
+        ],
+        "evidence": "all.md"
+      },
+      {
+        "source_id": "S001",
+        "evaluation_panel_id": "W6_NFLonly_role_count_pass_td",
+        "records": 3,
+        "evaluation_years_reported": [
+          2026
+        ],
+        "weeks_reported": [
+          6
+        ],
+        "evidence": "all.md"
+      },
+      {
+        "source_id": "S001",
+        "evaluation_panel_id": "W6_NFLonly_role_count_pass_yd",
+        "records": 3,
+        "evaluation_years_reported": [
+          2026
+        ],
+        "weeks_reported": [
+          6
+        ],
+        "evidence": "all.md"
+      },
+      {
+        "source_id": "S001",
+        "evaluation_panel_id": "W6_literal_recorded_threshold_subset_pass_att",
+        "records": 12,
+        "evaluation_years_reported": [
+          2026
+        ],
+        "weeks_reported": [
+          6
+        ],
+        "evidence": "all.md"
+      },
+      {
+        "source_id": "S001",
+        "evaluation_panel_id": "W6_literal_recorded_threshold_subset_pass_cmp",
+        "records": 13,
+        "evaluation_years_reported": [
+          2026
+        ],
+        "weeks_reported": [
+          6
+        ],
+        "evidence": "all.md"
+      },
+      {
+        "source_id": "S001",
+        "evaluation_panel_id": "W6_literal_recorded_threshold_subset_pass_int",
+        "records": 12,
+        "evaluation_years_reported": [
+          2026
+        ],
+        "weeks_reported": [
+          6
+        ],
+        "evidence": "all.md"
+      },
+      {
+        "source_id": "S001",
+        "evaluation_panel_id": "W6_literal_recorded_threshold_subset_pass_td",
+        "records": 12,
+        "evaluation_years_reported": [
+          2026
+        ],
+        "weeks_reported": [
+          6
+        ],
+        "evidence": "all.md"
+      },
+      {
+        "source_id": "S001",
+        "evaluation_panel_id": "W6_literal_recorded_threshold_subset_pass_yd",
+        "records": 13,
+        "evaluation_years_reported": [
+          2026
+        ],
+        "weeks_reported": [
+          6
+        ],
+        "evidence": "all.md"
+      },
+      {
+        "source_id": "S001",
+        "evaluation_panel_id": "W6_original_legacy_common5",
+        "records": 25,
+        "evaluation_years_reported": [
+          2026
+        ],
+        "weeks_reported": [
+          6
+        ],
+        "evidence": "all.md"
+      },
+      {
+        "source_id": "S001",
+        "evaluation_panel_id": "W6_original_reconstruction_pass_att",
+        "records": 5,
+        "evaluation_years_reported": [
+          2026
+        ],
+        "weeks_reported": [
+          6
+        ],
+        "evidence": "all.md"
+      },
+      {
+        "source_id": "S001",
+        "evaluation_panel_id": "W6_original_reconstruction_pass_cmp",
+        "records": 4,
+        "evaluation_years_reported": [
+          2026
+        ],
+        "weeks_reported": [
+          6
+        ],
+        "evidence": "all.md"
+      },
+      {
+        "source_id": "S001",
+        "evaluation_panel_id": "W6_original_reconstruction_pass_int",
+        "records": 4,
+        "evaluation_years_reported": [
+          2026
+        ],
+        "weeks_reported": [
+          6
+        ],
+        "evidence": "all.md"
+      },
+      {
+        "source_id": "S001",
+        "evaluation_panel_id": "W6_original_reconstruction_pass_td",
+        "records": 4,
+        "evaluation_years_reported": [
+          2026
+        ],
+        "weeks_reported": [
+          6
+        ],
+        "evidence": "all.md"
+      },
+      {
+        "source_id": "S001",
+        "evaluation_panel_id": "W6_original_reconstruction_pass_yd",
+        "records": 4,
+        "evaluation_years_reported": [
+          2026
+        ],
+        "weeks_reported": [
+          6
+        ],
+        "evidence": "all.md"
+      },
+      {
+        "source_id": "S001",
+        "evaluation_panel_id": "approved97_REG2022_24_all_offered",
+        "records": 75,
+        "evaluation_years_reported": [
+          2022,
+          2023,
+          2024
+        ],
+        "weeks_reported": null,
+        "evidence": "pass.md"
+      },
+      {
+        "source_id": "S001",
+        "evaluation_panel_id": "approved97_REG2022_24_primary_roles",
+        "records": 174,
+        "evaluation_years_reported": [
+          2022,
+          2023,
+          2024
+        ],
+        "weeks_reported": null,
+        "evidence": "pass.md"
+      },
+      {
+        "source_id": "S001",
+        "evaluation_panel_id": "initial_all_roles_development",
+        "records": 100,
+        "evaluation_years_reported": [
+          2022,
+          2023
+        ],
+        "weeks_reported": null,
+        "evidence": "pass.md"
+      },
+      {
+        "source_id": "S001",
+        "evaluation_panel_id": "initial_all_roles_validation",
+        "records": 100,
+        "evaluation_years_reported": [
+          2024
+        ],
+        "weeks_reported": null,
+        "evidence": "pass.md"
+      },
+      {
+        "source_id": "S001",
+        "evaluation_panel_id": "legacy_854games_all_offered",
+        "records": 54,
+        "evaluation_years_reported": [
+          2022,
+          2023,
+          2024
+        ],
+        "weeks_reported": null,
+        "evidence": "role.md"
+      },
+      {
+        "source_id": "S001",
+        "evaluation_panel_id": "legacy_854games_primary_roles",
+        "records": 54,
+        "evaluation_years_reported": [
+          2022,
+          2023,
+          2024
+        ],
+        "weeks_reported": null,
+        "evidence": "role.md"
+      },
+      {
+        "source_id": "S001",
+        "evaluation_panel_id": "legacy_REG_QB_H8gate_1960",
+        "records": 4,
+        "evaluation_years_reported": [
+          2022,
+          2023,
+          2024
+        ],
+        "weeks_reported": null,
+        "evidence": "h8.md"
+      },
+      {
+        "source_id": "S001",
+        "evaluation_panel_id": "legacy_all_roles_2023",
+        "records": 20,
+        "evaluation_years_reported": [
+          2023
+        ],
+        "weeks_reported": null,
+        "evidence": "pass.md"
+      },
+      {
+        "source_id": "S003",
+        "evaluation_panel_id": "BLEND_CALIB_2023+2024_primary_roles",
+        "records": 16,
+        "evaluation_years_reported": [
+          2023,
+          2024
+        ],
+        "weeks_reported": null,
+        "evidence": "prob.md"
+      },
+      {
+        "source_id": "S003",
+        "evaluation_panel_id": "BLEND_CALIB_2023_primary_roles",
+        "records": 16,
+        "evaluation_years_reported": [
+          2023
+        ],
+        "weeks_reported": null,
+        "evidence": "prob.md"
+      },
+      {
+        "source_id": "S003",
+        "evaluation_panel_id": "BLEND_CALIB_2024_primary_roles",
+        "records": 16,
+        "evaluation_years_reported": [
+          2024
+        ],
+        "weeks_reported": null,
+        "evidence": "prob.md"
+      },
+      {
+        "source_id": "S003",
+        "evaluation_panel_id": "CORRECTED_V2_REG2022-2024_primary_roles",
+        "records": 4,
+        "evaluation_years_reported": [
+          2022,
+          2023,
+          2024
+        ],
+        "weeks_reported": null,
+        "evidence": "prob.md"
+      },
+      {
+        "source_id": "S003",
+        "evaluation_panel_id": "INITIAL_development_all_skill_REG_PLUS_POST",
+        "records": 12,
+        "evaluation_years_reported": [
+          2022,
+          2023
+        ],
+        "weeks_reported": null,
+        "evidence": "prob.md"
+      },
+      {
+        "source_id": "S003",
+        "evaluation_panel_id": "INITIAL_validation_all_skill_REG_PLUS_POST",
+        "records": 12,
+        "evaluation_years_reported": [
+          2024
+        ],
+        "weeks_reported": null,
+        "evidence": "prob.md"
+      },
+      {
+        "source_id": "S003",
+        "evaluation_panel_id": "LEGACY_2023_NGS_SCHEME_all_skill",
+        "records": 4,
+        "evaluation_years_reported": [
+          2023
+        ],
+        "weeks_reported": null,
+        "evidence": "prob.md"
+      },
+      {
+        "source_id": "S003",
+        "evaluation_panel_id": "LEGACY_CDF_REG_PLUS_POST2022-2024_all_offered",
+        "records": 5,
+        "evaluation_years_reported": [
+          2022,
+          2023,
+          2024
+        ],
+        "weeks_reported": null,
+        "evidence": "prob.md"
+      },
+      {
+        "source_id": "S003",
+        "evaluation_panel_id": "LEGACY_CDF_REG_PLUS_POST2022-2024_primary_roles",
+        "records": 5,
+        "evaluation_years_reported": [
+          2022,
+          2023,
+          2024
+        ],
+        "weeks_reported": null,
+        "evidence": "prob.md"
+      },
+      {
+        "source_id": "S003",
+        "evaluation_panel_id": "PERMITTED_REG_PLUS_POST2022-2024_all_original_offered",
+        "records": 28,
+        "evaluation_years_reported": [
+          2022,
+          2023,
+          2024
+        ],
+        "weeks_reported": null,
+        "evidence": "prob.md"
+      },
+      {
+        "source_id": "S003",
+        "evaluation_panel_id": "PERMITTED_REG_PLUS_POST2022-2024_prior_primary_roles",
+        "records": 28,
+        "evaluation_years_reported": [
+          2022,
+          2023,
+          2024
+        ],
+        "weeks_reported": null,
+        "evidence": "prob.md"
+      },
+      {
+        "source_id": "S003",
+        "evaluation_panel_id": "PUBLIC_ANNUAL_RECOMPOSED_2023+2024_all_offered",
+        "records": 15,
+        "evaluation_years_reported": [
+          2023,
+          2024
+        ],
+        "weeks_reported": null,
+        "evidence": "prob.md"
+      },
+      {
+        "source_id": "S003",
+        "evaluation_panel_id": "PUBLIC_ANNUAL_RECOMPOSED_2023+2024_primary_roles",
+        "records": 15,
+        "evaluation_years_reported": [
+          2023,
+          2024
+        ],
+        "weeks_reported": null,
+        "evidence": "prob.md"
+      },
+      {
+        "source_id": "S003",
+        "evaluation_panel_id": "REG_source_matched_2022_all_offered",
+        "records": 15,
+        "evaluation_years_reported": [
+          2022
+        ],
+        "weeks_reported": null,
+        "evidence": "prob.md"
+      },
+      {
+        "source_id": "S003",
+        "evaluation_panel_id": "REG_source_matched_2022_primary_roles",
+        "records": 15,
+        "evaluation_years_reported": [
+          2022
+        ],
+        "weeks_reported": null,
+        "evidence": "prob.md"
+      },
+      {
+        "source_id": "S003",
+        "evaluation_panel_id": "REG_source_matched_2023_all_offered",
+        "records": 15,
+        "evaluation_years_reported": [
+          2023
+        ],
+        "weeks_reported": null,
+        "evidence": "prob.md"
+      },
+      {
+        "source_id": "S003",
+        "evaluation_panel_id": "REG_source_matched_2023_primary_roles",
+        "records": 15,
+        "evaluation_years_reported": [
+          2023
+        ],
+        "weeks_reported": null,
+        "evidence": "prob.md"
+      },
+      {
+        "source_id": "S003",
+        "evaluation_panel_id": "REG_source_matched_2024_all_offered",
+        "records": 15,
+        "evaluation_years_reported": [
+          2024
+        ],
+        "weeks_reported": null,
+        "evidence": "prob.md"
+      },
+      {
+        "source_id": "S003",
+        "evaluation_panel_id": "REG_source_matched_2024_primary_roles",
+        "records": 15,
+        "evaluation_years_reported": [
+          2024
+        ],
+        "weeks_reported": null,
+        "evidence": "prob.md"
+      },
+      {
+        "source_id": "S003",
+        "evaluation_panel_id": "REG_source_matched_pooled2022-2024_all_offered",
+        "records": 15,
+        "evaluation_years_reported": [
+          2022,
+          2023,
+          2024
+        ],
+        "weeks_reported": null,
+        "evidence": "prob.md"
+      },
+      {
+        "source_id": "S003",
+        "evaluation_panel_id": "REG_source_matched_pooled2022-2024_primary_roles",
+        "records": 20,
+        "evaluation_years_reported": [
+          2022,
+          2023,
+          2024
+        ],
+        "weeks_reported": null,
+        "evidence": "prob.md"
+      },
+      {
+        "source_id": "S003",
+        "evaluation_panel_id": "W6_2026_original249",
+        "records": 4,
+        "evaluation_years_reported": [
+          2026
+        ],
+        "weeks_reported": [
+          6
+        ],
+        "evidence": "all.md"
+      },
+      {
+        "source_id": "S003",
+        "evaluation_panel_id": "W6_2026_requalified243",
+        "records": 46,
+        "evaluation_years_reported": [
+          2026
+        ],
+        "weeks_reported": [
+          6
+        ],
+        "evidence": "all.md"
+      }
+    ]
+  },
+  "A": {
+    "rows": 69,
+    "methods": 29,
+    "reference_rows": 40,
+    "evidence": "A original equals C intake. W4-7 only, 2116 cases in 45 games, 704 player-games. No A saved W8\u20139 predictions here. Two TE identities unavailable. Role-qualified and all-role results remain distinct. Timing unverified. A owns missing exact outputs and identity proof. Later infrastructure success cannot restore them."
+  },
+  "C": {
+    "product_rows": 245,
+    "totals": {
+      "full_side_arithmetic": 164,
+      "no_positive_denominator": 54,
+      "combined_only": 27
+    },
+    "dispositions": {
+      "SHADOW_COMPARISON_ONLY": 69,
+      "SHADOW_DIAGNOSTIC_ONLY": 38,
+      "NO_MATCHING_OFFER": 6,
+      "SHADOW": 86,
+      "BLOCKED_OR_UNAVAILABLE": 46
+    },
+    "simulation_unavailable": 40,
+    "guard": {
+      "cutoff": "2026-11-12T01:43:52.568669+00:00",
+      "event": {
+        "away_team": "KC",
+        "game_id": "2026_13_KC_LA",
+        "home_team": "LA",
+        "kickoff_UTC": "2026-12-04T01:15:00Z",
+        "native_event_id": "401873096",
+        "season": 2026,
+        "week": 13
+      },
+      "run": "C-M3-REC-W13-KC-LA-THU-T30-v2",
+      "product": "C-M3-v1.1::rec::M3-0::base::MEAN_POINT",
+      "forecast_support": 17,
+      "exclusions": 24,
+      "reason": "C.py line 122 asserts nonempty games before testing intersection. Typed M3 supplies event.game_id and no top-level games/schema. Cannot infer leakage. C owns a typed manifest and consumer binding plus strict cutoff regression checks. No blanket exclusions or clock edits."
+    }
+  }
+}

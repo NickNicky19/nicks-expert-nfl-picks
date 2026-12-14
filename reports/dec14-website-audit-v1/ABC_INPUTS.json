@@ -1,0 +1,62 @@
+{
+  "ALL_METHOD_SCORES.csv": {
+    "url": "https://github.com/NickNicky19/NFL-forecasting-V2/blob/ca1268bafbde6fd7e056d32184ae0b30537776f7/reports/ALL_METHOD_SCORES.csv",
+    "sha256": "e331845f3b9e818913c7db6c72d6c80791f14c1832b6c1b19d7db642a3bbdeb3"
+  },
+  "METHOD_YEAR_INVENTORY.csv": {
+    "url": "https://github.com/NickNicky19/NFL-forecasting-V2/blob/ca1268bafbde6fd7e056d32184ae0b30537776f7/reports/METHOD_YEAR_INVENTORY.csv",
+    "sha256": "63b1f375c8eed3d56dff53ca450ed811f9a7160f5e1ca32b1bd139d103eb0689"
+  },
+  "b_manifest.csv": {
+    "url": "https://github.com/NickNicky19/NFL-forecasting-V2/blob/ca1268bafbde6fd7e056d32184ae0b30537776f7/reports/inventory/REPORTED_SOURCE_MANIFEST.csv",
+    "sha256": "f08acff3f222acba5fae201e3da14c609d012ec3d7de8453cb30b96756d51a17"
+  },
+  "ALL_OWNER_PRODUCTS.csv": {
+    "url": "https://github.com/NickNicky19/NFL-forecasting-NGS-C/blob/70106b107503d975a7b809361a4eb93cf7fa1d95/reports/shared-game-sim-01/follow-through-v1/ALL_OWNER_PRODUCTS.csv",
+    "sha256": "c0c68f8d10c8d1ef9d2351e7f67d3ae98af1bdd18029b51f3e60b13772fb524c"
+  },
+  "C.py": {
+    "url": "https://github.com/NickNicky19/NFL-forecasting-NGS-C/blob/70106b107503d975a7b809361a4eb93cf7fa1d95/src/current_query_delivery_c06.py",
+    "sha256": "5ccc7346bc205de8b125e8ee2902841192662e84eae495d6220987ce5d76f8c6"
+  },
+  "m3.json": {
+    "url": "https://github.com/NickNicky19/NFL-forecasting-NGS-C/blob/70106b107503d975a7b809361a4eb93cf7fa1d95/prospective/runs/C-M3-REC-W13-KC-LA-THU-T30-v2/RUN.json",
+    "sha256": "841235c6906124cae8e780dc546f5a05eea007c40bab05ecdda28bc5b3265b64"
+  },
+  "c06.json": {
+    "url": "https://github.com/NickNicky19/NFL-forecasting-NGS-C/blob/70106b107503d975a7b809361a4eb93cf7fa1d95/prospective/runs/C-C06-20261112-W10-CURRENT-P1-01/INPUT_MANIFEST.json",
+    "sha256": "77333e8fd38f8ea77862054f8347d4799692814334b6f1cea7ee362bd2522774"
+  },
+  "a_c.md": {
+    "url": "https://github.com/NickNicky19/NFL-forecasting-NGS-C/blob/70106b107503d975a7b809361a4eb93cf7fa1d95/reports/shared-game-sim-01/follow-through-v1/intake/A_RESULTS_V1.md",
+    "sha256": "eb73443fbac99775be8a7033654a2f168a0f64442a39cdcdbcbd2e0ed46c5e23"
+  },
+  "a.md": {
+    "url": "https://github.com/NickNicky19/NFL-forecasting/blob/ff8ea1c81f5337be1468870e6c50b7c532d28179/reports/abc-championship/shared-game-sim-01/A-follow-through-01/RESULTS_V1.md",
+    "sha256": "eb73443fbac99775be8a7033654a2f168a0f64442a39cdcdbcbd2e0ed46c5e23"
+  },
+  "A-ledger.json": {
+    "url": "https://github.com/NickNicky19/NFL-forecasting/blob/b246e44b5fa85ea46a0b6294d1347709933a5fb2/reports/next-nfl-checkpoint-20261028/LOWEST_ALL_METHOD_LEDGER_V1.json",
+    "sha256": "0fffe93818777fa818e473e62d3cd09993a7626a68ea552c1759efcb3dc007f3"
+  },
+  "pass.md": {
+    "url": "https://github.com/NickNicky19/NFL-forecasting/blob/cae6121e2d4dd0fc5a6c7d2217a93cd242533de7/reports/full-week-method-audit-20261025/PASSING.md",
+    "sha256": "747df2987eed85c795aeab3700af29b412c049da0b3221ef35d144b60bf74959"
+  },
+  "prob.md": {
+    "url": "https://github.com/NickNicky19/NFL-forecasting/blob/cae6121e2d4dd0fc5a6c7d2217a93cd242533de7/reports/full-week-method-audit-20261025/PROBABILITY_PPR.md",
+    "sha256": "786cdb5418b3ab5b4f79a5fca453d9aad49a1422d6b5427ba96bc0b81bb0cf01"
+  },
+  "all.md": {
+    "url": "https://github.com/NickNicky19/NFL-forecasting/blob/cae6121e2d4dd0fc5a6c7d2217a93cd242533de7/reports/full-week-method-audit-20261025/README.md",
+    "sha256": "3a76bada1d972f3e8c7df5fb9aca7dda334b13239861663ef0e639761c692252"
+  },
+  "h8.md": {
+    "url": "https://github.com/NickNicky19/NFL-forecasting/blob/cae6121e2d4dd0fc5a6c7d2217a93cd242533de7/reports/methods-resumption-20261022/README.md",
+    "sha256": "d892743072318ab9045d5725d86ca932ec7dc364db0e460117f4ab7092a7b97f"
+  },
+  "role.md": {
+    "url": "https://github.com/NickNicky19/NFL-forecasting/blob/cae6121e2d4dd0fc5a6c7d2217a93cd242533de7/reports/role-count-boosting-v1/README.md",
+    "sha256": "0db1a4a318ca817ac0657f1c4e2bf4025f90df9e9e2d05ebc56e73b884624075"
+  }
+}

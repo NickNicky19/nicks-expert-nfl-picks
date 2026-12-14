@@ -1,0 +1,53 @@
+{
+  "byte_integrity_negatives": [
+    "truncation",
+    "trailing space"
+  ],
+  "bytes": 193114,
+  "code": {
+    "evaluate.py": "40751b8029b312ae17444779c320a3a0b4f855cf186e28a780d8a16c659d8826",
+    "export_history.py": "72e13cc61c79a82eae1396cc3c15c3bdb9e0e8564cd05a37b932b74003902bd2",
+    "outcome_feed.py": "587dea34cd7760cd893b5ef6273367e841bb0231283825a68faef2e502cdd44f",
+    "sources.py": "8838e08a99e0791540b8f35fc3354c28fb17d52364d5c4716eadf3ad731e7e40",
+    "store.py": "fd0a405f88b91e39d2abf49654e7c5599a1f9701e8dca19be16cc7707e0f7922"
+  },
+  "games": 15,
+  "ingestion": "Requires explicit Lab sidecar path support. No Multisport adoption asserted.",
+  "lab": "157ba3d3aea7e5db012ac3e5c3063a36a4fc8328",
+  "method": "Only reviewed pinned definition bodies mounted locally. No source acquisition or history publication by the Lab parser.",
+  "methods": {
+    "evaluate": [
+      "instant"
+    ],
+    "export_history": [
+      "normalized",
+      "identify",
+      "observed_stats",
+      "number",
+      "participation"
+    ],
+    "outcome_feed": [
+      "digest",
+      "Week",
+      "parse_week",
+      "OutcomeBook"
+    ],
+    "sources": [
+      "git_blob"
+    ],
+    "store": [
+      "finite",
+      "native_actual"
+    ]
+  },
+  "numerical": {
+    "KNOWN": 721,
+    "NOT_FINAL": 115,
+    "UNRESOLVED": 795
+  },
+  "players": 661,
+  "recipient_admission": false,
+  "revision": "LOCAL_CHECK_ONLY",
+  "sha256": "9fb471cba6bd9923f9156babe162d671197809631147796e9baf9e9370d3c129",
+  "source_clock": "Native source revision, fixture only"
+}

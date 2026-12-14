@@ -1,0 +1,36 @@
+{
+  "verified_utc": "2026-12-14T18:27:49.542604+00:00",
+  "verification": "PASS byte-identical regeneration",
+  "replay": "python website_abc_metadata.py <dir_with_exact_public_bodies_named_as_in_ABC_INPUTS.json>",
+  "replay_rss_KiB": 40088,
+  "replay_cpu_s": 0.14610599999999999,
+  "replay_elapsed_s": 0.14661,
+  "account_scope": "Final local verification only. Metadata retrieval, preparation, initial run and coordination not metered here. No new provider inputs, fits, forecasts, or dispatches.",
+  "hashes": {
+    "website_abc_metadata.py": "f33227557763717c812e665da351257fba7e3ae07d77e4c4d723baeb72203fe3",
+    "ABC_INPUTS.json": "2cb8508705829112ffb574a56f366d24c6dda364a3f7d0f01f57927dc5ef83c9",
+    "ABC_CROSSWALK.json": "55b08a006818058da7e13324dadc5ba0b6e914e529ef137bcca204f5ca1b6f64"
+  },
+  "PR_heads": {
+    "A_1": "cae6121e2d4dd0fc5a6c7d2217a93cd242533de7",
+    "B_1": "ca1268bafbde6fd7e056d32184ae0b30537776f7",
+    "C_65": "70106b107503d975a7b809361a4eb93cf7fa1d95"
+  },
+  "A_latest_scheduled": "https://github.com/NickNicky19/NFL-forecasting/actions/runs/49208873934",
+  "A_state": "#183 succeeded on 9c90b5d4043bb881cdbd73b76bd85aaed3a0abbf. This is not evidence of restored historical forecasts.",
+  "C_failure": {
+    "run": "https://github.com/NickNicky19/NFL-forecasting-NGS-C/actions/runs/47241836754/job/144734563129",
+    "comparison": "https://github.com/NickNicky19/NFL-forecasting-NGS-C/compare/730f9b7379f0962c5be0754ee3b2b4e9aece7bae...70106b107503d975a7b809361a4eb93cf7fa1d95",
+    "scope": "GitHub job log read via GitHub connector. Latest observed run #179, checks failed, deploy skipped. Four commits from successful #176 add one RUN.json, no change to C06 guard. Exact three reported failure names below. Local manifest check reproduced missing top-level games only, not a rerun of 336 peer tests.",
+    "failure_lines": [
+      "2026-12-04T01:16:38.0640126Z FAIL: test_actual_source_basis_metadata_no_fit_or_nfl_inference (test_current_query_delivery_c06.CurrentP1Tests.test_actual_source_basis_metadata_no_fit_or_nfl_inference)",
+      "2026-12-04T01:16:38.0662156Z AssertionError: C06_NEW_TYPED_CAPTURE_IN_ELIGIBLE_TRAINING_WINDOW",
+      "2026-12-04T01:16:38.0664612Z FAIL: test_actual_legacy_builder_ignores_c04_source_layout_and_preserves_payload (test_forward_consumer_scope_c04.ForwardConsumerScope.test_actual_legacy_builder_ignores_c04_source_layout_and_preserves_payload)",
+      "2026-12-04T01:16:38.0688123Z AssertionError: C06_NEW_TYPED_CAPTURE_IN_ELIGIBLE_TRAINING_WINDOW",
+      "2026-12-04T01:16:38.0690715Z FAIL: test_all_actual_receipts_validate_in_their_correct_consumer_scope (test_forward_consumer_scope_c04.ForwardConsumerScope.test_all_actual_receipts_validate_in_their_correct_consumer_scope)",
+      "2026-12-04T01:16:38.0711517Z AssertionError: C06_NEW_TYPED_CAPTURE_IN_ELIGIBLE_TRAINING_WINDOW",
+      "2026-12-04T01:16:38.0713001Z Ran 336 tests in 15.157s",
+      "2026-12-04T01:16:38.0713447Z FAILED (failures=3)"
+    ]
+  }
+}
