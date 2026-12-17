@@ -1,0 +1,83 @@
+{
+  "id": "WEBSITE-W1W12-LITERAL-PROVIDER-CROSSCHECK-v1",
+  "scope": "Provider-only cross-check on the frozen 24-hour common origin. Initial diagnostic inspected these exposed outcomes. Native Python and independent B validation have separate dispositions.",
+  "input": "6894e30222fd6523c31a4bcc726deadd91375fb3",
+  "columns": [
+    "game",
+    "player",
+    "category",
+    "base_status",
+    "literal_provider",
+    "saved_factor",
+    "alpha0",
+    "alpha05",
+    "alpha1",
+    "book",
+    "line"
+  ],
+  "slots": {
+    "6": {
+      "origin": "5a0d664e40dfce8626a581b3371ccd8d43e92cb4",
+      "path": "reports/matchup-strength-2026-w1-w12-v1/provider-check/W06_POINTS.json",
+      "expected": 1476,
+      "states": {
+        "ok": 1170,
+        "not_literal_pair": 306
+      }
+    },
+    "7": {
+      "origin": "a57b529862a6ea84b57eae77758cf3a95714a3b9",
+      "path": "reports/matchup-strength-2026-w1-w12-v1/provider-check/W07_POINTS.json",
+      "expected": 1533,
+      "states": {
+        "ok": 1218,
+        "not_literal_pair": 315
+      }
+    },
+    "8": {
+      "origin": "911a81a31f822de58e0f9c04ded070f8c9752670",
+      "path": "reports/matchup-strength-2026-w1-w12-v1/provider-check/W08_POINTS.json",
+      "expected": 1584,
+      "states": {
+        "ok": 1257,
+        "not_literal_pair": 327
+      }
+    },
+    "9": {
+      "origin": "a478db86e2702d9fa632a23bfaf9c575a67ea902",
+      "path": "reports/matchup-strength-2026-w1-w12-v1/provider-check/W09_POINTS.json",
+      "expected": 1473,
+      "states": {
+        "ok": 1248,
+        "not_literal_pair": 225
+      }
+    },
+    "10": {
+      "origin": "b2dcc88604ccf925a2f0a144ffb8f3d57018fb3f",
+      "path": "reports/matchup-strength-2026-w1-w12-v1/provider-check/W10_POINTS.json",
+      "expected": 1417,
+      "states": {
+        "ok": 1213,
+        "not_literal_pair": 204
+      }
+    },
+    "11": {
+      "origin": "04257ea7c21f59db6bb47d39b59f6ce72d60d77c",
+      "path": "reports/matchup-strength-2026-w1-w12-v1/provider-check/W11_POINTS.json",
+      "expected": 1363,
+      "states": {
+        "ok": 1180,
+        "not_literal_pair": 183
+      }
+    },
+    "12": {
+      "origin": "6815eaa3e3b57eacc4833f43a5710c7bc09d49a5",
+      "path": "reports/matchup-strength-2026-w1-w12-v1/provider-check/W12_POINTS.json",
+      "expected": 1671,
+      "states": {
+        "ok": 1378,
+        "not_literal_pair": 293
+      }
+    }
+  }
+}
