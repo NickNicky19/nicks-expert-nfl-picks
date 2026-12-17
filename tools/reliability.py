@@ -299,13 +299,23 @@ def verified_history_payload(data, payload, root):
     observed = {}
     documents = {}
     total = 0
-    def reopen(reference):
+    def reopen(reference, *, source_context=None):
         nonlocal total
         if not isinstance(reference, dict):
             raise IntegrityError("VERIFIED_HISTORY_ASSET_REFERENCE")
         name, expected, size = (reference.get(k) for k in ("path", "sha256", "bytes"))
         extra = set()
-        if reference.get('kind') == 'EXACT_PRE_REFRESH_NATIVE_CACHE_BYTES':
+        native = reference.get('kind') == 'EXACT_PRE_REFRESH_NATIVE_CACHE_BYTES'
+        if native or source_context is not None:
+            if not native or not isinstance(source_context, dict):
+                raise IntegrityError('VERIFIED_HISTORY_NATIVE_CACHE_REFERENCE')
+            season, week = source_context.get('season'), source_context.get('week')
+            if (source_context.get('adapter') != 'sleeper-week-stats-v1'
+                    or type(season) is not int or not 2000 <= season <= 2200
+                    or type(week) is not int or not 1 <= week <= 18
+                    or reference.get('original_path') !=
+                    f'data/cache/stat-keys-presence-strict-v3/stats_{season}_{week:02d}.json'):
+                raise IntegrityError('VERIFIED_HISTORY_NATIVE_CACHE_REFERENCE')
             extra = {'kind', 'original_path'}
             if (not isinstance(reference.get('original_path'), str)
                     or re.fullmatch(r'data/cache/stat-keys-presence-strict-v3/stats_[0-9]{4}_[0-9]{2}\.json', reference['original_path']) is None
@@ -318,7 +328,13 @@ def verified_history_payload(data, payload, root):
                 or set(reference) != {'path', 'sha256', 'bytes'} | ({'raw_sha256', 'raw_bytes'} if name.endswith('.gz') else set()) | extra):
             raise IntegrityError("VERIFIED_HISTORY_ASSET_SCOPE")
         if name in observed:
-            if observed[name] != reference:
+            # Distinct week-specific provenance edges can end at the same
+            # verified two-byte empty cache. Do not collapse any other conflict.
+            prior = observed[name]
+            if prior != reference and not (
+                native and size == 2 and expected == hashlib.sha256(b'{}').hexdigest()
+                and prior == dict(reference, original_path=prior.get('original_path'))
+            ):
                 raise IntegrityError("VERIFIED_HISTORY_ASSET_REFERENCE_CONFLICT")
             return
         observed[name] = copy.deepcopy(reference)
@@ -346,7 +362,11 @@ def verified_history_payload(data, payload, root):
                 if isinstance(value.get('path'), str) and value['path'].startswith('data/history-admission-v1/'):
                     reopen(value)
                 else:
-                    for item in value.values(): nested(item)
+                    for field, item in value.items():
+                        if field == 'previous_native_cache':
+                            reopen(item, source_context=value)
+                        else:
+                            nested(item)
             elif isinstance(value, list):
                 for item in value: nested(item)
         nested(document)
