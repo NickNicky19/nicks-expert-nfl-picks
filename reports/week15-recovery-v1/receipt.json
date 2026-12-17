@@ -1,0 +1,116 @@
+{
+  "type": "LOCAL_NON_PUBLISHING_REHEARSAL",
+  "day_utc": "2026-12-17",
+  "base": "c7708345b171184cc67788d40654d5c0f97aef48",
+  "recovery": "45846e307c6a0d2e3356ecc7e1a76a494bd10651",
+  "grade_tools": "6572a421ae96d20f07b236173ea3ef7046a59efe",
+  "historical_ledger": "80c0da2ad6a161173ee5547e0a46b9527ab2fecc",
+  "run_lease": "NFL-WEB-PRODUCTION-REPORT-INTEGRATION-20261025-122500Z",
+  "served_week": 14,
+  "served_board_sha256": "36d67a95b2ebd960da62787268379cbbc5c8c704953750f2b59bff41b3660c5e",
+  "local_reference": {
+    "new_forecasts": 0,
+    "origin": {
+      "earliest_kickoff_utc": "2026-12-18T01:15:00Z",
+      "input_cutoff_local": "2026-12-16T08:30:00-06:00",
+      "input_cutoff_utc": "2026-12-16T14:30:00Z",
+      "issuance_deadline_local": "2026-12-16T10:00:00-06:00",
+      "issuance_deadline_utc": "2026-12-16T16:00:00Z",
+      "preparation_start_local": "2026-12-16T08:06:00-06:00",
+      "preparation_start_utc": "2026-12-16T14:06:00Z",
+      "season": 2026,
+      "timezone": "America/Chicago",
+      "week": 15
+    },
+    "packet_path": "output/data/weekly-comparison-v1/2026/w15/REFERENCE.json",
+    "packet_sha256": "f60af91115b36e3c03530d9206d01c7e2be62bee982de3b9c38b44da0fe2dd3c",
+    "reference_forecast_rows": 1983,
+    "state": "LATE_ORIGIN_SHADOW"
+  },
+  "local_board_sha256": "893876b01630bfd2113076e589fbbaa7e397cf79f13dffa41a853bbe8f430cd3",
+  "local_ranking_sha256": "aa1d1a2f1df13fea096510390d0ea40cbb8131f0bf7c91c6a00f28ee9c23f268",
+  "local_grading": {
+    "expected_paths": [
+      "output/data/weekly-comparison-v1/2026/w13/EXPECTED-931b35999bd0a3d6c0d337cdb751bd441eaeadc329e7f98a2c956d90838f7cf7.json",
+      "output/data/weekly-comparison-v1/2026/w13/EXPECTED-cb73ae93bbc98874db615c7e7ae01dcb3b1a977bf692a9ba103c6a666777e655.json",
+      "output/data/weekly-comparison-v1/2026/w14/EXPECTED-bcca3c29998934e6aafe68f067318af417843928801c46e684525b613bd04f5e.json",
+      "output/data/weekly-comparison-v1/2026/w15/EXPECTED-f9db3a8e9dd9a591ec59c48faca3851d16d589d679209a7b537baa2df8fa06c6.json"
+    ],
+    "grade_paths": [
+      "output/data/weekly-comparison-v1/2026/w13/GRADE-c9c3dd1376d24e72f06f0e7b21ad2e821f734b5d78c335cca094125ed64f3aee.json",
+      "output/data/weekly-comparison-v1/2026/w13/GRADE-23c990ad9121e8065cc43b40ca646ed8ba6f28b1ee093e2b53229514aba5d879.json",
+      "output/data/weekly-comparison-v1/2026/w14/GRADE-0ee307980266f5ad7bb678b84d130a44d6dc27ba69d49961d9a387f033c56e13.json",
+      "output/data/weekly-comparison-v1/2026/w15/GRADE-373bce13f4e996f71aa695d6af1f9efe0d4f5136858546960b72c6ca5d4ab0e7.json"
+    ],
+    "new_source_requests": 0,
+    "original_forecasts_changed": false,
+    "pending": [],
+    "performed_at": "2026-12-17T22:55:00.242133Z",
+    "state": "CACHE_ONLY_APPEND_ONLY_GRADING",
+    "strength_grade_paths": [
+      "output/data/weekly-comparison-v1/2026/w13/STRENGTH-GRADE-bd9206610025b9a2c9acbfa6e73521ab08ab6642ce904e6100b4c0d5a292e0a9.json",
+      "output/data/weekly-comparison-v1/2026/w14/STRENGTH-GRADE-e320a6b81e5f7ff416741bffc49018eb5c651893c374a3bedbf347c7504a49b6.json",
+      "output/data/weekly-comparison-v1/2026/w15/STRENGTH-GRADE-d24206cf4d11c06fd5d8ab3becda8fb715ffb4ca4cdf9c94423cb24e1a0a9c64.json"
+    ]
+  },
+  "published_week15": false,
+  "execution": [
+    {
+      "group": "w15-pair",
+      "wall": 66.988168998,
+      "cpu": 43.478773,
+      "peak_child_KiB": 411396,
+      "exit": 1
+    },
+    {
+      "group": "w15-reopen",
+      "wall": 19.245201132999995,
+      "cpu": 19.206020000000002,
+      "peak_child_KiB": 467256,
+      "exit": 0
+    },
+    {
+      "group": "w15-suite",
+      "wall": 23.817084763999958,
+      "cpu": 22.752721,
+      "peak_child_KiB": 185820,
+      "exit": 0
+    },
+    {
+      "group": "w15-stages",
+      "wall": 30.997305589000007,
+      "cpu": 38.642548,
+      "peak_child_KiB": 408112,
+      "exit": 0
+    },
+    {
+      "group": "w15-grades",
+      "wall": 2.4800050000000056,
+      "cpu": 2.470357,
+      "peak_child_KiB": 77752,
+      "exit": 0
+    },
+    {
+      "group": "w15-monday",
+      "wall": 2.03082124499997,
+      "cpu": 2.026356,
+      "peak_child_KiB": 311128,
+      "exit": 0
+    },
+    {
+      "group": "w15-close",
+      "wall": 2.417020960000059,
+      "cpu": 2.414276,
+      "peak_child_KiB": 78196,
+      "exit": 0
+    },
+    {
+      "group": "w15-casecheck",
+      "wall": 2.6568510959999685,
+      "cpu": 2.653676,
+      "peak_child_KiB": 77172,
+      "exit": 0
+    }
+  ],
+  "limits": "Selected local children, including failed original pair. Excludes coordination, separate evidence retrieval, agent work, CI, checkout, packaging and other overhead. No research fits, new account, scheduler or paid source."
+}
