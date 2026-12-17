@@ -1,0 +1,91 @@
+{
+  "task": "WEBSITE-ROLE-FACTOR-PROB-20261217-v1",
+  "mode": "local analysis, Website reporting only",
+  "protocol": "734eade9ad2bc2d6ea9f27546762df809ce5f96f",
+  "pregrade": "566f18e1e00ebee4f08ee414998e1325305c1719",
+  "github_raw_http_date": "2026-12-17T23:37:53Z",
+  "freeze_body_bytes": 694090,
+  "private_ordered_grade_bytes": 15711,
+  "private_ordered_grade_sha256": "f7a36e6b31c7026ae4b7caef0bd48e8258d560f445d65af72a833be51aa1f6a0",
+  "readback": "GitHub forecasts and restricted outcome vector matched original bytes",
+  "attempts": [
+    {
+      "group": "trial17-pre",
+      "wall": 8.894997923999654,
+      "cpu": 9.01049,
+      "peak_child_KiB": 117476,
+      "exit": 0
+    },
+    {
+      "group": "trial17-unittest",
+      "wall": 1.5196143699999993,
+      "cpu": 1.520718,
+      "peak_child_KiB": 36852,
+      "exit": 0
+    },
+    {
+      "group": "trial17-join",
+      "wall": 2.1731302619996313,
+      "cpu": 2.1908649999999996,
+      "peak_child_KiB": 260248,
+      "exit": 0
+    },
+    {
+      "group": "trial17-score",
+      "wall": 12.114862605000326,
+      "cpu": 12.135670000000001,
+      "peak_child_KiB": 260704,
+      "exit": 0
+    },
+    {
+      "group": "trial17-follow",
+      "wall": 3.792747386999963,
+      "cpu": 2.377605,
+      "peak_child_KiB": 129132,
+      "exit": 1
+    },
+    {
+      "group": "trial17-follow-live",
+      "wall": 2.092769653999767,
+      "cpu": 2.1612109999999998,
+      "peak_child_KiB": 129184,
+      "exit": 0
+    },
+    {
+      "group": "trial17-follow-pin",
+      "wall": 2.053087413999947,
+      "cpu": 2.1706950000000003,
+      "peak_child_KiB": 129196,
+      "exit": 0
+    },
+    {
+      "group": "trial17-table",
+      "wall": 0.44607208100023854,
+      "cpu": 0.44438500000000003,
+      "peak_child_KiB": 54544,
+      "exit": 0
+    },
+    {
+      "group": "trial17-verify",
+      "wall": 0.45862363300011566,
+      "cpu": 0.458105,
+      "peak_child_KiB": 66624,
+      "exit": 0
+    }
+  ],
+  "cpu_s": 32.469744,
+  "serial_elapsed_s": 33.54590532999964,
+  "max_child_KiB": 260704,
+  "scope": "Only listed command children, including failed follow check. Excludes research, environment and Git setup, connector operations, manual inspections, publication and review overhead. No dedicated peer accounts used.",
+  "issues": [
+    "Initial GitHub CLI readback short buffer. Exact raw bytes verified independently.",
+    "Partial clone initially missing objects for live grade test, supplied matching Git objects.",
+    "Nonlive analysis checkout failed W14 full_selection. Reopened production grader at 45846e307c6a0d2e3356ecc7e1a76a494bd10651, added grader hash check. W14 native control reproduced, W15 rightly refused until final."
+  ],
+  "qa": [
+    "Five forecast tests passed. Frozen input hashes verified.",
+    "history_scope identified board closure and independently checked list arithmetic for 154 lists and summary measures. Two verification checks about 1.8 s wall, other agent overhead unmetered.",
+    "scope_review checked novelty, chronology and prior availability. Three unmatched passing TD rows excluded only from category-prior comparison. No peer review substitution.",
+    "verify.py checked aggregate counts and available private scores, no W15 outcomes."
+  ]
+}
