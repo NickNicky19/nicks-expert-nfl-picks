@@ -104,7 +104,7 @@ class VersionedHistoryReleaseTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'UNRECOGNIZED_CLASSIC_CURRENT_SOURCE'):
                 old.contract(root)
 
-    def history_fixture(self,root,*,season=2099,cutoff='2099-10-02T00:00:00Z',generated_at='2099-10-02T00:01:00Z'):
+    def history_fixture(self,root,*,extra_inputs=None,season=2099,cutoff='2099-10-02T00:00:00Z',generated_at='2099-10-02T00:01:00Z'):
         def asset(document,folder,compressed=False):
             raw=reliability.canonical(document)
             body=gzip.compress(raw,mtime=0)if compressed else raw
@@ -115,7 +115,7 @@ class VersionedHistoryReleaseTests(unittest.TestCase):
             if compressed:ref.update(raw_sha256=hashlib.sha256(raw).hexdigest(),raw_bytes=len(raw))
             return ref
         shared=asset({'native':[{'pass_int':None}],'derived':[{'pass_int':0}]},'inputs',True)
-        feature=asset({'native_snapshot':shared},'inputs')
+        feature=asset({'native_snapshot':shared, **(extra_inputs or {})},'inputs')
         view_version=corrected.HISTORY_VIEW+'-event-membership'
         trace={'factor':1,'player_game_n':0}
         target={'player_id':'p','season':season,'category':'rec','position':'WR','opponent':'QBB','factor_trace_sha256':reliability.digest(trace)}
@@ -132,6 +132,40 @@ class VersionedHistoryReleaseTests(unittest.TestCase):
         data=dict(history_admission=history,generated_at=generated_at,players=[{'id':'p','opp':'QBB','props':[prop]}])
         payload=dict(rows=[{'player_id':'p','category':'rec','season':season,'position':'WR'}])
         return data,payload,shared
+
+    def test_distinct_verified_empty_week_edges_only(self):
+        for weeks in [(13, 14), (14, 13)]:
+            for change, error in [(None, None), ('wrong_week', 'NATIVE_CACHE_REFERENCE'),
+                    ('wrong_season', 'NATIVE_CACHE_REFERENCE'), ('no_context', 'NATIVE_CACHE_REFERENCE'),
+                    ('wrong_adapter', 'NATIVE_CACHE_REFERENCE'), ('length', 'REFERENCE_CONFLICT'),
+                    ('nonempty', 'REFERENCE_CONFLICT'), ('tamper', 'ASSET_HASH'),
+                    ('wrong_kind', 'NATIVE_CACHE_REFERENCE')]:
+                with self.subTest(weeks=weeks, change=change), tempfile.TemporaryDirectory() as directory:
+                    root = Path(directory)
+                    raw = b'{"row":1}' if change == 'nonempty' else b'{}'
+                    digest = hashlib.sha256(raw).hexdigest()
+                    path = f'data/history-admission-v1/inputs/{digest}.json'
+                    (root / path).parent.mkdir(parents=True)
+                    (root / path).write_bytes(b'[]' if change == 'tamper' else raw)
+                    contexts = [dict(adapter='sleeper-week-stats-v1', season=2099, week=w,
+                        previous_native_cache=dict(kind='EXACT_PRE_REFRESH_NATIVE_CACHE_BYTES',
+                            path=path, sha256=digest, bytes=len(raw),
+                            original_path=f'data/cache/stat-keys-presence-strict-v3/stats_2099_{w:02d}.json'))
+                        for w in weeks]
+                    last = contexts[-1]
+                    if change == 'wrong_week': last['week'] = 12
+                    if change == 'wrong_season': last['season'] = 2098
+                    if change == 'wrong_adapter': last['adapter'] = 'other'
+                    if change == 'length': last['previous_native_cache']['bytes'] += 1
+                    if change == 'no_context': contexts[-1] = last['previous_native_cache']
+                    if change == 'wrong_kind': del last['previous_native_cache']['kind']
+                    data, payload, _ = self.history_fixture(root, extra_inputs={'contexts': contexts})
+                    if error:
+                        with self.assertRaisesRegex(reliability.IntegrityError, error):
+                            reliability.verified_history_payload(data, payload, root)
+                    else:
+                        reliability.verified_history_payload(data, payload, root)
+                        self.assertEqual(payload['history_admission'], data['history_admission'])
 
     def test_capture_reopens_shared_feature_bodies_and_preserves_exact_zero_base(self):
         with tempfile.TemporaryDirectory() as directory:
