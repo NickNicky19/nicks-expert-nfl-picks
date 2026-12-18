@@ -1,0 +1,104 @@
+{
+  "task": "WEBSITE-ERROR-RELIABILITY-20261218-v1",
+  "status": "SHADOW_HISTORICAL",
+  "live_changes": false,
+  "python": "3.12.14",
+  "parent": "3b4eecabddf5ee853394b3c16b50c11c5666afc2",
+  "protocol": "edf7fa5186ea543948c4b77c79f1e3334a31a205",
+  "order_freeze": "78eef8875d692315d5891417329ad54b38cc0432",
+  "order_readback_http_date": "2026-12-18T01:29:44Z",
+  "order_bytes": 77637,
+  "order_sha256": "b47455a306853744be80c8d603d6b18b3f808d0c478704090501a85ad00e27fd",
+  "ordered_labels": "f7a36e6b31c7026ae4b7caef0bd48e8258d560f445d65af72a833be51aa1f6a0",
+  "historical_inputs": "Parent FORECASTS, RANKS, Website W6\u201314 board revisions bound in FORECASTS. Week 15 kept ungraded.",
+  "attempts": [
+    {
+      "group": "rel18-test",
+      "cpu": 3.052949,
+      "wall": 3.037674483999581,
+      "peak_child_KiB": 85092,
+      "exit": 0
+    },
+    {
+      "group": "rel18-orders",
+      "cpu": 5.823459000000001,
+      "wall": 5.764533980998749,
+      "peak_child_KiB": 107924,
+      "exit": 0
+    },
+    {
+      "group": "rel18-grade",
+      "cpu": 0.575429,
+      "wall": 0.5759335809998447,
+      "peak_child_KiB": 77236,
+      "exit": 1
+    },
+    {
+      "group": "rel18-grade2",
+      "cpu": 2.058748,
+      "wall": 2.0629233889994794,
+      "peak_child_KiB": 82300,
+      "exit": 0
+    },
+    {
+      "group": "rel18-forward",
+      "cpu": 0.837051,
+      "wall": 0.8168283490012982,
+      "peak_child_KiB": 83048,
+      "exit": 1
+    },
+    {
+      "group": "rel18-forward2",
+      "cpu": 2.9694580000000004,
+      "wall": 2.950106025000423,
+      "peak_child_KiB": 91220,
+      "exit": 0
+    },
+    {
+      "group": "rel18-check",
+      "cpu": 0.409223,
+      "wall": 0.41037406500072393,
+      "peak_child_KiB": 56900,
+      "exit": 0
+    },
+    {
+      "group": "rel18-windows",
+      "cpu": 2.477441,
+      "wall": 2.4601234309993742,
+      "peak_child_KiB": 91556,
+      "exit": 0
+    },
+    {
+      "group": "rel18-export",
+      "cpu": 0.165526,
+      "wall": 0.16601065899885725,
+      "peak_child_KiB": 21740,
+      "exit": 0
+    },
+    {
+      "group": "rel18-public",
+      "cpu": 0.395613,
+      "wall": 0.3966909070004476,
+      "peak_child_KiB": 53448,
+      "exit": 0
+    }
+  ],
+  "known_child_cpu_seconds": 18.764897,
+  "sum_measured_child_wall_seconds": 18.641198870998778,
+  "max_child_KiB": 107924,
+  "additional_verification": "Read-only reliability_review subagent checked all 6821 slot bindings, order, signal arithmetic and support independently from the frozen diagnostics. Approximately 0.316 seconds local check, separate from metered child sums. No network or grading. Accepted for this scope. No independent upstream reconstruction or external B review.",
+  "exceptions": [
+    "rel18-grade stopped at the existing ungraded terminal-snapshot guard. Restored the original ungraded W15 sentinel to the validator and kept the W6\u201314 analysis unchanged.",
+    "rel18-forward failed on legacy selector metadata. Bound the full existing board-specific presence policy and digest. W14 parity and clock tests passed."
+  ],
+  "checks": [
+    "4 signal tests passed",
+    "Parent control totals, warmup and all-depth membership checks passed",
+    "Independent tally across 6821 slots, 840 records and ticket statuses using aligned statistical outcomes passed",
+    "Public integrity check passed",
+    "W14 forward fixture and clock rejection checks passed"
+  ],
+  "overhead": "No new football-source calls, training, peer accounts or paid services. Authoring, coordination, shell inspection, publication, Git operations and other uninstrumented overhead excluded. No claim of complete end-to-end accounting.",
+  "external_review": "B and C handoff only. Disposition not received.",
+  "week16": "Prepared only, requires real input and on-time server proofs. No automatic capture."
+}
