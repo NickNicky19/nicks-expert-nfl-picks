@@ -1,0 +1,83 @@
+{
+  "task": "WEBSITE-RANK-20261218-v1",
+  "protocol": "a0b29814ba07395df85045df375eb70f3bc066e6",
+  "rank_freeze": "68de05575f2209898d4ec4a34a914f2dfa5d2ab6",
+  "qb_diagnostic": "0f73a569c4673e052f9c9a06f71840f403ced1b0",
+  "ranks_http_date": "2026-12-18T00:45:25Z",
+  "ranks_readback_bytes": 34388,
+  "ordered_outcome_sha256": "f7a36e6b31c7026ae4b7caef0bd48e8258d560f445d65af72a833be51aa1f6a0",
+  "attempts": [
+    {
+      "group": "rank18-test",
+      "wall": 0.9201067730000432,
+      "cpu": 0.9348019999999999,
+      "peak_child_KiB": 89956,
+      "exit": 0
+    },
+    {
+      "group": "rank18-freeze",
+      "wall": 2.077765607999936,
+      "cpu": 2.1497409999999997,
+      "peak_child_KiB": 118536,
+      "exit": 0
+    },
+    {
+      "group": "rank18-qb",
+      "wall": 2.335725545999594,
+      "cpu": 2.423446,
+      "peak_child_KiB": 116888,
+      "exit": 0
+    },
+    {
+      "group": "rank18-score",
+      "wall": 1.662815749999936,
+      "cpu": 1.660529,
+      "peak_child_KiB": 84116,
+      "exit": 0
+    },
+    {
+      "group": "rank18-finalguard",
+      "wall": 2.1584708240006876,
+      "cpu": 2.244656,
+      "peak_child_KiB": 132308,
+      "exit": 0
+    },
+    {
+      "group": "rank18-tables",
+      "wall": 0.08195850800075277,
+      "cpu": 0.081618,
+      "peak_child_KiB": 16292,
+      "exit": 0
+    },
+    {
+      "group": "rank18-check",
+      "wall": 0.46353871199971763,
+      "cpu": 0.463056,
+      "peak_child_KiB": 63988,
+      "exit": 0
+    },
+    {
+      "group": "rank18-history",
+      "wall": 0.5955982320001567,
+      "cpu": 0.596811,
+      "peak_child_KiB": 61048,
+      "exit": 1
+    },
+    {
+      "group": "rank18-history2",
+      "wall": 2.2115717380002025,
+      "cpu": 2.3024839999999998,
+      "peak_child_KiB": 124984,
+      "exit": 0
+    }
+  ],
+  "seconds_cpu": 12.857142999999999,
+  "seconds_wall": 12.507551691001026,
+  "peak_child_KiB": 132308,
+  "scope": "Only listed child processes. Excludes infrastructure, inspection, publication, ad hoc reads and coordination. No new paid resources or external football acquisition. Existing owner account only.",
+  "checks": [
+    "Four tests, exact list and control parity, 13 scopes, 7777 ordered slots, separately recomputed W6-14 statistical records. W14 live grade regression passed, premature W15 rejected.",
+    "First post-freeze history cross-check attempted unsupported positions with no logs. Restricted that checker to the frozen QB/RB/WR/TE contract and verified all prior-score bindings to 1e-12. No forecast or result changed. W13/14/15 respectively had 26/25/26 supplemental INT zero uses verified against the 88-case prior index."
+  ],
+  "agent": "rec_inputs inspected retained reception fields and verified 10 board hashes, 1296 FULL positions for agreement and diversity, and 164 W15 error scores. Earlier check assumptions about category scales and supplemental zeros were corrected. A public historical index excerpt was viewed outside the delegated scope after verification, no private grading inputs accessed or used. Local CPU about 5.14 s for inventory plus 4.6 s QA, additional reads unmetered. B review remains separate."
+}
