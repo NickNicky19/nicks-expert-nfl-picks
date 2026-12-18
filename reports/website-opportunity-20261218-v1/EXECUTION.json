@@ -1,0 +1,161 @@
+{
+  "experiment": "WEBSITE-OPPORTUNITY-REC-20261218-v1",
+  "state": "SHADOW",
+  "production_changed": false,
+  "protocol": "729ad73c803f67815c1aefd213955757da2d58f3",
+  "freeze": "ef9bc5d02f06cad0f2e480026ce3088689dbd9ed",
+  "forecast_readback": "2026-12-18T02:32:29Z",
+  "forecast_bytes": 76462,
+  "forecast_sha256": "1dab9b3268f075e3939c1981656894ee0285d9d0aa8e8adfd83adf6a8e01f30f",
+  "grades_sha256": "f7a36e6b31c7026ae4b7caef0bd48e8258d560f445d65af72a833be51aa1f6a0",
+  "pr31": "eb737a324e6d75a59e671c1701e550aac62de669",
+  "CI": [
+    50209923587,
+    50209917411
+  ],
+  "local": "451 unittest, 52 pytest under production filter (7 deselected), 8 Node suites, compile, diff, 3 recipe tests, 2 synthetic market checks, numerator and grade readbacks.",
+  "measured_children": [
+    {
+      "group": "merge18-node",
+      "cpu": 2.0976339999999998,
+      "wall": 2.218160575001093,
+      "peak_child_KiB": 75288,
+      "exit": 1
+    },
+    {
+      "group": "merge18-mae",
+      "cpu": 0.7306599999999999,
+      "wall": 0.9073815430001559,
+      "peak_child_KiB": 31616,
+      "exit": 0
+    },
+    {
+      "group": "merge18-suite",
+      "cpu": 28.834755,
+      "wall": 30.044294606999756,
+      "peak_child_KiB": 185820,
+      "exit": 0
+    },
+    {
+      "group": "merge18-node2",
+      "cpu": 0.244846,
+      "wall": 0.24614233000102104,
+      "peak_child_KiB": 33212,
+      "exit": 1
+    },
+    {
+      "group": "merge18-node3",
+      "cpu": 5.749184,
+      "wall": 5.322533958998974,
+      "peak_child_KiB": 203948,
+      "exit": 0
+    },
+    {
+      "group": "rec18-tests",
+      "cpu": 0.249441,
+      "wall": 0.2502004060006584,
+      "peak_child_KiB": 21352,
+      "exit": 0
+    },
+    {
+      "group": "rec18-freeze",
+      "cpu": 1.845341,
+      "wall": 1.7730501939986425,
+      "peak_child_KiB": 91924,
+      "exit": 0
+    },
+    {
+      "group": "rec18-score",
+      "cpu": 1.597631,
+      "wall": 1.6066169020014058,
+      "peak_child_KiB": 85168,
+      "exit": 0
+    },
+    {
+      "group": "rec18-served",
+      "cpu": 1.010483,
+      "wall": 1.3410126760009007,
+      "peak_child_KiB": 75208,
+      "exit": 1
+    },
+    {
+      "group": "rec18-served2",
+      "cpu": 0.69883,
+      "wall": 0.8443704910005181,
+      "peak_child_KiB": 75184,
+      "exit": 0
+    },
+    {
+      "group": "rec18-verify",
+      "cpu": 0.016105,
+      "wall": 0.01642910699956701,
+      "peak_child_KiB": 8448,
+      "exit": 2
+    },
+    {
+      "group": "rec18-verify2",
+      "cpu": 0.446831,
+      "wall": 0.4475110940002196,
+      "peak_child_KiB": 54916,
+      "exit": 0
+    },
+    {
+      "group": "rec18-exposure",
+      "cpu": 0.266665,
+      "wall": 0.2670397570000205,
+      "peak_child_KiB": 54960,
+      "exit": 0
+    },
+    {
+      "group": "rec18-market",
+      "cpu": 0.616134,
+      "wall": 0.616572463999546,
+      "peak_child_KiB": 46480,
+      "exit": 0
+    },
+    {
+      "group": "rec18-table",
+      "cpu": 0.054852,
+      "wall": 0.055549208000229555,
+      "peak_child_KiB": 11692,
+      "exit": 0
+    },
+    {
+      "group": "rec18-missing",
+      "cpu": 0.280113,
+      "wall": 0.28449610300049244,
+      "peak_child_KiB": 46572,
+      "exit": 0
+    },
+    {
+      "group": "rec18-final",
+      "cpu": 0.7670779999999999,
+      "wall": 0.767661580001004,
+      "peak_child_KiB": 50600,
+      "exit": 1
+    },
+    {
+      "group": "rec18-final2",
+      "wall": 0.2635369740000897,
+      "cpu": 0.263103,
+      "peak_child_KiB": 21704,
+      "exit": 0
+    }
+  ],
+  "cpu_seconds": 45.769686,
+  "sum_wall_seconds": 47.272559970004295,
+  "peak_child_KiB": 203948,
+  "excluded": "Git history, coordination and HTTP metadata, authoring, inspections, publishing, CI, environment, uninstrumented checks and the separate agent work below. No fit, new paid service or use of other owners\u2019 protected budgets.",
+  "failed_attempts": [
+    "Two Node child EPERM attempts, completed on the supported route without changing tests.",
+    "Initial HTTP comparison used ASCII-escaped reserialization. Rechecked exact bytes against the actual Git and ranking hashes.",
+    "First independent verification had an incorrect local working directory. Corrected absolute path.",
+    "Final combined test used reporting directory for the recipe tests. Reopened from Website checkout per instructions and compiled all scripts successfully."
+  ],
+  "agent_work": [
+    "Opportunity design review identified the double shrinkage cancellation, fixed conversion before freezing. Two local inspections under 0.2 s reported, no contact with external sources.",
+    "SmartStake card and partition review and W6 panel checked. No data body requested. Public metadata 158979 bytes, 0.281 CPU / 0.965 wall seconds, 28384 KiB. Panel check about 0.285 seconds, other inspection unmetered. Initial unavailable time utility incurred no public request.",
+    "Separate technical verifier reproduced 724 native points, 12922 other rows, all 216 list slots and chronology. No outcome or probability review. 1.231 wall seconds, 0.868345 plus 0.457527 child CPU seconds, peak 113316 KiB and two unmetered inspections."
+  ],
+  "external": "C intake and B independent review outstanding. No claim of B, Lab or C receipt."
+}

@@ -1,0 +1,35 @@
+{
+  "production": "42ec4e04dc96ed9aec63ee480c4f1bb3b079c148",
+  "files": [
+    {
+      "path": "week.json",
+      "sha256": "7361de24ffb9182b0ad8e97806db823d653e343ee4e1855007c3ebaa94199639",
+      "observed_utc": "2026-12-18T02:35:21.187479+00:00",
+      "http_status": 200
+    },
+    {
+      "path": "weekly-selected-rankings.json",
+      "sha256": "b00de4a443bed819a3f98e34f4654bf9f43344f96fa73657fdced3502924e039",
+      "observed_utc": "2026-12-18T02:35:21.080846+00:00",
+      "http_status": 200
+    },
+    {
+      "path": "weekly-selected-rankings/de8d3b0d4bc1a52c5672a20883c2f8b40f59570435b70dbc2753f24812c4a454.json",
+      "sha256": "de8d3b0d4bc1a52c5672a20883c2f8b40f59570435b70dbc2753f24812c4a454",
+      "observed_utc": "2026-12-18T02:35:21.085918+00:00",
+      "http_status": 200
+    }
+  ],
+  "week": 15,
+  "model": "sleeper-matchup-classic-verified-history-v3",
+  "strength": 1,
+  "ranking_sha256": "de8d3b0d4bc1a52c5672a20883c2f8b40f59570435b70dbc2753f24812c4a454",
+  "counts": {
+    "over": 12,
+    "under": 12
+  },
+  "sources": [
+    "CURRENT_BASELINE"
+  ],
+  "scope": "HTTP and Git byte parity. No browser render or new run."
+}
