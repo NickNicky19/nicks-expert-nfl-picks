@@ -34,3 +34,9 @@ python tools/dec14_w13_late.py "$OUT/w13"
 ```
 
 The manifest in the owner report identifies revisions and original file hashes. The historical market exporter reads existing Git objects with a finite head and supports incremental successors. Do not present a legacy closing-only edition as a witnessed pregame offer. The new dated work makes no model refits and does not reopen a missed registration.
+
+### December 18 integration with the Week 15 recovery
+
+The combined review uses main 42ec4e04dc96ed9aec63ee480c4f1bb3b079c148 and the original records head 6572a421ae96d20f07b236173ea3ef7046a59efe. V20 binds the v18 records engine plus the exact v19 weekly cache verifier. Both predecessor manifests remain bound to their own trees. Use a merge commit so the historical source bindings stay reachable. The sole daily writer, original release model, matchup strength, selection criteria and registered publishers are unchanged. Price observations depend on the source. They can be missing and are never used as model inputs here.
+
+The newer rollback target is the v19 release with Week 15 cache verification intact. Revert only the PR merge through review using the live main parent. Keep all generated issues, history, grades, captures and original v18 and v19 evidence. Revalidate v19 against the full restored checkout and inspect the next run, server readback, live week, ranking and grade before declaring rollback complete. Do not replay old issues. This supersedes the earlier v17 rollback target.
