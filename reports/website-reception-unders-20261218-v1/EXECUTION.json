@@ -1,0 +1,135 @@
+{
+  "id": "WEBSITE-REC-UNDER-20261218-v1",
+  "owner": "Website",
+  "state": "SHADOW",
+  "release": false,
+  "protocol": "ba45a0d29b703c1647e673d65e85708e8d2a898b",
+  "freeze": "4b8f181d082d5837518f7ae4e29cc60976045b3c",
+  "readback_utc": "2026-12-18T23:07:45Z",
+  "historical_input_revision": "09dbadf14f1e954ea828bf8ce35d7d5346d5a9cb",
+  "native": "13a63adf9630b4d0f4b83bdcbfcb061771a87861",
+  "parent_grades_sha256": "f7a36e6b31c7026ae4b7caef0bd48e8258d560f445d65af72a833be51aa1f6a0",
+  "candidate_capture_pr": 33,
+  "capture_sha": "f489b14fa5d2b9e3a271b85e914f3b9e93bdcee6",
+  "base": "20f2f70fcaefccf947c3704583ff2880e74725fd",
+  "checks": [
+    50408503446,
+    50408453370
+  ],
+  "local": "416 unittest and 52 pytest passed, 7 production filter exclusions. Seven Node suites plus syntax. No separate test-about.cjs on base. 500 public slots and protected recount passed. RESULTS byte parity. W13 and W14 capture derivation matched. W14 native and separate supplement checked.",
+  "failures": [
+    "Initial sparse checkout lacked lazy objects. Fetched through authorized Git and completed full checkout.",
+    "First binary gh raw rendering failed. Reopened all five frozen files using API content/base64 and byte comparison before new grade join.",
+    "First score lookup stopped at wrong imported folder. Used local module path, no list changes.",
+    "W14 statistical rehearsal first expected unavailable legacy CAL. Absent estimates now excluded from that comparison. Original historical aggregate byte parity preserved.",
+    "Native and supplemental W14 editions disagreed as expected for missing fields. Verified separate editions and unchanged known values."
+  ],
+  "measured": [
+    {
+      "group": "u18-pre",
+      "wall": 3.3975375890004216,
+      "cpu": 3.4411300000000002,
+      "peak_child_KiB": 113344,
+      "exit": 0
+    },
+    {
+      "group": "u18-score",
+      "wall": 0.1433836420001171,
+      "cpu": 0.141999,
+      "peak_child_KiB": 15488,
+      "exit": 1
+    },
+    {
+      "group": "u18-score2",
+      "wall": 1.9068156289995386,
+      "cpu": 1.90733,
+      "peak_child_KiB": 258940,
+      "exit": 0
+    },
+    {
+      "group": "u18-capture",
+      "wall": 3.413413374999436,
+      "cpu": 3.394279,
+      "peak_child_KiB": 99240,
+      "exit": 0
+    },
+    {
+      "group": "u18-unit",
+      "wall": 31.952683862999038,
+      "cpu": 29.95118,
+      "peak_child_KiB": 185816,
+      "exit": 0
+    },
+    {
+      "group": "u18-js",
+      "wall": 7.412777091998578,
+      "cpu": 7.748416000000001,
+      "peak_child_KiB": 203956,
+      "exit": 0
+    },
+    {
+      "group": "u18-pytest",
+      "wall": 1.1991031230008957,
+      "cpu": 1.021605,
+      "peak_child_KiB": 31432,
+      "exit": 0
+    },
+    {
+      "group": "u18-verify",
+      "wall": 0.10273046200018143,
+      "cpu": 0.102278,
+      "peak_child_KiB": 25168,
+      "exit": 0
+    },
+    {
+      "group": "u18-final",
+      "wall": 30.01543418700021,
+      "cpu": 28.753678,
+      "peak_child_KiB": 185828,
+      "exit": 0
+    },
+    {
+      "group": "u18-follow",
+      "wall": 2.70117506600036,
+      "cpu": 2.690536,
+      "peak_child_KiB": 121648,
+      "exit": 1
+    },
+    {
+      "group": "u18-follow2",
+      "wall": 2.920794624998962,
+      "cpu": 2.925922,
+      "peak_child_KiB": 121788,
+      "exit": 0
+    },
+    {
+      "group": "u18-compare",
+      "wall": 2.061046595999869,
+      "cpu": 2.0564289999999996,
+      "peak_child_KiB": 258912,
+      "exit": 0
+    }
+  ],
+  "subtotal": {
+    "cpu_s": 84.134782,
+    "wall_sum_s": 87.22689524899761,
+    "max_kib": 258940
+  },
+  "limits": "Website reporting and technical checks only. Excludes setup, editorial work, unmetered shell probes, Git, CI and network overhead. Wall is summed, not elapsed. No new paid sources or fits.",
+  "delegated": [
+    {
+      "task": "earlier_scope",
+      "work": "Checked eight native inputs and identified six usable W5 event masks",
+      "cpu_s_approx": 1.82,
+      "wall_s_approx": 1.82
+    },
+    {
+      "task": "verify_unders",
+      "work": "Independent eligible ranks and 845 calibration values PASS. Static review identified prior-reference failure isolation. Fixed and regression tested.",
+      "cpu_s_approx": 2.158,
+      "wall_s_approx": 2.102
+    }
+  ],
+  "review": "B and C receipt not assumed. Subagent measurements separate. No independent budget.",
+  "prospective": "No new pregame list issued. Requires exact head landing, new eligible origin and genuine reference/artifact receipts."
+}
