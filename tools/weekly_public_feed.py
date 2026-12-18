@@ -482,15 +482,20 @@ def current_execution_contract(root=None):
         try:
             return presence.contract(root)
         except (OSError, ValueError):
+            profile = root / "tools/classic_model_v3.py"
+            if (profile.is_file() and not profile.is_symlink() and profile.stat().st_size < 1 << 20
+                    and sha(profile.read_bytes()) == "9a8858cb9d374ad3535d2887a00edaa713707ea60c7c75530b0abbb770cb4f35"):
+                return history_corrected.previous_writer_contract(root)
             return history_corrected.contract(root)
 
 
 def current_code_files(root=None):
     from classic_model_v2 import MODEL as PRESENCE_MODEL
     from classic_model_v3 import MODEL as HISTORY_MODEL
-    model = current_execution_contract(root)["model"]
+    execution = current_execution_contract(root)
+    model = execution["model"]
     if model == HISTORY_MODEL:
-        return CURRENT_CODE_FILES | {"tools/classic_model_v2.py", "tools/classic_model_v3.py",
+        return CURRENT_CODE_FILES | set(execution["engine_sha256"]) | {"tools/classic_model_v2.py", "tools/classic_model_v3.py",
                                      "pull/history_admission_v1.py", "pull/history_source_anchors_v1.json",
                                      "output/displayed-selection-attribution-v1.js", "tools/weekly_comparison_v1.py",
                                      "config/weekly-comparison-v1.json"}

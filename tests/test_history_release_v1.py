@@ -60,6 +60,7 @@ class VersionedHistoryReleaseTests(unittest.TestCase):
             actual=public_feed.current_code_files(ROOT)
         self.assertEqual(actual,public_feed.CURRENT_CODE_FILES|{
             'tools/classic_model_v2.py','tools/classic_model_v3.py','pull/history_admission_v1.py',
+            'pull/dec14_adjudication_v1.json',
             'pull/history_source_anchors_v1.json','output/displayed-selection-attribution-v1.js',
             'tools/weekly_comparison_v1.py','config/weekly-comparison-v1.json'})
         self.assertTrue(set(corrected.ENGINE)<=actual)

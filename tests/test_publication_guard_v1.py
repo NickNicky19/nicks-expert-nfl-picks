@@ -166,6 +166,21 @@ class PublicationFenceTests(unittest.TestCase):
             with self.subTest(name=name),patch.object(f,'git',return_value=('A\0'+name+'\0').encode()),self.assertRaises(f.FenceError):
                 f.classic_generated(self.root,'source','head')
 
+    def test_new_issue_bodies_create_only_with_real_hash(self):
+        folder="output/data/issued-editions-v1/2026/w14"
+        source=self.git("rev-parse","HEAD")
+        _,path=self.audit_asset(folder)
+        self.git("add","output/data")
+        self.git("commit","-m","new issue")
+        f.classic_generated(self.root,source,"HEAD")
+        path.write_bytes(gzip.compress(b'{"edited":true}',mtime=0))
+        self.git("add","output/data")
+        self.git("commit","-m","replace")
+        with self.assertRaisesRegex(f.FenceError,"EDITION_CREATE_ONLY"):
+            f.classic_generated(self.root,"HEAD^","HEAD")
+        with self.assertRaisesRegex(f.FenceError,"EDITION_FILENAME_HASH"):
+            f.classic_generated(self.root,source,"HEAD")
+
     def test_history_filename_hash_is_actual_committed_body_not_a_claim(self):
         f.begin(self.root,self.receipt,self.env)
         name,path=self.audit_asset('data/history-admission-v1/inputs')

@@ -163,10 +163,100 @@ def audit_decoded_size(body,compressed,limit):
     return len(raw)
 
 
+def read_board_asset(path):
+    # The native builder writes compact JSON in insertion order. Its bytes
+    # differ from fence receipts. Preserve them for the typed display digest.
+    require(not path.is_symlink() and path.is_file() and path.stat().st_size <= 16<<20,
+            "BOARD_ASSET_SIZE")
+    body = path.read_bytes()
+    audit_decoded_size(body,False,16<<20)
+    return json.loads(body)
+
+
+def validate_clock(root, now=None):
+    """No new forecast at or past kickoff, including a publication race."""
+    from datetime import datetime, timezone
+    import sys
+    sys.path.insert(0, str(ROOT / "pull"))
+    try:
+        from build import validate_issue_window
+    finally:
+        sys.path.pop(0)
+    board = read_board_asset(root / "output/data/week.json")
+    validate_issue_window(board, now or datetime.now(timezone.utc))
+    return board
+
+
+def bind_edition(root, *, now=None, write=False):
+    """Pair the actual display with the compact issue and typed order.
+
+    These are local readbacks. The subsequent Git commit binds all referenced
+    files. A server persistence timestamp must be established separately.
+    """
+    import gzip
+    import sys
+    import weekly_selected_rankings as ranking
+    sys.path.insert(0, str(ROOT / "pull"))
+    try:
+        from history_admission_v1 import retain_json
+    finally:
+        sys.path.pop(0)
+    data = root / "output/data"
+    board = validate_clock(root, now)
+    board_hash = sha((data / "week.json").read_bytes())
+    folder = f"issued-editions-v1/{board['season']}/w{board['week']:02d}"
+    binding = board["issued_edition"]
+    require(re.fullmatch("[a-f0-9]{64}",binding["sha256"]) and
+            binding["path"] == folder + "/" + binding["sha256"] + ".json.gz", "ISSUE_PATH")
+    path = data / binding["path"]
+    require(not path.is_symlink() and path.resolve().is_relative_to(data.resolve())
+            and path.stat().st_size == binding["bytes"] <= MAX_HISTORY_INPUT, "ISSUE_SIZE")
+    body = path.read_bytes()
+    require(sha(body) == binding["sha256"], "ISSUE_HASH")
+    require(audit_decoded_size(body, True, MAX_HISTORY_RECORD) == binding["raw_bytes"], "ISSUE_RAW_SIZE")
+    raw = gzip.decompress(body)
+    require(sha(raw) == binding["raw_sha256"], "ISSUE_RAW_HASH")
+    edition = json.loads(raw)
+    archive_path = data / f"archive/{board['season']}_w{board['week']:02d}.json"
+    archive = read_board_asset(archive_path)
+    require(edition["schema_version"] == "website-issued-edition-v1"
+            and archive.pop("issued_edition") == binding and edition["archive"] == archive
+            and archive["saved_at"] == board["generated_at"], "ISSUE_ARCHIVE")
+    pointer, document = ranking.read_public(data)
+    overlay_pointer, selected = ranking.overlay.read_public(data.parent)
+    require(overlay_pointer["sha256"] == pointer["overlay_sha256"]
+            and overlay_pointer["display_board_sha256"] == board_hash, "ISSUE_SELECTED_GRAPH")
+    ranking.overlay.validate_overlay(selected, board, board_hash)
+    ranking.validate_document(document, pointer, board, board_hash, selected, root=data)
+    manifest = dict(schema_version="website-final-issued-edition-v1",
+                    generated_at=board["generated_at"], season=board["season"], week=board["week"],
+                    display_board_sha256=board_hash, compact=binding, typed_order=pointer,
+                    track_record_sha256=sha((data / "track_record.json").read_bytes()),
+                    engine=board["execution_model"], venue_settlement="UNVERIFIED",
+                    quote_clock="ONLY_WHERE_SOURCE_BOUND", server_persistence="EXTERNAL_PROOF_REQUIRED")
+    if write:
+        return retain_json(data, folder, manifest, compress=True)
+    # A later verifier must reopen the exact existing manifest. Gzip output
+    # varies across runtimes so match its raw canonical bytes.
+    from history_admission_v1 import canonical as issue_canonical
+    expected = issue_canonical(manifest) + b"\n"
+    for candidate in sorted((data/folder).glob("*.json.gz")):
+        if candidate.is_symlink() or candidate.stat().st_size > 65536:
+            continue
+        compressed = candidate.read_bytes()
+        if sha(compressed) + ".json.gz" != candidate.name:
+            continue
+        with gzip.open(candidate, "rb") as stream:
+            if stream.read(len(expected)+1) == expected:
+                return {"path": str(candidate.relative_to(data)), "sha256": sha(compressed)}
+    raise FenceError("FINAL_ISSUE_MANIFEST_REQUIRED")
+
+
 def classic_generated(root,source,head):
     """Only create-only derived captures/state; response tapes never qualify."""
     changes=git(root,"diff","--name-status","--no-renames","-z",source,head).decode().split("\0")
     require(changes[-1]=="" and len(changes)%2==1,"GENERATED_CHANGESET_ENCODING")
+    edition_count = 0
     history_count=history_bytes=history_decoded=corrected_count=corrected_bytes=corrected_decoded=0
     for status,name in zip(changes[::2],changes[1::2]):
         if name.startswith("data/current-classic/"):
@@ -179,6 +269,13 @@ def classic_generated(root,source,head):
             corrected_decoded+=audit_decoded_size(body,True,MAX_HISTORY_RECORD)
             require(corrected_count<=MAX_CORRECTED_CAPTURES and corrected_bytes<=MAX_CORRECTED_CAPTURE_TOTAL
                 and corrected_decoded<=MAX_CORRECTED_CAPTURE_DECODED,"VERIFIED_HISTORY_CAPTURE_TOTAL_CAP")
+        elif name.startswith("output/data/issued-editions-v1/"):
+            edition_count += 1
+            match = re.fullmatch(r"output/data/issued-editions-v1/20[0-9]{2}/w(0[1-9]|1[0-8])/([a-f0-9]{64})\.json\.gz", name)
+            require(status == "A" and match and edition_count <= 3, "EDITION_CREATE_ONLY")
+            body = generated_blob(root,head,name,MAX_HISTORY_INPUT)
+            require(sha(body) == match.group(2), "EDITION_FILENAME_HASH")
+            audit_decoded_size(body,True,MAX_HISTORY_RECORD)
         elif name.startswith("data/history-admission-v1/"):
             match=re.fullmatch(r"data/history-admission-v1/(inputs|runs)/([a-f0-9]{64})(\.json(?:\.gz)?)",name)
             require(status=="A" and match is not None
@@ -239,13 +336,21 @@ def check(root,receipt,env,stage):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("operation",choices=["begin","sealed","check"])
+    parser.add_argument("operation",choices=["begin","sealed","check","bind-edition","verify-edition"])
     parser.add_argument("--root",type=Path,default=ROOT)
-    parser.add_argument("--receipt",type=Path,required=True)
+    parser.add_argument("--receipt",type=Path)
     parser.add_argument("--stage",choices=["upload","deploy","retry","postdeploy"],default="deploy")
     args=parser.parse_args()
     try:
+        if args.operation in {"bind-edition", "verify-edition"}:
+            result = bind_edition(args.root, write=args.operation == "bind-edition")
+            validate_clock(args.root)
+            print(json.dumps(result,sort_keys=True))
+            return 0
+        require(args.receipt is not None, "FENCE_RECEIPT_REQUIRED")
         result=begin(args.root,args.receipt,os.environ) if args.operation=="begin" else sealed(args.root,args.receipt,os.environ) if args.operation=="sealed" else check(args.root,args.receipt,os.environ,args.stage)
+        if args.operation == "sealed" or (args.operation == "check" and args.stage != "postdeploy"):
+            validate_clock(args.root)
         print(json.dumps(result,sort_keys=True));return 0
     except Exception as error:
         reason=str(error) if isinstance(error,FenceError) else "PUBLICATION_FENCE_FAILED"

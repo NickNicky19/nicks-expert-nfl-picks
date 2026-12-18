@@ -7,6 +7,10 @@ Sleeper's (RotoWire) projected stat line. A lean is the projection against the l
 history uses only weeks strictly before this one, so a line never sees the game it is for.
 """
 import argparse
+from copy import deepcopy
+import gzip
+import hashlib
+import io
 import json
 import math
 import statistics
@@ -47,7 +51,74 @@ def now_utc():
 
 
 def iso(dt):
-    return dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+    return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _instant(value):
+    stamp = datetime.fromisoformat(value.replace("Z", "+00:00")) if isinstance(value, str) else value
+    if not isinstance(stamp, datetime) or stamp.utcoffset() is None:
+        raise ValueError("EXPLICIT_TIME_ZONE_REQUIRED")
+    return stamp.astimezone(timezone.utc)
+
+
+def game_started(game, as_of):
+    """A minute-precision schedule is an instant, not a string prefix."""
+    return (_instant(game["kickoff"]) <= _instant(as_of) or game["state"] != "pre"
+            or game.get("issue_state") in ("FROZEN_PREVIOUS", "LATE_NO_ORIGINAL"))
+
+
+def freeze_events(games, previous, as_of):
+    """Apply after reads, before selecting. Keep later quotes in a separate observation lane."""
+    prior = {g["id"]: g for g in previous.get("games", [])}
+    if prior.keys() - {g["id"] for g in games}:
+        raise ValueError("PRIOR_EVENT_MISSING_FROM_SCHEDULE")
+    started = set()
+    for game in games:
+        gid = game["id"]
+        old = prior.get(gid)
+        if old and (old["home"], old["away"]) != (game["home"], game["away"]):
+            raise ValueError("EVENT_TEAM_BINDING_CHANGED")
+        if not game_started(game, as_of) and not (old and game_started(old, as_of)):
+            game["issue_state"] = "NEW_PREGAME"
+            game["kickoff_at_issue"] = game["kickoff"]
+            continue
+        started.add(gid)
+        if old:
+            # A regressed event status or a postponed kickoff cannot unlock an
+            # already frozen issue for new ranking, execution or native capture.
+            if game["state"] == "pre" and _instant(game["kickoff"]) > _instant(as_of):
+                raise ValueError("CLOSED_EVENT_REOPENED")
+            if (old["state"] == "pre" and not old.get("issue_state")
+                    and _instant(previous["generated_at"]) >= _instant(old["kickoff"])):
+                raise ValueError("LEGACY_POST_CUTOFF_ORIGIN_UNPROVEN")
+            game["odds"] = deepcopy(old.get("odds"))  # even if previously unavailable
+            game["odds_origin"] = old.get("odds_origin", "INHERITED_LEGACY_CLOCK_UNKNOWN")
+            game["issue_state"] = ("LATE_NO_ORIGINAL" if old.get("issue_state") == "LATE_NO_ORIGINAL"
+                                   else "FROZEN_PREVIOUS")
+            game["issue_generated_at"] = old.get("issue_generated_at", previous.get("generated_at")
+                                                if old["state"] == "pre" else None)
+            game["kickoff_at_issue"] = old.get("kickoff_at_issue", old["kickoff"] if old["state"] == "pre" else None)
+            if "reference_model" in old:
+                game["reference_model"] = old["reference_model"]
+        else:
+            game.update(issue_state="LATE_NO_ORIGINAL", issue_generated_at=None, kickoff_at_issue=None,
+                        odds=None, odds_origin="UNAVAILABLE")
+    return started
+
+
+def validate_issue_window(board, as_of):
+    """Recheck after assembly and at publication. A race aborts the staged issue."""
+    generated = _instant(board["generated_at"])
+    if generated > _instant(as_of):
+        raise ValueError("ISSUE_IN_FUTURE")
+    for game in board["games"]:
+        tag = game.get("issue_state")
+        if tag == "NEW_PREGAME":
+            if (game_started(game, as_of) or _instant(game.get("issue_generated_at")) != generated
+                    or _instant(game.get("kickoff_at_issue")) != _instant(game["kickoff"])):
+                raise ValueError("PREGAME_WINDOW_CLOSED: " + game["id"])
+        elif tag not in ("FROZEN_PREVIOUS", "LATE_NO_ORIGINAL"):
+            raise ValueError("UNBOUND_GAME_ISSUE")
 
 
 def dump(path, data):
@@ -165,7 +236,7 @@ def load_games(season, week):
             "venue": (comp.get("venue") or {}).get("fullName"),
             "tv": ", ".join(b for g in comp.get("broadcasts", []) for b in g.get("names", [])),
         })
-    return sorted(games, key=lambda g: (g["kickoff"], g["id"]))
+    return sorted(games, key=lambda g: (_instant(g["kickoff"]), g["id"]))
 
 
 def projection_components(s):
@@ -296,7 +367,7 @@ def apply_book(props, lines, picks_lines=None):
     """Use a real line wherever there is one: DraftKings first, then Sleeper Picks. Ours stays as our_line.
 
     Leans are then measured against that line, using our number (Sleeper's projection on the same scale as our
-    line). DraftKings' pregame lines freeze at kickoff, so this is safe to run on games that have started.
+    line). A later market observation must never be used to fill an issued prop.
     """
     picks_lines = picks_lines or {}
     for p in props:
@@ -306,10 +377,11 @@ def apply_book(props, lines, picks_lines=None):
         dk = lines.get(p["key"])
         slp = picks_lines.get(p["key"])
         if slp:
-            p["sleeper"] = slp
+            p["sleeper"] = {k: slp.get(k) for k in ("line", "over", "under")}
+            p["sleeper_quote"] = slp
         if dk:
             line = dk["close"]
-            p.update(line=line, dk_open=dk["open"], line_from="dk")
+            p.update(line=line, dk_open=dk["open"], line_from="dk", dk_quote=dk)
         elif slp:
             line = slp["line"]
             p.update(line=line, line_from="sleeper")
@@ -419,33 +491,21 @@ def assemble(season, week, players, games, proj, history, ranks, weeks_played, p
     """Every player's props for one week, plus the Top picks. Entries in games that already started come from
     `previous` unchanged, so nothing about a game moves after kickoff."""
     qualified_history = getattr(mx,"history_version",None) == history_admission.MEMBERSHIP_VERSION
-    prev_players = {p["id"]: p for p in previous.get("players", [])}
+    frozen = {p["id"]: p for p in previous.get("players", []) if p["game_id"] in started}
     game_of_team = {}
     for g in games:
         game_of_team[g["home"]] = (g, g["away"], True)
         game_of_team[g["away"]] = (g, g["home"], False)
 
-    entries = []
+    # Roster churn cannot erase a kicked-off player's original, change his
+    # event or position, or cause his provider ID to be reused in a later game.
+    entries = [deepcopy(p) for p in frozen.values() if p["pos"] not in ("K", "DEF")]
     for pid, p in players.items():
-        if p["team"] not in game_of_team:
+        if pid in frozen or p["team"] not in game_of_team:
             continue  # bye week
         g, opp, home = game_of_team[p["team"]]
-        if g["id"] in started and pid in prev_players:
-            entry = dict(prev_players[pid], injury=p["injury"])
-            # Fill in display-only fields added after this entry was frozen (they describe past games only)
-            this_games = [x for x in history.get(pid, []) if x["season"] == season]
-            entry["log"] = game_log(p["pos"], this_games)
-            entry.setdefault("snap_share", snap_share(this_games, qualified=qualified_history))
-            if this_games:
-                entry.setdefault("avg_half", known_average(this_games, p["pos"], half=True))
-            if proj.get(pid):
-                entry.setdefault("proj_half", proj[pid].get("pts_half_ppr"))
-            if any("line_from" not in x for x in entry["props"] if x["key"] != "anytime_td"):
-                # Built before DraftKings lines were added: attach the closing lines (fixed at kickoff), leaving
-                # the projection exactly as it was frozen
-                apply_book(entry["props"], book.get(pid, {}))
-            entries.append(entry)
-            continue
+        if g["id"] in started and g.get("issue_state") == "FROZEN_PREVIOUS":
+            continue  # no post-kickoff roster addition to an existing edition
         late = g["id"] in started  # first seen after kickoff: shown, but never graded
         hist = history.get(pid, [])
         pr = proj.get(pid)
@@ -480,18 +540,17 @@ def assemble(season, week, players, games, proj, history, ranks, weeks_played, p
 
 def kdef_entries(season, kdef, games, proj, history, previous, started):
     """Kickers and team defenses: fantasy points only (no props). Same freezing rule as everyone else."""
-    prev_players = {p["id"]: p for p in previous.get("players", [])}
+    frozen = {p["id"]: p for p in previous.get("players", []) if p["game_id"] in started}
     sides = {}
     for g in games:
         sides[g["home"]] = (g, g["away"], True)
         sides[g["away"]] = (g, g["home"], False)
-    out = []
+    out = [deepcopy(p) for p in frozen.values() if p["pos"] in ("K", "DEF")]
     for pid, p in kdef.items():
-        if p["team"] not in sides:
+        if pid in frozen or p["team"] not in sides:
             continue
         g, opp, home = sides[p["team"]]
-        if g["id"] in started and pid in prev_players:
-            out.append(dict(prev_players[pid], injury=p["injury"]))
+        if g["id"] in started and g.get("issue_state") == "FROZEN_PREVIOUS":
             continue
         pr = proj.get(pid)
         hist = [x for x in history.get(pid, []) if x["season"] == season]
@@ -569,17 +628,74 @@ def league_points_per_team(season, week):
     return sum(pts) / len(pts) if pts else 22.0
 
 
-def archive_of(season, week, entries, picks, now, games):
+def archive_of(season, week, entries, picks, now, games, *, model=None):
+    """Keep compact, forecast-only inputs. Do not project today's model onto an unknown old row."""
+    game_fields = ("id", "home", "away", "kickoff", "odds", "ours", "ours_late", "issue_state",
+                   "issue_generated_at", "kickoff_at_issue", "odds_origin")
+    prop_fields = ("key", "line", "proj", "adj", "lean", "source", "line_from", "mf", "mf_n", "our_line",
+                   "td_chance", "dk_open", "dk_quote", "sleeper", "sleeper_quote", "forecast_base",
+                   "forecast_base_source", "factor_binding_sha256", "history_view_version")
+    current = {g["id"] for g in games if g.get("issue_state") in ("NEW_PREGAME", "LATE_NO_ORIGINAL")}
+    issued_picks = deepcopy(picks)
+    if model:
+        for selected in issued_picks.values():
+            for item in selected:
+                if item["game_id"] in current:
+                    item.setdefault("reference_model", model)
     return {
-        "season": season, "week": week, "saved_at": now,
-        "picks": picks,
-        "games": [{k: g.get(k) for k in ("id", "home", "away", "kickoff", "odds", "ours", "ours_late")} for g in games],
+        "season": season, "week": week, "saved_at": now, "period": "FULL_GAME",
+        "picks": issued_picks,
+        "games": [{**{k: deepcopy(g.get(k)) for k in game_fields},
+                   "reference_model": g.get("reference_model", model if g["id"] in current else None)} for g in games],
         "players": [{
             "id": e["id"], "name": e["name"], "pos": e["pos"], "team": e["team"], "opp": e["opp"], "game_id": e["game_id"],
+            "espn_id": e.get("espn_id"), "reference_model": e.get("reference_model", model if e["game_id"] in current else None),
             "proj_ppr": e["proj_ppr"], "matchup": (e.get("matchup") or {}).get("label"), "late": e.get("late", False),
-            "props": [{k: p.get(k) for k in ("key", "line", "proj", "adj", "lean", "source", "line_from", "mf")} for p in e["props"]],
+            "props": [{k: deepcopy(p[k]) for k in prop_fields if k in p} for p in e["props"]],
         } for e in entries],
     }
+
+
+def retain_edition(archive, previous, previous_sha, observations, readback):
+    """Each refresh is append-only, including quote changes that cannot enter a frozen issue."""
+    folder = f"issued-editions-v1/{archive['season']}/w{archive['week']:02d}"
+    predecessor = previous.get("issued_edition")
+    if predecessor:
+        sha = predecessor["sha256"]
+        expected = f"{folder}/{sha}.json.gz"
+        if (len(sha) != 64 or any(c not in "0123456789abcdef" for c in sha)
+                or predecessor["path"] != expected):
+            raise ValueError("ISSUED_PREDECESSOR_BINDING")
+        body = history_admission._reopen_bound(OUT, predecessor, maximum=4 << 20,
+                                                error="ISSUED_PREDECESSOR_BINDING")
+        with gzip.GzipFile(fileobj=io.BytesIO(body)) as stream:
+            raw = stream.read((16 << 20) + 1)
+        if (len(raw) > 16 << 20 or len(raw) != predecessor["raw_bytes"]
+                or hashlib.sha256(raw).hexdigest() != predecessor["raw_sha256"]):
+            raise ValueError("ISSUED_PREDECESSOR_BYTES")
+        prior = json.loads(raw)
+        replay = archive_of(previous["season"], previous["week"], previous["players"], previous["picks"],
+                            previous["generated_at"], previous["games"],
+                            model=previous.get("execution_model", {}).get("model"))
+        if (prior.get("schema_version") != "website-issued-edition-v1"
+                or history_admission.digest(prior["archive"]) != history_admission.digest(replay)):
+            raise ValueError("ISSUED_PREDECESSOR_CHANGED")
+    elif previous:
+        # Bridge a legacy board *as observed*, including missing fields. Its
+        # generation timestamp is not a claim of prior per-game issuance.
+        path = ARCHIVE / f"{archive['season']}_w{archive['week']:02d}.json"
+        raw = path.read_bytes() if path.exists() else None
+        legacy = {"schema_version": "legacy-board-at-upgrade-v1", "board_sha256": previous_sha,
+                  "legacy_archive_sha256": hashlib.sha256(raw).hexdigest() if raw else None,
+                  "legacy_archive": json.loads(raw) if raw else None,
+                  "board_reference": archive_of(previous["season"], previous["week"], previous["players"],
+                                                previous["picks"], previous["generated_at"], previous["games"])}
+        predecessor = history_admission.retain_json(OUT, folder, legacy, compress=True)
+    document = {"schema_version": "website-issued-edition-v1", "archive": archive, "predecessor": predecessor,
+                "previous_board_sha256": previous_sha, "market_readback_completed_at": readback,
+                "observations": observations,
+                "scope": "COMPACT_BASELINE_ORDER; LATEST_READS_SEPARATE_FROM_ISSUE; QUOTE_AND_SERVER_CLOCKS_NOT_INFERRED"}
+    return history_admission.retain_json(OUT, folder, document, compress=True)
 
 
 def past_week(season, week, stats):
@@ -645,7 +761,7 @@ def season_schedule(season):
     with ThreadPoolExecutor(6) as pool:
         for rows in pool.map(week_games, range(1, REGULAR_SEASON_WEEKS + 1)):
             games += rows
-    return sorted(games, key=lambda g: (g["w"], g["kickoff"], g["id"]))
+    return sorted(games, key=lambda g: (g["w"], _instant(g["kickoff"]), g["id"]))
 
 
 def depth_charts(espn_to_sleeper, by_name=None):
@@ -743,17 +859,22 @@ def run(refresh_all=False, *, history_admission_version=None):
         season=season,input_binding=history_descriptor["feature_input"] if history_descriptor else None)
 
     previous = {}
+    previous_sha = None
     prev_path = OUT / "week.json"
     if prev_path.exists():
-        old = json.loads(prev_path.read_text())
+        previous_raw = prev_path.read_bytes()
+        old = json.loads(previous_raw)
         if old.get("season") == season and old.get("week") == week:
             previous = old
-    now = iso(now_utc())
-    started = {g["id"] for g in games if g["state"] != "pre" or g["kickoff"] <= now}
-
+            previous_sha = hashlib.sha256(previous_raw).hexdigest()
+    if not previous and (ARCHIVE / f"{season}_w{week:02d}.json").exists():
+        raise ValueError("PRIOR_ISSUE_BOARD_REQUIRED")
+    observed_states = {}
     try:
         espn_ids = {}
-        book = books.week_lines(season, week, [g["id"] for g in games], players, espn_ids)
+        book = books.week_lines(season, week, [g["id"] for g in games], players, espn_ids,
+                                event_by_team={g[k]: g["id"] for g in games for k in ("home", "away")},
+                                observed_states=observed_states)
     except Exception as err:  # a DraftKings outage shouldn't stop the build; lines fall back to ours
         print("DraftKings lines unavailable:", err)
         book, espn_ids = {}, {}
@@ -764,23 +885,33 @@ def run(refresh_all=False, *, history_admission_version=None):
         print("Sleeper Picks lines unavailable:", err)
         picks_lines = {}
     print(f"Sleeper Picks lines for {len(picks_lines)} players")
-    # DraftKings game lines; a game that has started keeps the lines it had at kickoff if ESPN drops them
+    # A later observation is preserved, independently of whether it can be used.
+    read_odds = {}
     prev_odds = {g["id"]: g.get("odds") for g in previous.get("games", [])}
     with ThreadPoolExecutor(8) as pool:
         for g, odds in zip(games, pool.map(lambda g: books.game_odds(g["id"]), games)):
+            read_odds[g["id"]] = odds
             g["odds"] = odds or prev_odds.get(g["id"])
+            g["odds_origin"] = ("CURRENT_READ" if odds else "PREVIOUS_READ" if g["odds"] else "UNAVAILABLE")
+            if g["state"] == "pre" and observed_states.get(g["id"]) in ("in", "post"):
+                # The later scoreboard blocks issuance. It does not by itself
+                # supply a confirmed final, scores, or any player statistics.
+                g.update(state=observed_states[g["id"]], completed=False, detail=None)
+    market_readback = now_utc().isoformat()
+    league_average = league_points_per_team(season, week)
+    started = freeze_events(games, previous, now_utc())
 
     entries, picks = assemble(season, week, players, games, proj, history, ranks, weeks_played, previous, started, book, picks_lines, mx)
     entries += kdef_entries(season, kdef, games, proj, history, previous, started)
 
     # Our game projection (see gamemodel.py); a started game keeps the numbers it had at kickoff
     pos_team = {pid: (p["pos"], p["team"]) for pid, p in {**players, **kdef}.items()}
-    ours = gamemodel.finish(games, gamemodel.rollup(proj, pos_team), league_points_per_team(season, week))
+    ours = gamemodel.finish(games, gamemodel.rollup(proj, pos_team), league_average)
     prev_games = {g["id"]: g for g in previous.get("games", [])}
     for g in games:
         old = prev_games.get(g["id"], {})
-        if g["id"] in started and old.get("ours"):
-            g["ours"], g["ours_late"] = old["ours"], old.get("ours_late", False)
+        if g["id"] in started and old:
+            g["ours"], g["ours_late"] = deepcopy(old.get("ours")), old.get("ours_late", False)
         else:
             g["ours"] = ours.get(g["id"])
             g["ours_late"] = g["id"] in started
@@ -796,7 +927,7 @@ def run(refresh_all=False, *, history_admission_version=None):
             e.pop("inj_report", None)
     print(f"ESPN injury notes for {len(reports)} players")
     # this season's injury timeline, recorded build by build (newest last)
-    timeline = news.update_timeline(CACHE / "injury_timeline.json", entries, reports, now)
+    timeline = news.update_timeline(CACHE / "injury_timeline.json", entries, reports, iso(now_utc()))
     for e in entries:
         if len(timeline.get(e["id"], [])) > 0 and (e.get("injury") or e.get("inj_report") or len(timeline[e["id"]]) > 1):
             e["inj_timeline"] = timeline[e["id"]]
@@ -805,15 +936,19 @@ def run(refresh_all=False, *, history_admission_version=None):
     for e in entries:
         # ESPN's id lets the page match DraftKings' live lines to the player
         espn = espn_ids.get(e["id"]) or players.get(e["id"], {}).get("espn_id")
-        if espn:
+        if espn and e["game_id"] not in started:
             e["espn_id"] = str(espn)
         actual = this_week_stats.get(e["id"])
+        if actual and (actual.get("team") != e["team"] or actual.get("opp") != e["opp"]):
+            actual = None
         e["actual"] = {"stats": actual["stats"], "ppr": scoring.fantasy_points(actual["stats"], e["pos"]),
                        "half": scoring.fantasy_points(actual["stats"], e["pos"], half=True)} if actual and played(actual) else None
 
-    # Keep the earlier second-resolution clock for started-game freezing. This
-    # version's real issuance follows its microsecond feature cutoff and work.
-    if history_descriptor:now=now_utc().isoformat()
+    generated = now_utc()
+    now = generated.isoformat() if history_descriptor else iso(generated)
+    for g in games:
+        if g["issue_state"] == "NEW_PREGAME":
+            g["issue_generated_at"] = now
     data = {
         "generated_at": now,
         "season": season,
@@ -833,18 +968,26 @@ def run(refresh_all=False, *, history_admission_version=None):
         history_descriptor["factor_bundle"] = history_admission.retain_json(ROOT,
             "data/history-admission-v1/runs",mx.explanation_bundle(),compress=True)
         data["history_admission"] = history_descriptor
+    validate_issue_window(data, now_utc())
+    model = "sleeper-matchup-classic-verified-history-v3" if history_descriptor else None
+    archive = archive_of(season, week, entries, picks, now, games, model=model)
+    observations = {"dk_game": read_odds, "dk_player": book, "sleeper_player": picks_lines}
+    binding = retain_edition(archive, previous, previous_sha, observations, market_readback)
+    data["issued_edition"] = archive["issued_edition"] = binding
     dump(OUT / "week.json", data)
     dump(OUT / "future.json", future_weeks(season, week, entries, {**players, **kdef}, FREE_AGENTS))
     # The page polls this small file to tell when a new build is out
     dump(OUT / "meta.json", {"generated_at": now, "season": season, "week": week})
-    dump(ARCHIVE / f"{season}_w{week:02d}.json", archive_of(season, week, entries, picks, now, games))
+    dump(ARCHIVE / f"{season}_w{week:02d}.json", archive)
 
     # The whole season's schedule and every team's depth chart, for future weeks, team pages and game previews
+    schedule = []
     try:
         espn_to_sleeper = {str(p["espn_id"]): pid for pid, p in EVERYONE.items() if p.get("espn_id")}
         by_name = {(books.norm_name(p["name"]), p["team"]): pid for pid, p in EVERYONE.items() if p.get("team")}
+        schedule = season_schedule(season)
         dump(OUT / "teams.json", {"season": season, "week": week, "generated_at": now,
-                                  "schedule": season_schedule(season), "teams": depth_charts(espn_to_sleeper, by_name)})
+                                  "schedule": schedule, "teams": depth_charts(espn_to_sleeper, by_name)})
     except Exception as err:   # ESPN being down shouldn't stop the build; the page keeps the last file
         print("Schedule and depth charts unavailable:", err)
     # Finished weeks for the week picker; older ones are final, so they're only built once
@@ -862,6 +1005,15 @@ def run(refresh_all=False, *, history_admission_version=None):
     record = grade.grade_all(ARCHIVE, stats_for, current=(season, week), final_games={g["id"] for g in games if confirmed_final(g)},
                              scores_for=scores_for)
     dump(OUT / "track_record.json", record)
+    # This writes into the isolated owned staging tree. A transition during
+    # enrichment or grading must fail the staged run before installation.
+    scheduled = {g["id"]: g for g in schedule if g["w"] == week}
+    for g in games:
+        other = scheduled.get(g["id"])
+        if other and g["issue_state"] == "NEW_PREGAME" and (
+                game_started(other, now_utc()) or _instant(other["kickoff"]) != _instant(g["kickoff"])):
+            raise ValueError("ISSUE_SCHEDULE_CHANGED: " + g["id"])
+    validate_issue_window(data, now_utc())
     print(f"{len(entries)} players, {len(games)} games, {len(picks['over'])} top overs, {len(picks['under'])} top unders")
     return data
 
