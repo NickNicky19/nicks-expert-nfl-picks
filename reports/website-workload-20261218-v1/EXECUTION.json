@@ -1,0 +1,62 @@
+{
+  "id": "WEBSITE-WORKLOAD-20261218-v1",
+  "protocol": "c420b0ad32c130142589e904ff8809ac3faf49a6",
+  "pregrade": "eeef2985b8ee52455e4757248555be1adf63e874",
+  "github_http_date": "2026-12-18T00:06:19Z",
+  "verified_bytes": 119210,
+  "ordered_private_grades": "f7a36e6b31c7026ae4b7caef0bd48e8258d560f445d65af72a833be51aa1f6a0",
+  "attempts": [
+    {
+      "group": "w18-test",
+      "wall": 0.8409632110005987,
+      "cpu": 0.868246,
+      "peak_child_KiB": 82912,
+      "exit": 0
+    },
+    {
+      "group": "w18-pre",
+      "wall": 2.369376552999711,
+      "cpu": 2.440485,
+      "peak_child_KiB": 123800,
+      "exit": 0
+    },
+    {
+      "group": "w18-score",
+      "wall": 5.097326819000045,
+      "cpu": 5.092598000000001,
+      "peak_child_KiB": 86248,
+      "exit": 0
+    },
+    {
+      "group": "w18-gradecheck",
+      "wall": 2.4301595050001197,
+      "cpu": 2.579221,
+      "peak_child_KiB": 131544,
+      "exit": 0
+    },
+    {
+      "group": "w18-parity",
+      "wall": 0.5189207700004772,
+      "cpu": 0.518344,
+      "peak_child_KiB": 70796,
+      "exit": 0
+    },
+    {
+      "group": "w18-tables",
+      "wall": 0.1447121999999581,
+      "cpu": 0.144349,
+      "peak_child_KiB": 19064,
+      "exit": 0
+    }
+  ],
+  "child_cpu_s": 11.643243,
+  "elapsed_s": 11.40145905800091,
+  "max_child_KiB": 131544,
+  "checks": [
+    "Four forecast unit tests and exact original list prefix parity",
+    "13 aggregate views, 5154 slots, private outcomes and replacement check passed",
+    "W15 pending refused, W14 published control reopened at 42ec4e04dc96ed9aec63ee480c4f1bb3b079c148 grade 2acb1aef41ea118250393f44261bbe853c06fb0df86379799773be8f358b0bc1"
+  ],
+  "read_only_agent": "opportunity_qa checked O1, same-team support, 10 board hashes, 6346 player snapshots / 33306 history entries for duplicates and time, W15 eligibility and ROLE Under ordering. No private grades or external requests. Approximate additional 3.46 s wall and 3.60 s CPU, excluding minor reads. Not B review.",
+  "limit": "Only listed commands metered. Excludes inspection, formatting, reporting, publication and connector overhead. No external football collection or paid resources. No production effects."
+}
