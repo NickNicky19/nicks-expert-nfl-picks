@@ -857,7 +857,15 @@ async function load() {
   updateSub();
 }
 
-// Two clocks: live data (every 15 to 30 seconds) and the last rebuild of lines and projections (daily schedule)
+// Snapshot clocks are independent of the live scoreboard and venue quote time.
+function snapshotAge(iso, now) {
+  if (typeof iso !== "string" || !/(?:Z|[+-]\d\d:\d\d)$/.test(iso)) return "unknown";
+  const elapsed = now - Date.parse(iso);
+  if (!Number.isFinite(elapsed) || elapsed < 0) return "unknown";
+  const minutes = Math.floor(elapsed / 60000);
+  return minutes < 60 ? minutes + "m" : Math.floor(minutes / 60) + "h " + minutes % 60 + "m";
+}
+
 function updateSub() {
   const t = (d, sec) => d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", ...(sec ? { second: "2-digit" } : {}) });
   const built = new Date(S.data.generated_at);
@@ -867,8 +875,17 @@ function updateSub() {
     + ` \u00b7 <span title="Last build time; individual quote freshness is not verified">build ${day}${t(built)}</span>`;
   const health = $("#build-health");
   if (health && globalThis.NflReliability) {
-    const status = NflReliability.buildStatus(S.data.generated_at);
-    health.textContent = status.text;
+    const now = Date.now();
+    const status = NflReliability.buildStatus(S.data.generated_at, now);
+    const label = status.state === "stale" ? "STALE BUILD" : "Build age";
+    health.textContent = [
+      label + " " + snapshotAge(S.data.generated_at, now),
+      "Model input age " + snapshotAge(S.data.history_admission?.forecast_cutoff_utc, now),
+      "Quote age unknown",
+      "Outcome collection age " + snapshotAge(S.track?.outcomes_collected_at, now),
+      "Time since final whistle unknown",
+    ].join(" · ") + (status.state === "unknown" ? ". Build freshness unknown. Do not treat these rows as current offers." : "")
+      + ". Projection gaps are not win probabilities or expected value.";
     health.dataset.state = status.state;
   }
 }
@@ -3162,19 +3179,35 @@ function renderRecord() {
   const stat = (k, tally, d) => `<div class="card stat"><div class="k">${k}</div><div class="v">${pctText(tally)}</div><div class="d">${d}</div></div>`;
   const cats = Object.entries(c.leans.by_category);
   const extras = (tally) => globalThis.NflReliability?.tallyDetails(tally) || "";
+  const coverage = (record) => {
+    const lines = [["Top Overs", record.top_over], ["Top Unders", record.top_under], ["Leans", record.leans]]
+      .filter(([, tally]) => Number.isSafeInteger(tally.issued))
+      .map(([label, tally]) => {
+        const counts = [
+          ["issued", "issued"], ["n_decided", "decided"], ["pending_game", "pending game"],
+          ["missing_outcome", "missing outcome"], ["push", "push"], ["dnp", "DNP"],
+          ["void", "verified void"], ["unfilled", "unfilled"],
+        ].filter(([key]) => Number.isSafeInteger(tally[key]))
+          .map(([key, title]) => tally[key] + " " + title);
+        return `<div><b>${label}</b> · ${counts.join(" · ")}</div>`;
+      });
+    return lines.length ? `<div class="note">${lines.join("")}</div>` : "";
+  };
   const weeks = t.weeks.map((w) => {
-    const picks = [...w.top_over.picks, ...w.top_under.picks];
+    const picks = [w.top_over, w.top_under].flatMap(side => [...side.picks, ...(side.pending_picks || [])].sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0)));
     return `<details class="card week" ${w === t.weeks[0] ? "open" : ""}>
-      <summary>${w.season} Week ${w.week} ${w.complete ? "" : `<span class="res live">IN PROGRESS</span>`}
+      <summary>${w.season} Week ${w.week} ${w.complete ? "" : `<span class="res live">${w.games_complete ? "MISSING OUTCOMES" : "IN PROGRESS"}</span>`}
         <span class="muted" style="font-weight:500"> · Overs ${w.top_over.hit}-${w.top_over.miss} · Unders ${w.top_under.hit}-${w.top_under.miss} · Leans ${w.leans.hit}-${w.leans.miss}</span></summary>
-      ${picks.length ? `<div class="glist">${picks.map((x) => `<div class="g"><span>${esc(x.name)} ${x.direction === "over" ? "o" : "u"}${x.line} ${SHORT[x.key]}</span><span><span class="num">${x.actual ?? "-"}</span> <span class="res ${x.result}">${x.result.toUpperCase()}</span></span></div>`).join("")}</div>` : `<p class="note">No picks graded yet this week (they're graded when each game goes final).</p>`}
-      <p class="note">${esc([extras(w.top_over), extras(w.top_under)].filter(Boolean).join(" · "))}</p>
+      ${coverage(w)}
+      ${picks.length ? `<div class="glist">${picks.map((x) => `<div class="g"><span>${esc(x.name)} ${x.direction === "over" ? "o" : "u"}${x.line} ${SHORT[x.key]}</span><span><span class="num">${x.actual ?? "-"}</span> <span class="res ${x.result}">${x.result === "pending_game" ? "PENDING" : esc(x.result.toUpperCase())}</span></span></div>`).join("")}</div>` : `<p class="note">No picks graded yet this week (they're graded when each game goes final).</p>`}
+      ${Number.isSafeInteger(w.top_over.issued) ? "" : `<p class="note">${esc([extras(w.top_over), extras(w.top_under)].filter(Boolean).join(" · "))}</p>`}
       ${picks.length && t.grading_version ? `<details><summary>Projection used for each saved selection</summary><div class="glist">${picks.map((x) => `<div class="g"><span>${esc(x.name)} · ${esc(SHORT[x.key])}</span><span>Raw ${fmt(x.proj, 2)} · Adjusted ${fmt(x.adj, 2)}</span></div>`).join("")}</div></details>` : ""}
       ${w.ppr.n ? `<p class="note">PPR projection error: Sleeper ${w.ppr.proj_mae} pts per player, ours (matchup-adjusted) ${w.ppr.average_mae} (${w.ppr.n} players).</p>` : ""}
     </details>`;
   }).join("");
   const nothing = graded(c.top_over) + graded(c.top_under) + graded(c.leans) === 0;
   $("#main").innerHTML = `${displayed}
+    ${t.selection_accounting_version === "issued-selection-accounting-v1" ? '<p class="note">Statistical grades include separately verified final statistics and explicit nonparticipation where available. DNP does not establish a sportsbook void. Rankings and offers remain as saved.</p>' : ""}
     <h2>Earlier recorded forecasts <small>${c.weeks} week${c.weeks === 1 ? "" : "s"}</small></h2><p class="note">Earlier saved forecasts are graded under their recorded statistical contract, with original issued reports preserved. This section grades archived list membership, which may differ from the typed list displayed in Props. Historical attribution comes from each saved record; missing model or policy identities remain unknown. These totals are not the performance record of the current baseline or newly selected methods.</p>
     <p class="note">${t.grading_version ? `Statistical grading ${esc(t.grading_version)}: unresolved data and pushes are excluded from hit-rate denominators. Historical regrading is not new prospective evidence.` : "Legacy grading snapshot: these totals have not yet been rebuilt by the upgraded grader."} ${t.grading_version === "statistical-presence-strict-v5-20261106" ? "Unknown or absent required statistics remain unresolved. Older compacted source rows cannot prove whether an omitted value was zero or missing. Prior published reports and forecasts are preserved; a grading correction is not a forecasting improvement." : ""} ${t.grading_version === "statistical-presence-verified-int-v6-20261112" ? 'Interception outcomes for 2026 Weeks 5–9 use independently checked final passing box scores, including explicitly reported zeros. The original selections are unchanged; this is an outcome/denominator correction, not a forecasting improvement. <a href="data/verified-int-v1/index.json" target="_blank" rel="noopener">Case ledger and source versions</a>. Earlier grades remain preserved.' : ""} ${t.grading_version === "statistical-presence-verified-int-v7-20261112" ? 'Interception outcomes for 2026 Weeks 4–9 use independently checked final passing box scores and explicit zeros. Week 4 adds two losses; the Week 5–9 record remains 47–39/86. These are stored leans, with coverage reported separately, not full-board or prospective accuracy. Original selections and earlier grades are preserved; this corrects measurement, not forecasting. <a href="data/verified-int-v1/index-v2.json" target="_blank" rel="noopener">Versioned case ledger</a> · <a href="data/verified-int-v1/README.md" target="_blank" rel="noopener">Evidence and coverage</a>.' : ""} This is not a sportsbook-settled profit record.</p>
     <p class="note">Historical picks and results from before this edition was created came from <a href="https://github.com/joshuam0y/joshua-moy-expert-nfl-picks" target="_blank" rel="noopener">Joshua Moy's original project</a>. The forecasting code is retained as the original benchmark; statistical grading is versioned separately. Inherited historical picks are not new prospective forecasts from this edition.</p>
@@ -3183,9 +3216,10 @@ function renderRecord() {
       ${stat("Top Overs", c.top_over, `${c.top_over.hit}-${c.top_over.miss}${c.top_over.dnp ? `, ${c.top_over.dnp} DNP` : ""}`)}
       ${stat("Top Unders", c.top_under, `${c.top_under.hit}-${c.top_under.miss}${c.top_under.dnp ? `, ${c.top_under.dnp} DNP` : ""}`)}
       ${stat("Every lean", c.leans, `${c.leans.hit}-${c.leans.miss}, all categories`)}
-      <div class="card stat"><div class="k">PPR projection error</div><div class="v">${c.ppr.proj_mae ?? "-"}</div><div class="d">${c.ppr.n ? `pts per player for Sleeper, ${c.ppr.average_mae} for ours (${c.ppr.n} players)` : "graded once games go final"}</div></div>
+      <div class="card stat"><div class="k">PPR projection error</div><div class="v">${c.ppr.proj_mae ?? "-"}</div><div class="d">${c.ppr.n ? `pts per player for Sleeper, ${c.ppr.average_mae} for ours (${c.ppr.n} players)` : "0 eligible player-games"}</div></div>
     </div>
-    <p class="note">Other lean outcomes: ${esc(extras(c.leans) || "none recorded")}</p>
+    ${coverage(c) || `<p class="note">Other lean outcomes: ${esc(extras(c.leans) || "none recorded")}</p>`}
+    <p class="note">PPR error requires a confirmed appearance, both saved point forecasts and every Sleeper scoring component, including two-point conversions, special teams, fumble return touchdowns and defensive fumble recoveries. Missing fields remain unknown. Exact chart scoring (nick-chart-ppr-v1) is unsupported here.</p>
     ${c.by_venue ? `<h2>Statistical results by line source</h2><div class="glist">${Object.entries(c.by_venue).map(([key, tally]) => `<div class="g"><span>${esc(LINE_FROM[key] || key)}</span><span>${tally.hit}-${tally.miss} · ${pctText(tally)} · ${esc(extras(tally))}</span></div>`).join("")}</div>` : ""}
     ${cats.length ? `<h2>Leans by category</h2><div class="glist">${cats.map(([k, v]) => `<div class="g"><span>${S.data.categories[k].label}</span><span class="num">${v.hit}-${v.miss} · ${pctText(v)} · ${graded(v)} decided${extras(v) ? ` · ${esc(extras(v))}` : ""}</span></div>`).join("")}</div>` : ""}
     ${c.games ? `<h2>Game leans vs DraftKings</h2><div class="stats">
@@ -3211,7 +3245,7 @@ function renderAbout() {
   $("#main").innerHTML = `<div class="about">
     <h2>Reliability foundation · Phase 1</h2>
     <div class="card note"><p><b>Correctness repairs do not establish better forecasting accuracy.</b> The baseline uses Sleeper projections and classic matchup arithmetic, with its actual source and presence-handling version identified below. Original benchmark code, forecasts and reports remain preserved separately. Statistical grading, publication and capture have their own versions; these checks establish neither greater predictive accuracy nor profitability.</p>
-    <p>Top picks are projection-gap rankings, not calibrated win probabilities or positive-EV recommendations. DraftKings player-prop prices are not captured. A recent build does not verify the age of each quote.</p>
+    <p>Top Picks rank scaled projection gaps. A gap does not indicate a win probability or expected return. Some lines lack one or both prices. A recent build does not verify the age or availability of each quote.</p>
     <p>After installation, the update workflow saves append-only pregame capture receipts with both raw and adjusted projections, input and code hashes, and the local observation time. These are not verified execution receipts. Replay tests are stored separately and never called prospective results.</p>
     <p>Recovery preserves the original code and retains subsequent evidence. <a href="recovery.html">How to restore the original</a>.</p></div>
     <h2 id="features">What's here</h2>
@@ -3251,7 +3285,7 @@ function renderAbout() {
     <p>Every player's game log continues past this week with Sleeper's projection for each remaining game (and his bye), scored in whatever scoring you've picked. In Sleeper scoring the totals are Sleeper's own, so they match the app exactly. The Fantasy tab has a rest-of-season ranking.</p>
     <p>The Trade tab values each player by his rest-of-season points above <b>replacement level</b>: the best player at his position you could likely pick up once every team has filled its starters and bench (12 teams with QB, 2 RB, 2 WR, TE, FLEX, K, DEF and 6 bench spots, unless you've picked one of your Sleeper leagues, which uses its size and lineup). That's why a quarterback's big point total doesn't automatically beat a running back's.</p>
     <h2>Fantasy points</h2>
-    <p>QB, RB, WR and TE use Sleeper's standard scoring, in PPR or half PPR (the switch at the top changes every number on the site). Our totals match Sleeper's own on about 6,000 player-weeks from 2025 and 2026, both settings, re-checked every update.</p>
+    <p>QB, RB, WR and TE use the selected fantasy scoring settings. The saved Track Record uses its original Sleeper PPR contract. An incomplete scoring line cannot support a final PPR error. Exact nick-chart-ppr-v1 evaluation requires its own verified components. The current build health check covers structure. Exact legacy numerical parity is unverified.</p>
     <table class="ptable">${scoreRows.map(([k, v]) => `<tr><td>${k}</td><td class="num">${v > 0 ? "+" : ""}${v}</td></tr>`).join("")}<tr><td>Reception (half PPR)</td><td class="num">+0.5</td></tr></table>
     <p>Kickers and team defenses use <b>ESPN's standard scoring</b>: field goals 3 (under 40 yards), 4 (40-49), 5 (50-59), 6 (60+), -1 per miss, 1 per extra point; defenses get 1 per sack, 2 per interception, fumble recovery, safety or blocked kick, 6 per touchdown, plus points-allowed and yards-allowed tiers. Every kicker and defense matches ESPN's own totals each week we've checked.</p>
     <h2>Live</h2>
@@ -3319,22 +3353,32 @@ function renderPastProps(g, teams) {
   const st = gs(g.id);
   const rows = pastRows(g).filter((r) => r.lines && (!st.team || r.team === st.team) && posMatch(r.pos, st.pos))
     .sort((a, b) => fantasyPts(b.st, b.pos) - fantasyPts(a.st, a.pos));
-  let over = 0, under = 0;
+  const counts = { over: 0, under: 0, push: 0, unresolved: 0 };
+  const labels = { over: "Over", under: "Under", push: "Push", unresolved: "Unresolved" };
   const body = rows.map((r) => {
     const cells = Object.entries(r.lines).filter(([k]) => S.data.categories[k]).map(([k, line]) => {
-      const v = statValue(k, r.st);
-      const res = v > line ? "over" : v < line ? "under" : "push";
-      if (res === "over") over++; else if (res === "under") under++;
-      return `<div class="pp-line ${res}"><span>${esc(S.data.categories[k].label)}</span><b class="num">${fmtStat(k, v)}</b><span class="muted">line ${line}</span><span class="pp-res">${res === "push" ? "Push" : res === "over" ? "Over" : "Under"}</span></div>`;
+      // Only reported components can settle a historical statistical comparison.
+      // propValue also rejects missing components in legacy compacted rows.
+      const components = k === "rush_rec_yd" ? ["rush_yd", "rec_yd"] : k === "anytime_td" ? ["rush_td", "rec_td"] : [k];
+      const presence = r.st?._presence;
+      const raw = (!Object.hasOwn(r.st || {}, "_presence") || presence?.kind === "actual"
+        && (presence.invalid_fields === undefined || Array.isArray(presence.invalid_fields)))
+        && components.every(key => Number.isSafeInteger(r.st?.[key]) && !presence?.invalid_fields?.includes(key))
+        ? propValue(r.st, k) : null;
+      const v = Number.isSafeInteger(raw) ? raw : null;
+      const res = v === null || !Number.isFinite(line) ? "unresolved"
+        : v > line ? "over" : v < line ? "under" : "push";
+      counts[res]++;
+      return `<div class="pp-line ${res}"><span>${esc(S.data.categories[k].label)}</span><b class="num">${fmtStat(k, v)}</b><span class="muted">line ${Number.isFinite(line) ? line : "-"}</span><span class="pp-res">${labels[res]}</span></div>`;
     }).join("");
     return `<div class="card pp-card ${isMine(r.id) ? "is-mine" : ""}" ${S.byId[r.id] ? `data-open="${r.id}"` : ""}>
       <div class="pp-who"><span class="pos ${r.pos}">${r.pos}</span> <b>${esc(r.name)}</b> <span class="muted">${r.team}</span>${S.byId[r.id] ? mineTag(r) : ""}<span class="num pp-pts">${fmtPts(fantasyPts(r.st, r.pos))} pts</span></div>
       <div class="pp-lines">${cells}</div></div>`;
   }).join("");
   return `<div class="gtool">${teamSeg(teams, st.team)}${seg("data-gpos", st.pos, withFlex(["ALL", "QB", "RB", "WR", "TE"]).map((x) => [x, x === "ALL" ? "All" : x]), "Position")}</div>
-    ${rows.length ? `<div class="gcount">${rows.length} players \u00b7 overs hit ${over}, unders hit ${under}</div>` : ""}
+    ${rows.length ? `<div class="gcount">${rows.length} players \u00b7 overs hit ${counts.over}, unders hit ${counts.under}, pushes ${counts.push}, unresolved ${counts.unresolved}</div>` : ""}
     <div class="pp-list">${body || `<div class="empty">No DraftKings player lines for this game.</div>`}</div>
-    <p class="note">DraftKings' closing lines (via ESPN) against what each player actually did. Points in ${esc(scoringName())}.</p>`;
+    <p class="note">DraftKings closing lines via ESPN. Missing or invalid stats stay unresolved. Track Record uses separately saved selections. Points in ${esc(scoringName())}.</p>`;
 }
 
 // A finished game's fantasy points, scored with the current settings

@@ -136,7 +136,7 @@ jobs:
           PY
       - name: Prepare isolated provisional overlay (default R0)
         id: overlay
-        run: python tools/weekly_adaptive_overlay.py --root . --website-source-sha "$(git rev-parse HEAD)" --feed-policy config/weekly-derived-selected-policy-v19.json --feed-policy-sha256 d075005aa5e0d4b7eea4bebe0242485166c9952ebc987671f1601d53200cb7c1
+        run: python tools/weekly_adaptive_overlay.py --root . --website-source-sha "$(git rev-parse HEAD)" --feed-policy config/weekly-derived-selected-policy-v20.json --feed-policy-sha256 7169fb54d31b5047adbf764d5c4586748817646c6001b62d8b35c98609fb7b92
       - name: Prepare independently typed MAE point display
         id: mae-display
         run: python tools/weekly_mae_display_v2.py --root . --website-source-sha "$(git rev-parse HEAD)" --policy config/weekly-mae-display-source-policy-v2.json --policy-sha256 aa5ceb748273e421cf61ad3d9d257df24fd468275344c503b157d1b46c5e616c
@@ -152,6 +152,7 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git fetch origin main
           test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" || { echo "Main changed during build; refusing to merge generated evidence. Re-run on new main."; exit 1; }
+          python tools/publication_guard_v1.py bind-edition
           git add output/data data/cache
           if [ -d data/weekly-adaptive-audit ]; then git add data/weekly-adaptive-audit; fi
           if [ -d data/weekly-mae-display-audit ]; then git add data/weekly-mae-display-audit; fi
@@ -160,6 +161,7 @@ jobs:
           done
           if ! git diff --cached --quiet; then
             git commit -m "Scheduled update (${{ steps.mode.outputs.mode }})"
+            python tools/publication_guard_v1.py verify-edition
             git push origin HEAD:main
           fi
       - name: Read back the immutable weekly reference from the published revision

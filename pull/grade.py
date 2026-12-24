@@ -13,7 +13,7 @@ import math
 import statistics
 from collections import Counter
 from functools import lru_cache
-from datetime import datetime
+from datetime import datetime, timezone
 import gzip
 import io
 import re
@@ -299,44 +299,152 @@ def _prop_result(prop, direction, entry, verified_value=None):
     return value, result(direction, value, prop.get("line"))
 
 
-def grade_week(archive, stats, final_games, verified_int=None):
+ACCOUNTING_VERSION = "issued-selection-accounting-v1"
+ADJUDICATION_VERSION = "dec14-statistical-adjudication-v1"
+ADJUDICATION_SHA256 = "ca02aeadd2655abc7af78bc66ef647989f69b60b5c06cf65cf3a124c9257a7b9"
+
+
+@lru_cache(maxsize=1)
+def supplemental_outcomes():
+    """Frozen final statistical findings only. No roster, cache or feature writes."""
+    path = Path(__file__).with_name("dec14_adjudication_v1.json")
+    raw = path.read_bytes()
+    if path.is_symlink() or hashlib.sha256(raw).hexdigest() != ADJUDICATION_SHA256:
+        raise ValueError("ADJUDICATION_BINDING")
+    ledger = json.loads(raw)
+    if (ledger["revision"] != ADJUDICATION_VERSION or ledger["purpose"] != "STATISTICAL_GRADING_ONLY"
+            or ledger["source_head"] != "c7708345b171184cc67788d40654d5c0f97aef48"):
+        raise ValueError("ADJUDICATION_VERSION")
+    cases = {}
+    for item in ledger["cases"]:
+        key = tuple(item[k] for k in ("season", "week", "game_id", "player_id", "category"))
+        if (key in cases or item["final"] is not True or item["season"] != 2026
+                or not 4 <= item["week"] <= 14 or item["state"] not in ("known", "dnp")
+                or not item["source"] or not re.fullmatch("[0-9a-f]{64}", item["trace_sha256"])):
+            raise ValueError("ADJUDICATION_CASE")
+        trace = ledger["traces"][item["trace_sha256"]]
+        raw_trace = json.dumps(trace, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+        if (hashlib.sha256(raw_trace).hexdigest() != item["trace_sha256"]
+                or any(trace[k] != item[k] for k in ("player_id", "game_id", "category", "source"))
+                or trace["source_sha256"] != ledger["sources"][item["source"]]["sha256"]
+                or item["revision"] != ADJUDICATION_VERSION
+                or not trace["event"].startswith(f"2026_{item['week']:02d}_")):
+            raise ValueError("ADJUDICATION_TRACE")
+        if item["state"] == "known":
+            _number(item["actual"])
+            evidence = trace["evidence"]
+            actual = (scoring.anytime_td_event(evidence)["value"] if item["category"] == "anytime_td"
+                      else scoring.stat_value(item["category"], evidence))
+            if item["participation"] != "played" or actual != item["actual"]:
+                raise ValueError("ADJUDICATION_STATISTIC")
+        elif (item["actual"] is not None or item["participation"] != "dnp"
+              or trace["evidence"] != {"didNotPlay": True, "period": 0}):
+            raise ValueError("DNP_WITHOUT_EXPLICIT_EVENT_EVIDENCE")
+        cases[key] = item
+    return cases
+
+
+def account(counts, pending=0, capacity=None, void=0):
+    """Partition issued slots. DNP never asserts a venue void."""
+    issued = sum(counts[k] for k in RESULTS) + pending + void
+    if capacity is None:
+        capacity = issued
+    if issued > capacity:
+        raise ValueError("ISSUED_EXCEEDS_CAPACITY")
+    return dict(counts, requested=capacity, issued=issued, pending_game=pending,
+                missing_outcome=counts["unresolved"], void=void, unfilled=capacity-issued)
+
+
+def issued_tally(results):
+    rows = list(results)
+    return account(tally(x for x in rows if x != "pending_game"), rows.count("pending_game"))
+
+
+def aggregate_slots(tallies):
+    rows = list(tallies)
+    counts = combine_tallies(rows)
+    pending = sum(r.get("pending_game", 0) for r in rows)
+    void = sum(r.get("void", 0) for r in rows)
+    return account(counts, pending, sum(counts[k] for k in RESULTS) + pending + void
+                   + sum(r.get("unfilled", 0) for r in rows), void)
+
+
+def grade_week(archive, stats, final_games, verified_int=None, *, supplements=None):
     """None explicitly means all final; a set means only those confirmed final."""
-    players = {p["id"]: p for p in archive["players"]}
+    players = {(p["game_id"], p["id"]): p for p in archive["players"]}
+    if len(players) != len(archive["players"]):
+        raise ValueError("DUPLICATE_ARCHIVED_PLAYER_GAME")
     done = lambda gid: final_games is None or gid in final_games
-    out = {"season": archive["season"], "week": archive["week"], "grading_version": GRADING_VERSION}
+    out = {"season": archive["season"], "week": archive["week"], "grading_version": GRADING_VERSION,
+           "selection_accounting_version": ACCOUNTING_VERSION}
     verified_int = verified_int or {}
-    actual_for = lambda who, prop: verified_int.get((who["game_id"], who["id"])) if prop["key"] == "pass_int" else None
+    supplements = supplements or {}
+    applied, conflicts = set(), set()
+
+    def adjudicate(who, prop, side, entry):
+        gid, pid = who["game_id"], who["id"]
+        bound_int = verified_int.get((gid, pid)) if prop["key"] == "pass_int" else None
+        value, outcome = _prop_result(prop, side, entry, bound_int)
+        key = (archive["season"], archive["week"], gid, pid, prop["key"])
+        fact = supplements.get(key)
+        if not fact:
+            return value, outcome
+        # Do not rely on an invalid native identity or an inferred zero. The
+        # supplement must bind to the original event even when stats are absent.
+        if ((stats.get(pid) and entry is None) or fact["team"] != who.get("team") or fact["position"] != who.get("pos")
+                or _bound_stats(archive, who, {}) is None):
+            conflicts.add(key)
+            return value, outcome
+        dnp = fact["state"] == "dnp"
+        status = participation(entry)
+        stats_fields = (entry or {}).get("stats") or {}
+        conflicting_dnp = (status == "played" or set(stats_fields) - {"_presence", "tm_off_snp"}
+                           or ((entry or {}).get("participation_status") and status != "dnp"))
+        if ((dnp and conflicting_dnp) or (not dnp and status != "played")
+                or (value is not None and value != fact["actual"])):
+            conflicts.add(key)
+            return value, outcome
+        if outcome != "unresolved":
+            return value, outcome
+        applied.add(key)
+        return (None, "dnp") if dnp else (fact["actual"], result(side, fact["actual"], prop["line"]))
+
     for side in ("over", "under"):
-        graded = []
-        for p in archive["picks"].get(side, []):
-            who = players.get(p["player_id"])
-            if not who or who.get("late") or not done(p["game_id"]):
-                continue
-            if p.get("line_from") not in ("dk", "sleeper"):
-                continue
-            value, outcome = _prop_result(p, side, _bound_stats(archive, who, stats.get(p["player_id"]), game_id=p["game_id"]), actual_for(who, p))
-            graded.append({
-                "player_id": p["player_id"], "game_id": p["game_id"], "name": who.get("name", p["player_id"]),
+        graded, pending = [], []
+        for rank, p in enumerate(archive["picks"].get(side, []), 1):
+            who = players.get((p["game_id"], p["player_id"]))
+            if not done(p["game_id"]):
+                value, outcome = None, "pending_game"
+            elif not who or who.get("late") or p.get("line_from") not in ("dk", "sleeper"):
+                value, outcome = None, "unresolved"
+            else:
+                entry = _bound_stats(archive, who, stats.get(p["player_id"]), game_id=p["game_id"])
+                value, outcome = adjudicate(who, p, side, entry)
+            (pending if outcome == "pending_game" else graded).append({
+                "rank": rank, "player_id": p["player_id"], "game_id": p["game_id"],
+                "name": (who or {}).get("name", p["player_id"]),
                 "key": p["key"], "line": p["line"], "line_from": p.get("line_from"),
                 "proj": p.get("proj"), "adj": p.get("adj"),
                 "decision_projection": p.get("adj"), "direction": side,
                 "actual": value, "result": outcome,
                 "settlement_status": "STATISTICAL_ONLY_NOT_VENUE_VERIFIED",
             })
-        out[f"top_{side}"] = {**tally(g["result"] for g in graded), "picks": graded}
+        counts = account(tally(g["result"] for g in graded), len(pending), 12)
+        out[f"top_{side}"] = dict(counts, picks=graded, pending_picks=pending)
 
     lean_results, by_cat, by_venue = [], {}, {}
     real_results = []
     ppr_errors, adjusted_errors, bias = [], [], []
     match = {"soft": [], "neutral": [], "tough": []}
     for p in archive["players"]:
-        if not done(p["game_id"]) or p.get("late"):
+        if p.get("late"):
             continue
-        entry = _bound_stats(archive, p, stats.get(p["id"]))
+        final = done(p["game_id"])
+        entry = _bound_stats(archive, p, stats.get(p["id"])) if final else None
         for prop in p["props"]:
             venue, side = prop.get("line_from"), prop.get("lean")
             if side and venue in ("dk", "sleeper") and prop["key"] != "anytime_td":
-                _, outcome = _prop_result(prop, side, entry, actual_for(p, prop))
+                outcome = adjudicate(p, prop, side, entry)[1] if final else "pending_game"
                 lean_results.append(outcome)
                 by_cat.setdefault(prop["key"], []).append(outcome)
                 by_venue.setdefault(venue, []).append(outcome)
@@ -354,10 +462,13 @@ def grade_week(archive, stats, final_games, verified_int=None):
             label = p.get("matchup")
             if label in match:
                 match[label].append(points - raw)
-    out["leans"] = {**tally(lean_results), "by_category": {k: tally(v) for k, v in sorted(by_cat.items())}}
-    out["by_venue"] = {k: tally(v) for k, v in sorted(by_venue.items())}
+    if supplements:
+        out["adjudication"] = dict(version=ADJUDICATION_VERSION, sha256=ADJUDICATION_SHA256,
+                                    applied=sorted(applied), conflicts=sorted(conflicts))
+    out["leans"] = {**issued_tally(lean_results), "by_category": {k: issued_tally(v) for k, v in sorted(by_cat.items())}}
+    out["by_venue"] = {k: issued_tally(v) for k, v in sorted(by_venue.items())}
     # Compatibility alias: historically this key included both real-line sources.
-    out["dk_leans"] = {side: tally(r for d, r in real_results if d == side) for side in ("over", "under")}
+    out["dk_leans"] = {side: issued_tally(r for d, r in real_results if d == side) for side in ("over", "under")}
     out["dk_leans_scope"] = "all_real_line_sources_use_by_venue_for_book_breakdown"
     n = len(ppr_errors)
     out["ppr"] = {
@@ -379,13 +490,13 @@ def grade_week(archive, stats, final_games, verified_int=None):
 def combine(weeks):
     total = {"weeks": len(weeks)}
     for side in ("over", "under"):
-        total[f"top_{side}"] = combine_tallies(w[f"top_{side}"] for w in weeks)
-    total["leans"] = combine_tallies(w["leans"] for w in weeks)
+        total[f"top_{side}"] = aggregate_slots(w[f"top_{side}"] for w in weeks)
+    total["leans"] = aggregate_slots(w["leans"] for w in weeks)
     cats = sorted({k for w in weeks for k in w["leans"]["by_category"]})
-    total["leans"]["by_category"] = {k: combine_tallies(w["leans"]["by_category"].get(k, {}) for w in weeks) for k in cats}
+    total["leans"]["by_category"] = {k: aggregate_slots(w["leans"]["by_category"].get(k, {}) for w in weeks) for k in cats}
     venues = sorted({k for w in weeks for k in w.get("by_venue", {})})
-    total["by_venue"] = {k: combine_tallies(w.get("by_venue", {}).get(k, {}) for w in weeks) for k in venues}
-    total["dk_leans"] = {s: combine_tallies(w.get("dk_leans", {}).get(s, {}) for w in weeks) for s in ("over", "under")}
+    total["by_venue"] = {k: aggregate_slots(w.get("by_venue", {}).get(k, {}) for w in weeks) for k in venues}
+    total["dk_leans"] = {s: aggregate_slots(w.get("dk_leans", {}).get(s, {}) for w in weeks) for s in ("over", "under")}
     total["games"] = {k: combine_tallies(w.get("games", {}).get(k, {}) for w in weeks) for k in ("spread", "total")}
     n = sum(w["ppr"]["n"] for w in weeks)
     def error_mean(key, fallback):
@@ -419,7 +530,10 @@ def grade_all(archive_dir, stats_for, current, final_games, scores_for=None):
             if digest not in registry:
                 raise ValueError("VERIFIED_INT_ARCHIVE_CHANGED")
             verified = registry[digest]
-        week = grade_week(archive, stats, finals, verified)
+        # Restrict the supplement to Website retained archives and confirmed finals.
+        facts = (supplemental_outcomes() if archive_dir.resolve() == canonical_archive.resolve()
+                 and archive["season"] == 2026 and 4 <= archive["week"] <= 14 else None)
+        week = grade_week(archive, stats, finals, verified, supplements=facts)
         if verified:
             week["verified_pass_int"] = {"outcome_version": INT_OUTCOME_VERSION, "player_games": len(verified), "index_sha256": INT_INDEX_SHA256}
         if scores_for:
@@ -427,6 +541,8 @@ def grade_all(archive_dir, stats_for, current, final_games, scores_for=None):
         weeks.append(week)
     weeks.sort(key=lambda w: (w["season"], w["week"]), reverse=True)
     return {"grading_version": GRADING_VERSION,
+            "selection_accounting_version": ACCOUNTING_VERSION,
+            "outcomes_collected_at": datetime.now(timezone.utc).isoformat(),
             "settlement_status": "STATISTICAL_ONLY_NOT_VENUE_VERIFIED",
             "provenance_note": "Historical regrades are not new prospective predictions.",
             "cumulative": combine(weeks), "weeks": weeks}
