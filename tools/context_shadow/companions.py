@@ -100,3 +100,22 @@ if __name__=="__main__":
                             str(args.out)], check=True, timeout=12)
         except (OSError, subprocess.SubprocessError) as exc:
             print("Reception SHADOW unavailable", type(exc).__name__, file=sys.stderr)
+        # Allow the older captures to finish first. Leave time to package them
+        # even if this optional child fails. Stage outside the uploaded tree.
+        import tempfile
+        try:
+            c = json.loads((args.capture / "RECEIPT.json").read_bytes())
+            elapsed = c["wall"] + (datetime.now(timezone.utc) -
+                                      datetime.fromisoformat(c["materialized_at"])).total_seconds()
+            if 0 <= elapsed < 118:
+                with tempfile.TemporaryDirectory(dir=os.environ["RUNNER_TEMP"]) as staging:
+                    subprocess.run([sys.executable, str(Path(__file__).with_name("reception_history.py")),
+                                    staging], check=True, timeout=35)
+                    for file in Path(staging).glob("REC-HISTORY-*.json"):
+                        if digest(file.read_bytes()) != file.stem[len("REC-HISTORY-"):]:
+                            raise ValueError("Reception history hash mismatch")
+                        os.link(file, args.out / file.name)
+            else:
+                print("Reception history SHADOW skipped for time", file=sys.stderr)
+        except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
+            print("Reception history SHADOW unavailable", type(exc).__name__, file=sys.stderr)
