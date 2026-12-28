@@ -27,6 +27,32 @@
 .rs-scroll th:first-child {position:sticky;left:0;text-align:left;background:var(--card);color:white}
 .rs-scroll td b {color:white}
 #research-panel summary {padding:14px 0;color:var(--cyan);border-top:1px solid var(--line);cursor:pointer;font-weight:600}
+#research-builder {margin:16px 0 24px;padding:16px;border-radius:16px;border:1px solid var(--track);background:var(--card)}
+#research-builder strong {color:var(--cyan);font-size:11px;letter-spacing:.1em}
+#research-builder small {display:block;font-size:12px;color:var(--text-2);margin-top:4px}
+#research-builder p {margin:6px 0 12px}
+#research-builder button,#research-builder input,#research-builder select {font:inherit;min-width:0;color:white;padding:10px;border:1px solid var(--track);border-radius:10px;background:var(--bg);min-height:44px}
+#research-builder button {cursor:pointer;font-weight:600}
+#research-builder button:disabled {opacity:.56;cursor:default}
+#research-builder button[aria-pressed=true] {background:var(--cyan);color:var(--bg-deep)}
+#research-builder label {display:grid;font-size:14px;font-weight:600;gap:4px;min-width:0}
+#research-builder input,#research-builder select {width:100%;font-size:16px}
+.rb-heading,.rb-sizes,.rb-controls {display:flex;gap:6px;align-items:center;justify-content:space-between}
+#research-builder .rb-sizes button {flex:1;padding:6px 0;font-size:13px}
+.rb-controls {flex-wrap:wrap;margin:12px 0}
+.rb-controls label {flex:1 1 150px}
+#rb-summary {background:var(--cyan-deep);color:var(--text);padding:10px;border-radius:10px}
+#rb-summary div {color:var(--amber);font-size:13px}
+#rb-legs,#rb-options {display:grid;gap:6px;margin:10px 0 14px}
+#rb-options {max-height:360px;overflow:auto}
+#rb-legs button,#rb-options button {display:flex;gap:8px;justify-content:space-between;align-items:center;text-align:left}
+#rb-legs span:last-child,#rb-options span:last-child {color:var(--cyan)}
+#rb-count {font-size:12px}
+@media (max-width:520px) {
+  #research-builder {padding:10px}
+  #research-builder .rb-heading h2 {font-size:21px}
+  .rb-controls label {flex-basis:100%}
+}
 </style>
 </head>
 <body>
@@ -80,7 +106,7 @@
 <script src="original-side-record.js?v=original-side-record-renderer-v1.1"></script>
 <script src="stat-point-mae-v2.js?v=dab9899fd9467df40c20837c5df2e31e4649a7f2a11787da5c4b4fe4773387c4"></script>
 <script src="displayed-selection-attribution-v1.js?v=d5ce0a20b9973d8d01ca24f56af23f4a05c2e9ae059b6d09a47807deccf45d6f"></script>
-<script src="app.js?v=05652b000b152c6c8979f1e757864a528d8e9e17ead615cac993674fc9776dbb"></script>
+<script src="app.js?v=f6cdbfa3d2a069425ea64f656fdc689039142dfb104526c462da9994db2581dd"></script>
 <script async src="weekly-adaptive-overlay.js?v=3"></script>
 </body>
 </html>
