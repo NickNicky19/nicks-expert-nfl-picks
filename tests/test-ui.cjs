@@ -854,3 +854,37 @@ console.log(JSON.stringify({suite:'v2-downstream-legacy-preservation',cases:case
   cmp.forecast_base=null;
   assert.equal(researchLens(b,r),null);
 }
+
+// Each strength gets its own incoming offers and player cap, with no official slots.
+{
+  const code = source.slice(source.indexOf('function isClassicBaseline('),source.indexOf('function rankingCanonical('))
+    +source.slice(source.indexOf('function compareSelectedRankingItems('),source.indexOf('async function validateSelectedRankings('))
+    +source.slice(source.indexOf('function researchRound('),source.indexOf('function mountResearchBuilder('));
+  const rank = vm.runInNewContext(code+'\nstudyRanks');
+  const g = {id:'1',state:'pre',kickoff:'2026-12-29T01:15Z'};
+  const x = {key:'rec',line_from:'dk',line:4.5,adj:3.6,lean:'under',mf:.8,n:4,over:1,
+    forecast_base:4.5,forecast_base_source:'provider_projection'};
+  const p = {id:'2',pos:'TE',game_id:'1',games_this_season:4,snap_share:.6,proj_ppr:8,props:[x]};
+  const b = {generated_at:'2026-12-28T16:00Z',week:16,season:2026,
+    execution_model:{matchup_strength:1,model:'sleeper-matchup-classic-verified-history-v3'},
+    players:[p,{...p,id:'1'}],games:[g],categories:{rec:{lean:.3}}};
+  const at = Date.parse(g.kickoff)-1;
+  const run = (live=g,t=at,inj={})=>rank(b,{'1':live},t,()=>inj);
+  const snap=JSON.stringify(b), v=run();
+  assert.equal(v.lists.map(a=>a.length).join(','),'0,2,2');
+  assert.equal(v.lists[2].map(r=>r.player_id).join(','),'1,2');
+  assert.equal(JSON.stringify(b),snap);
+  for(const result of [run(g,at+1),run({...g,state:'in'}),run({...g,kickoff:b.generated_at}),
+      run(g,at,{news:{inactive:true}}),run(g,at,{status:'Out'}),run(g,0)]) assert.equal(result.accepted,0);
+  p.props.push({...x,key:'rush_att',forecast_base:10,adj:8,line:10.5});
+  b.categories.rush_att={lean:.8};
+  assert.equal(run().lists[2].length,2);
+  assert.equal(run().lists[2][0].key,'rush_att');
+  p.props.pop();
+  x.adj=3.61;
+  assert.equal(run().accepted,0);
+  x.adj=3.6;x.line_from='ours';
+  assert.equal(run().accepted,0);
+  x.line_from='dk';b.players.push(p);
+  assert.equal(run().accepted,1);
+}
