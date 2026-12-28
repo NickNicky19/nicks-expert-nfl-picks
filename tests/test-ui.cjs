@@ -917,3 +917,44 @@ console.log(JSON.stringify({suite:'v2-downstream-legacy-preservation',cases:case
   att.values.push(h(30,1));
   assert.equal(researchLens(b,r).volume.samples.length,0);
 }
+
+// Same-player comparisons require both observed stats at the current thresholds.
+{
+  const code=source.slice(source.indexOf('function researchRound('),source.indexOf('function mountResearchBuilder('));
+  const linked=vm.runInNewContext(code+'\nlinkedEvidence');
+  const x={key:'rush_att',line:20.5,line_from:'dk',values:[]};
+  const y={key:'rush_rec_yd',line:149.5,line_from:'dk',values:[],forecast_base_source:'provider_projection',
+    forecast_base:150,adj:165,mf:1.1,lean:'over'};
+  const p={id:'1',game_id:'g',team:'DET',log:[],props:[x,y]};
+  const b={season:2026,week:4,players:[p],execution_model:{model:'sleeper-matchup-classic-verified-history-v3',matchup_strength:1},
+    categories:{rush_rec_yd:{lean:5}}};
+  for (const [w,att,rush,rec] of [[1,20,150,0],[2,21,120,40],[3,0,0,0],[4,19,160,1]]) {
+    const cell={s:2026,w,opp:'KC'};
+    x.values.push({...cell,v:att});y.values.push({...cell,v:rush+rec});
+    p.log.push({w,opp:'KC',st:{rush_att:att,rush_yd:rush,rec_yd:rec,_presence:{kind:'actual',
+      source_context:{week:w,season:2026},original_row:{player_id:'1',team:'DET',opponent:'KC',stats:{gp:1}}}}});
+  }
+  const orig=JSON.stringify(b), read=()=>linked(b,p,x,'under',2);
+  assert.equal(read()[0].n,3);
+  assert.equal(read()[0].both,1);
+  assert.equal(linked(b,p,x,'under',0).length,0);
+  assert.equal(JSON.stringify(b),orig);
+  for(const mutate of [
+    z=>delete z.log[0].st.rec_yd,
+    z=>z.log[0].st._presence.original_row.team='NYG',
+    z=>z.log[0].st._presence.original_row.player_id='99',
+    z=>z.log[0].st._presence.source_context.season=2025,
+    z=>z.log[0].st._presence.original_row.stats.gp=0,
+    z=>z.log.push(z.log[0]),
+    z=>z.props[1].values.push(z.props[1].values[0]),
+    z=>z.props[1].values[0].opp='LV',
+    z=>z.props[1].values[0].v=155
+  ]) {
+    const z=JSON.parse(orig);mutate(z.players[0]);
+    const pairs=linked(z,z.players[0],z.players[0].props[0],'under',2);
+    assert.equal(pairs[0].n,2);
+    assert.equal(pairs[0].both,0);
+  }
+  y.line_from='ours';assert.equal(read().length,0);
+  y.line_from='sleeper';assert.equal(read().length,0);
+}

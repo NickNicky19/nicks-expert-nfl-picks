@@ -3478,10 +3478,78 @@ function studyRanks(board, games, now, injury) {
     unverified:unverified.size,duplicates:skips.size,offers,accepted};
 }
 
+// Descriptive only. Compare today's thresholds in common, earlier team games.
+function linkedEvidence(board, p, x, side, strength) {
+  const props = p.props || [];
+  const pairs = [];
+  const prior = (p.log || []).filter(g => Number.isInteger(g.w) &&
+    g.w > 0 && g.w < board.week);
+  const actual = (a, g) => {
+    const rows = (a.values || []).filter(v => v.s === board.season && v.w === g.w);
+    if (rows.length !== 1 || rows[0].opp !== g.opp || !Number.isInteger(rows[0].v)) return null;
+    const keys = a.key === "rush_rec_yd" ? ["rush_yd","rec_yd"] : [a.key];
+    if (!keys.every(k => Number.isInteger(g.st[k]))) return null;
+    const result = keys.reduce((s,k) => s + g.st[k], 0);
+    return result === rows[0].v ? result : null;
+  };
+  const hit = (value,line,d) => d === "over" ? value > line : value < line;
+  const games = prior.filter(g => {
+    const meta = g.st?._presence, o = meta?.original_row, src = meta?.source_context;
+    return prior.filter(z => z.w === g.w).length === 1 && meta?.kind === "actual" &&
+      src?.season === board.season && src.week === g.w && String(o?.player_id) === p.id &&
+      p.team && o.team === p.team && g.opp && o.opponent === g.opp &&
+      (o.stats?.gp === 1 || (Number.isFinite(g.snp) && Number.isFinite(g.tsnp) && g.snp > 0 && g.snp <= g.tsnp));
+  });
+  for (const a of props) {
+    if (a.key === x.key || a.line_from !== x.line_from || !["dk","sleeper"].includes(a.line_from) ||
+        !Number.isFinite(a.line) || a.line % 1 !== .5 || x.line % 1 !== .5) continue;
+    const view = researchLens(board,{id:p.id,game:p.game_id,category:a.key,point:a.adj,
+      side:a.lean,line:a.line,book:a.line_from});
+    const other = view?.points[strength]?.lean.toLowerCase();
+    if (!["under","over"].includes(other)) continue;
+    let n = 0, both = 0;
+    for (const g of games) {
+      const u = actual(x,g), v = actual(a,g);
+      if (u === null || v === null) continue;
+      n++;
+      if (hit(u,x.line,side) && hit(v,a.line,other)) both++;
+    }
+    pairs.push({key:a.key, line:a.line, side:other, n, both});
+  }
+  return pairs;
+}
+
+function rankEvidence(board, r, strength, opened) {
+  const p = board.players.find(p => p.id === r.player_id && p.game_id === r.game_id);
+  const x = p?.props.find(a => a.key === r.key);
+  if (!x) return "";
+  const v = researchLens(board,{id:p.id,game:p.game_id,category:x.key,point:x.adj,
+    side:x.lean,line:x.line,book:x.line_from});
+  if (!v || v.points[strength].value !== r.point) return "";
+  const pairs = linkedEvidence(board,p,x,r.side,strength);
+  const gap = r.point - r.line;
+  const same = v.points.filter(t => t.lean.toLowerCase() === r.side).length;
+  const hits = r.side === "over" ? v.above : v.below;
+  const id = [r.player_id,r.game_id,r.key,r.book,r.side,r.line,strength].join("|");
+  return `<details class="rr-proof" data-offer="${esc(id)}"${opened.has(id) ? " open" : ""}>
+    <summary>Why this rank? · ${same}/3 strengths lean ${r.side === "over" ? "Over" : "Under"}</summary>
+    <div class="rr-evidence">
+      <small>Forecast minus line <b>${gap > 0 ? "+" : ""}${gap.toFixed(2)}</b> · Scaled gap <b>${Math.abs(r.score).toFixed(2)}</b></small>
+      <div class="rl-grid">${v.points.map((t,i) => `<div class="${i === strength ? "rr-focus" : ""}">${esc([v.source,"Half","Full"][i])}<b>${t.value.toFixed(2)}</b>${t.lean}</div>`).join("")}</div>
+      <small>${v.n ? `This side cleared in <b>${hits} of ${v.n}</b> prior games with known stats at this threshold.` : "No qualified history for this threshold."} These strengths share one base.</small>
+      ${pairs.length ? `<h4>How often did both clear?</h4><small>Same player · same book · today's lines applied to prior games with this team</small>
+        ${pairs.map(z => `<div class="rr-pair"><div>${z.side === "over" ? "Over" : "Under"} ${z.line} ${esc(board.categories[z.key].label)}</div><b>${z.n ? z.both+" / "+z.n : "Unknown"}</b></div>`).join("")}
+        <small>Only games with both stats verified. Other leans may fall outside the rankings. These counts are not parlay odds.</small>` : ""}
+      ${volumeHistory(v,{stat:board.categories[r.key].label,line:r.line})}
+    </div>
+  </details>`;
+}
+
 function mountStudyRanks(panel) {
   const board = S.data, field = id => panel.querySelector("#rr-" + id);
   function draw() {
     if (!panel.open) return;
+    const opened = new Set([...panel.querySelectorAll(".rr-proof[open]")].map(el => el.dataset.offer));
     const result = studyRanks(board,S.games,Date.now(),injOf);
     const side = field("side").value, cap = Number(field("size").value);
     const lists = result.lists.map(rows => rows.filter(r => r.side === side).slice(0,cap));
@@ -3497,7 +3565,7 @@ function mountStudyRanks(panel) {
         <br>${side === "under" ? "Under" : "Over"} ${r.line} ${esc(board.categories[r.key].label)} · ${esc(LINE_FROM[r.book])}
         <small>${esc(r.source)} base · ${r.n} prior results · ${r.peers ?? "?"} peer player-games${r.status ? " · "+esc(r.status) : ""}</small>
         ${shared(r) ? "<small class='rr-match'>All three lists</small>" : ""}</div>
-        <span>Point<b>${r.point.toFixed(2)}</b></span></div>`).join("") || "<p>No qualifying upcoming selections.</p>"}
+        <span>Point<b>${r.point.toFixed(2)}</b></span></div>${rankEvidence(board,r,Number(field("method").value),opened)}`).join("") || "<p>No qualifying upcoming selections.</p>"}
       <small>Saved board · ${Number.isFinite(stamp) ? esc(new Date(stamp).toLocaleString()) : "time unknown"}. Prices and quote times unverified.</small>`;
   }
   panel.addEventListener("toggle",draw);
@@ -3607,7 +3675,7 @@ function renderResearch() {
         <label>Side<select id="rr-side"><option value="under">Unders</option><option value="over">Overs</option></select></label>
         <label>Depth<select id="rr-size"><option>3</option><option>6</option><option>12</option></select></label>
       </div>
-      <p>Sorted by scaled gap. Shared picks and peer counts have no calibrated win probability. Availability filters use the latest loaded status.</p>
+      <p>Ranks show the largest gaps relative to each stat’s scale. A higher rank does not mean a higher chance of winning. Availability uses the latest loaded status.</p>
       <div id="rr-out" aria-live="polite"></div>
     </details>
     <section id="research-builder" aria-label="Practice parlay builder"></section>
