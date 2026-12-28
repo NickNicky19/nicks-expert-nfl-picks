@@ -3358,7 +3358,14 @@ function researchLens(board, row) {
     n: h.size, above: stats.filter(v => v.v > row.line).length, below: stats.filter(v => v.v < row.line).length,
     peers: Number.isInteger(x.mf_n) && x.mf_n >= 0 ? x.mf_n : null, factor: x.mf };
   const key = ({pass_cmp:"pass_att", pass_yd:"pass_att", rush_yd:"rush_att", rec_yd:"rec"})[x.key];
+  const labels = {pass_att:"pass attempts", rush_att:"carries", rec:"catches"};
+  if (Object.hasOwn(labels,x.key)) {
+    view.volume = {direct:true, label:labels[x.key], threshold:Math.floor(row.line)+1,
+      samples:stats.filter(v => Number.isInteger(v.v) && v.v >= 0)
+        .map(v => ({week:v.w, opp:v.opp, count:v.v, actual:v.v}))};
+  }
   if (!key) return view;
+  view.volume = {direct:false, label:labels[key], threshold:null, samples:[]};
   const drivers = props.filter(v => v.key === key);
   if (drivers.length !== 1) return view;
   const driver = drivers[0], dh = history(driver);
@@ -3367,6 +3374,7 @@ function researchLens(board, row) {
     const a = dh.get(v.w);
     if (!a || a.opp !== v.opp || !Number.isInteger(a.v) || a.v < 0 ||
         (a.v === 0 && v.v !== 0) || (x.key === "pass_cmp" && (v.v < 0 || v.v > a.v))) continue;
+    if (Number.isInteger(v.v)) view.volume.samples.push({week:v.w, opp:v.opp, count:a.v, actual:v.v});
     total += v.v;
     volume += a.v;
     count++;
@@ -3376,8 +3384,32 @@ function researchLens(board, row) {
   view.load = { count, target, rate, avg: volume/count, required: Math.ceil(target * volume / total),
     unit: key === "pass_att" ? "passes" : key === "rush_att" ? "carries" : "catches",
     provider: driver.forecast_base_source === "provider_projection" && Number.isFinite(driver.forecast_base) ? driver.forecast_base : null };
+  if (view.volume.samples.length === count) view.volume.threshold = view.load.required;
   return view;
 }
+// Descriptive replay of observed counts only. Never rank by these frequencies.
+function volumeHistory(view, row) {
+  const a = view.volume;
+  if (!a) return "";
+  if (a.samples.length < 3) return "<small>Fewer than three comparable workload observations. No workload chart.</small>";
+  const recent = a.samples.slice().sort((x,y) => x.week-y.week).slice(-5);
+  const peak = Math.max(1,...recent.map(v => v.count));
+  const above = recent.filter(v => v.actual > row.line).length;
+  const reached = recent.filter(v => v.count >= a.threshold).length;
+  const scale = Math.max(peak,a.threshold || 0);
+  const prompt = a.direct ? "Count needed to clear the saved line" : "Volume at the prior rate";
+  return `<section class="rh-volume" aria-label="Recent workload">
+    <div><b>Recent ${a.label}</b><small>Last ${recent.length} known · oldest first</small></div>
+    ${a.threshold != null ? `<p>${prompt} · <b>${a.threshold}</b></p>` : ""}
+    <div class="rh-chart">${recent.map(v => `<div class="rh-week">
+      <span>W${v.week} · ${esc(v.opp)}</span>
+      <span class="rh-track" aria-hidden="true"><i style="width:${100*v.count/scale}%"></i>${a.threshold != null ? `<em style="left:${100*a.threshold/scale}%"></em>` : ""}</span>
+      <b>${v.count}</b></div>`).join("")}</div>
+    <p>${!a.direct && a.threshold != null ? `Reached the volume marker in <b>${reached}/${recent.length}</b> games. ` : ""}Finished above ${row.line} ${esc(row.stat.toLowerCase())} in <b>${above}/${recent.length}</b>.</p>
+    <small>${a.label === "catches" ? "Catches exclude incomplete targets. " : ""}These are past counts. Win probability is unverified.</small>
+  </section>`;
+}
+
 function researchComparisonCard(board, r) {
   if (!r) return "";
   const v = researchLens(board,r);
@@ -3390,6 +3422,7 @@ function researchComparisonCard(board, r) {
     ${a ? `<div class="rl-load"><b>What would clear the line?</b><p>At the prior rate, ${a.target} ${esc(r.stat.toLowerCase())} would take about <b>${a.required} ${a.unit}</b>.</p>
       <small>Prior average ${a.avg.toFixed(1)} ${a.unit} · Provider ${a.provider == null ? "unavailable" : a.provider.toFixed(2)}</small>
       <small>${a.count} paired games · ${r.category === "pass_cmp" ? (100*a.rate).toFixed(1)+"% completions" : a.rate.toFixed(2)+" yards per "+(a.unit === "catches" ? "catch" : a.unit === "passes" ? "pass attempt" : "carry")}</small></div>` : ""}
+    ${volumeHistory(v,r)}
     <small>Same saved line and margins at three matchup strengths. Only Full powers the current board. Prior rates are descriptive. Actual volume and efficiency can change.</small>`;
 }
 

@@ -888,3 +888,32 @@ console.log(JSON.stringify({suite:'v2-downstream-legacy-preservation',cases:case
   x.line_from='dk';b.players.push(p);
   assert.equal(run().accepted,1);
 }
+
+// Visible counts must come from the same eligible weeks, with unknowns left out.
+{
+  const code = source.slice(source.indexOf('function researchRound('),source.indexOf('function mountResearchBuilder('));
+  const {researchLens,volumeHistory}=vm.runInNewContext(code+'\n({researchLens,volumeHistory})',{esc:String});
+  const h=(v,i)=>({w:i+1,s:2026,opp:'DET',v});
+  const cmp={key:'pass_cmp',line:18.5,adj:22,forecast_base:22,forecast_base_source:'provider_projection',
+    line_from:'dk',lean:'over',mf:1,values:[21,0,15,18,20,26,99].map(h)};
+  const att={...cmp,key:'pass_att',values:[32,0,21,27,30,40,100].map(h)};
+  const b={season:2026,week:7,execution_model:{model:'sleeper-matchup-classic-verified-history-v3',matchup_strength:1},
+    players:[{game_id:'a',id:'1',props:[cmp,att]}],categories:{pass_cmp:{lean:.8},pass_att:{lean:1}}};
+  const r={id:'1',game:'a',category:'pass_cmp',line:18.5,point:22,book:'dk',side:'over',stat:'Completions'};
+  const original=JSON.stringify(b), v=researchLens(b,r), chart=volumeHistory(v,r);
+  assert.equal(v.volume.threshold,29);
+  assert.equal(v.volume.samples.length,6);
+  assert.ok(chart.includes('W2 · DET') && !chart.includes('W1 · DET') && !chart.includes('W7 · DET'));
+  assert.ok(chart.includes('<b>0</b>') && chart.includes('2/5'));
+  assert.equal(original,JSON.stringify(b));
+  const direct=researchLens(b,{...r,category:'pass_att'});
+  assert.equal(direct.volume.threshold,19);
+  assert.equal(direct.volume.samples[1].count,0);
+  att.values[3].opp='KC';
+  assert.equal(researchLens(b,r).volume.samples.length,5);
+  att.values=[h(0,1),h(3,2),h(9,3)];
+  assert.equal(researchLens(b,r).volume.samples.length,1);
+  assert.ok(!volumeHistory(researchLens(b,r),r).includes('rh-track'));
+  att.values.push(h(30,1));
+  assert.equal(researchLens(b,r).volume.samples.length,0);
+}
