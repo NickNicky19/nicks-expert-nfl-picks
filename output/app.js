@@ -3286,7 +3286,7 @@ function builderRows(board, games, rankings, now, injury) {
       && time === Date.parse(game.kickoff) && time === Date.parse(kickoff) && time > now;
     const unavailable = status.news?.inactive || /^(out|inactive|ir|injured reserve|suspended|pup)$/i.test(status.status || "");
     result.push({ key, id: p.id, game: p.game_id, name: p.name, team: p.team, opp: p.opp,
-      stat: board.categories[prop.key].label, line: prop.line, book: prop.line_from, point: prop.adj,
+      category: prop.key, stat: board.categories[prop.key].label, line: prop.line, book: prop.line_from, point: prop.adj,
       side, rank, kickoff: origin.kickoff, status: status.news?.inactive ? "Inactive" : status.status,
       eligible: Boolean(pre && !unavailable) });
   };
@@ -3318,6 +3318,81 @@ function builderSummary(legs, size, mode, available) {
   return { games, issues, complete: !issues.length && legs.length === size };
 }
 
+// A descriptive view of a single saved offer. Never modify rankings or drafts.
+function researchRound(value, digits) {
+  // toFixed handles binary approximations, but exact decimal midpoints need ties to even.
+  const abs = Math.abs(value), scale = 10 ** digits;
+  let rounded = Number(abs.toFixed(digits));
+  if (Number.isInteger(abs * 2 ** (digits + 1)) && !Number.isInteger(abs * 2 ** digits)
+      && Math.round(rounded * scale) % 2) rounded = (Math.round(rounded * scale) - 1) / scale;
+  return Math.sign(value) * rounded;
+}
+function researchLens(board, row) {
+  const players = board.players.filter(p => p.id === row.id && p.game_id === row.game);
+  if (players.length !== 1 || board.execution_model?.matchup_strength !== 1 ||
+      board.execution_model.model !== "sleeper-matchup-classic-verified-history-v3") return null;
+  const p = players[0], props = p.props || [];
+  const match = props.filter(x => x.key === row.category);
+  if (match.length !== 1) return null;
+  const x = match[0], base = x.forecast_base, margin = board.categories[x.key]?.lean;
+  if (x.line !== row.line || x.line_from !== row.book || x.adj !== row.point || x.lean !== row.side ||
+      ![row.line, x.adj, base, x.mf, margin].every(Number.isFinite) || x.mf < .75 || x.mf > 1.25 ||
+      !["provider_projection","qualified_history_average"].includes(x.forecast_base_source) ||
+      researchRound(base * x.mf, 2) !== x.adj) return null;
+  const points = [0,.5,1].map(alpha => {
+    const value = researchRound(base * researchRound(1 + alpha * (x.mf - 1), 3), 2);
+    return { value, lean: Math.abs(value-row.line) <= margin ? "Pass" : value > row.line ? "Over" : "Under" };
+  });
+  const history = prop => {
+    const values = new Map();
+    for (const v of prop?.values || []) {
+      if (v.s !== board.season || !Number.isInteger(v.w) || v.w < 1 || v.w >= board.week ||
+          !v.opp || !Number.isFinite(v.v)) continue;
+      if (values.has(v.w)) return new Map();
+      values.set(v.w, v);
+    }
+    return values;
+  };
+  const h = history(x), stats = [...h.values()];
+  const view = { points, source: x.forecast_base_source === "provider_projection" ? "Provider" : "History",
+    n: h.size, above: stats.filter(v => v.v > row.line).length, below: stats.filter(v => v.v < row.line).length,
+    peers: Number.isInteger(x.mf_n) && x.mf_n >= 0 ? x.mf_n : null, factor: x.mf };
+  const key = ({pass_cmp:"pass_att", pass_yd:"pass_att", rush_yd:"rush_att", rec_yd:"rec"})[x.key];
+  if (!key) return view;
+  const drivers = props.filter(v => v.key === key);
+  if (drivers.length !== 1) return view;
+  const driver = drivers[0], dh = history(driver);
+  let count = 0, total = 0, volume = 0;
+  for (const v of stats) {
+    const a = dh.get(v.w);
+    if (!a || a.opp !== v.opp || !Number.isInteger(a.v) || a.v < 0 ||
+        (a.v === 0 && v.v !== 0) || (x.key === "pass_cmp" && (v.v < 0 || v.v > a.v))) continue;
+    total += v.v;
+    volume += a.v;
+    count++;
+  }
+  if (count < 3 || volume <= 0 || total <= 0) return view;
+  const rate = total / volume, target = Math.floor(row.line) + 1;
+  view.load = { count, target, rate, avg: volume/count, required: Math.ceil(target * volume / total),
+    unit: key === "pass_att" ? "passes" : key === "rush_att" ? "carries" : "catches",
+    provider: driver.forecast_base_source === "provider_projection" && Number.isFinite(driver.forecast_base) ? driver.forecast_base : null };
+  return view;
+}
+function researchComparisonCard(board, r) {
+  if (!r) return "";
+  const v = researchLens(board,r);
+  if (!v) return "<p>Matching forecast inputs unavailable for this saved selection.</p>";
+  const a = v.load;
+  return `<p><b>${esc(r.name)} · ${r.side === "under" ? "Under" : "Over"} ${esc(r.line)} ${esc(r.stat)}</b><small>${esc(r.team)} vs ${esc(r.opp)} · ${esc(LINE_FROM[r.book])} · ${r.eligible ? "Saved pregame line" : "Replay only"}</small></p>
+    <div class="rl-grid">${v.points.map((t,i) => `<div><small>${[v.source,"Half","Full"][i]}</small><b>${t.value.toFixed(2)}</b>${t.lean}</div>`).join("")}</div>
+    <small>Matchup ×${v.factor.toFixed(3)} · ${v.peers === null ? "Peer count unknown" : v.peers === 0 ? "No peer observations" : v.peers + " peer observations"}</small>
+    <p>${v.n ? `At this line in ${v.n} prior games with known stats · ${v.above} above, ${v.below} below, ${v.n-v.above-v.below} equal.` : "No qualified prior games."}</p>
+    ${a ? `<div class="rl-load"><b>What would clear the line?</b><p>At the prior rate, ${a.target} ${esc(r.stat.toLowerCase())} would take about <b>${a.required} ${a.unit}</b>.</p>
+      <small>Prior average ${a.avg.toFixed(1)} ${a.unit} · Provider ${a.provider == null ? "unavailable" : a.provider.toFixed(2)}</small>
+      <small>${a.count} paired games · ${r.category === "pass_cmp" ? (100*a.rate).toFixed(1)+"% completions" : a.rate.toFixed(2)+" yards per "+(a.unit === "catches" ? "catch" : a.unit === "passes" ? "pass attempt" : "carry")}</small></div>` : ""}
+    <small>Same saved line and margins at three matchup strengths. Only Full powers the current board. Prior rates are descriptive. Actual volume and efficiency can change.</small>`;
+}
+
 function mountResearchBuilder(panel) {
   const board = S.data;
   if (researchDraft?.board !== board) researchDraft = { board, legs: [], size: 2, mode: "mixed", scope: "upcoming", source: "all" };
@@ -3336,6 +3411,11 @@ function mountResearchBuilder(panel) {
     <div id="rb-legs"></div>
     <label>Find a player, team or stat<input id="rb-search" type="search" placeholder="Search saved lines" autocomplete="off"></label>
     <p id="rb-count"></p>
+    <section class="rl-card" aria-label="Compare forecasts">
+      <strong>SHADOW · SAVED LINE</strong>
+      <label>Compare forecasts<select id="rb-inspect"></select></label>
+      <div id="rb-lens"></div>
+    </section>
     <div id="rb-options" role="group" aria-label="Saved selections"></div>
     <small>One leg per player. The draft stays on this page until reload. Shared games can link outcomes. Verify current availability separately.</small>`;
   const field = id => panel.querySelector("#rb-" + id);
@@ -3363,6 +3443,14 @@ function mountResearchBuilder(panel) {
     field("count").textContent = rows.length ? rows.length + " saved choices · " + new Date(board.generated_at).toLocaleString()
       : draft.source === "top" && !S.selectedRankings ? "Typed ranking unavailable. Try all saved leans."
       : "No matching saved choices. Try another filter or full-week replay.";
+    const inspect = field("inspect");
+    const previous = inspect.value;
+    if (rows.length !== inspect.options.length || rows.some((r,i) => inspect.options[i].value !== r.key)) {
+      inspect.replaceChildren(...rows.map(r => new Option(r.name + " · " + (r.side === "over" ? "O" : "U") + r.line + " " + r.stat, r.key)));
+      if (rows.some(r => r.key === previous)) inspect.value = previous;
+    }
+    inspect.closest(".rl-card").hidden = !rows.length;
+    field("lens").innerHTML = researchComparisonCard(board, rows[inspect.selectedIndex]);
     field("options").innerHTML = rows.map((r,i) => {
       const held = legs.some(l => l.id === r.id);
       return `<button type="button" data-rb-add="${i}" ${held || legs.length >= size ? "disabled" : ""}>${detail(r)}<span>${held ? "Player used" : "+"}</span></button>`;
