@@ -10,6 +10,24 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css?v=38">
+<style>
+#research-panel {color:var(--text-2);font-size:14px;line-height:1.55;max-width:100%}
+#research-panel header {background:linear-gradient(105deg,var(--cyan-deep),var(--card));border-radius:16px;padding:20px}
+#research-panel header strong {color:var(--cyan);letter-spacing:.12em;font-size:11px}
+#research-panel h2 {color:white;font:600 26px Poppins,system-ui;margin:5px 0}
+#research-panel header p {margin:0}
+.rs-controls {display:flex;flex-wrap:wrap;gap:12px;margin:20px 0}
+.rs-controls label {display:grid;gap:4px;font-weight:600;flex:1}
+.rs-controls label:first-child {flex:3;min-width:min(100%,260px)}
+.rs-controls select {padding:10px;color:white;background:var(--card);border:1px solid var(--track);border-radius:9px;font:inherit}
+.rs-scroll {overflow:auto;background:var(--card);border-radius:14px;margin:12px 0}
+.rs-scroll table {width:100%;border-collapse:separate;border-spacing:0;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:13px}
+.rs-scroll caption {text-align:left;padding:14px 12px;font-weight:700;color:var(--cyan)}
+.rs-scroll th,.rs-scroll td {padding:11px;text-align:right;border-top:1px solid var(--line)}
+.rs-scroll th:first-child {position:sticky;left:0;text-align:left;background:var(--card);color:white}
+.rs-scroll td b {color:white}
+#research-panel summary {padding:14px 0;color:var(--cyan);border-top:1px solid var(--line);cursor:pointer;font-weight:600}
+</style>
 </head>
 <body>
 <header class="top">
@@ -35,6 +53,7 @@
     <button role="tab" data-tab="news">News</button>
     <button role="tab" data-tab="teams">Teams</button>
     <button role="tab" data-tab="record"><span class="hide-sm">Track Record</span><span class="show-sm">Record</span></button>
+    <button role="tab" data-tab="research">Research</button>
     <button role="tab" data-tab="about"><span class="hide-sm">How it works</span><span class="show-sm">About</span></button>
   </nav>
 </header>
@@ -61,7 +80,7 @@
 <script src="original-side-record.js?v=original-side-record-renderer-v1.1"></script>
 <script src="stat-point-mae-v2.js?v=dab9899fd9467df40c20837c5df2e31e4649a7f2a11787da5c4b4fe4773387c4"></script>
 <script src="displayed-selection-attribution-v1.js?v=d5ce0a20b9973d8d01ca24f56af23f4a05c2e9ae059b6d09a47807deccf45d6f"></script>
-<script src="app.js?v=6ad5190aff98011f579e06b5618ae91ba1879b7d162a37f9cc3ce1563c2fbb17"></script>
+<script src="app.js?v=05652b000b152c6c8979f1e757864a528d8e9e17ead615cac993674fc9776dbb"></script>
 <script async src="weekly-adaptive-overlay.js?v=3"></script>
 </body>
 </html>
