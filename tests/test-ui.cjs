@@ -822,3 +822,35 @@ console.log(JSON.stringify({suite:'v2-downstream-legacy-preservation',cases:case
   assert.ok(!builderSummary([a,{...b,side:'under'}],2,'mixed',available).complete);
   assert.ok(builderSummary([a,{...b,side:'under'}],2,'under',available).complete);
 }
+
+// Saved offers only, with strict week, opponent, volume and strength bindings.
+{
+  const code = source.slice(source.indexOf('function researchRound('),source.indexOf('function mountResearchBuilder('));
+  const { researchLens, researchRound } = vm.runInNewContext(code+'\n({researchLens,researchRound})');
+  const values = vs => vs.map((v,i) => ({s:2026, w:i+1, opp:'KC', v}));
+  const cmp = {key:'pass_cmp', line_from:'dk',line:18.5,adj:23.13,lean:'over',mf:1.112,
+    forecast_base:20.8,forecast_base_source:'provider_projection',mf_n:15,values:values([0,20,19,33])};
+  const att = {key:'pass_att',values:values([0,30,30,40]),forecast_base:33.86,forecast_base_source:'provider_projection'};
+  const p = {id:'1',game_id:'2',props:[cmp,att]};
+  const b = {week:4,season:2026,execution_model:{matchup_strength:1,model:'sleeper-matchup-classic-verified-history-v3'},
+    players:[p],categories:{pass_cmp:{lean:.8}}};
+  const r = {id:'1',game:'2',category:'pass_cmp',line:18.5,book:'dk',point:23.13,side:'over'};
+  const snapshot = JSON.stringify(b);
+  const v = researchLens(b,r);
+  assert.equal(JSON.stringify(b),snapshot);
+  assert.equal(v.points.map(a=>a.value).join(','),'20.8,21.96,23.13');
+  assert.equal(v.n,3);assert.equal(v.above,2);assert.equal(v.below,1);
+  assert.equal(v.load.rate,.65);assert.equal(v.load.required,30);
+  assert.equal(researchRound(1.125,2),1.12);assert.equal(researchRound(1.375,2),1.38);
+  for (const diff of [{line:17.5},{side:'under'},{point:23.12},{game:'3'},{id:'2'},{book:'sleeper'}])
+    assert.equal(researchLens(b,{...r,...diff}),null);
+  att.values[1].opp='WAS';
+  assert.equal(researchLens(b,r).load,undefined);
+  att.values[1].opp='KC';
+  att.values[1].v=null;
+  assert.equal(researchLens(b,r).load,undefined);
+  cmp.values.push(cmp.values[0]);
+  assert.equal(researchLens(b,r).n,0);
+  cmp.forecast_base=null;
+  assert.equal(researchLens(b,r),null);
+}
