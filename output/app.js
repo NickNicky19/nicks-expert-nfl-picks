@@ -3393,6 +3393,85 @@ function researchComparisonCard(board, r) {
     <small>Same saved line and margins at three matchup strengths. Only Full powers the current board. Prior rates are descriptive. Actual volume and efficiency can change.</small>`;
 }
 
+// Snapshot comparison only. Never carries started slots or changes the published ranking.
+function studyRanks(board, games, now, injury) {
+  const policy = selectedRankingPolicy(board), lists = [[],[],[]], skips = new Set();
+  const active = new Set(), unverified = new Set();
+  let offers = 0, accepted = 0;
+  const built = Date.parse(board.generated_at);
+  for (const g of board.games) {
+    const live = games[g.id], kickoff = Date.parse(g.kickoff);
+    if (g.state !== "pre" || g.completed || kickoff <= now) continue;
+    if (live?.id === g.id && live.state === "pre" && !live.completed && kickoff === Date.parse(live.kickoff)
+        && built <= now && now < kickoff) active.add(g.id);
+    else if (!live || live.state === "pre") unverified.add(g.id);
+  }
+  const seen = new Set();
+  for (const p of board.players) {
+    if (!active.has(p.game_id) || !p.id) continue;
+    if (seen.has(p.id)) skips.add(p.id);
+    seen.add(p.id);
+  }
+  for (const p of board.players) {
+    if (!active.has(p.game_id) || !p.id || skips.has(p.id)) continue;
+    const minimum = policy.minimum_projected_ppr[p.pos], status = injury(p);
+    if (![minimum,p.games_this_season,p.snap_share,p.proj_ppr].every(Number.isFinite) ||
+        p.games_this_season < policy.minimum_games || p.snap_share < policy.minimum_snap_share ||
+        p.proj_ppr < minimum || policy.unavailable.includes(p.injury) || status.news?.inactive ||
+        policy.unavailable.includes(status.status) || /^(inactive|injured reserve|out)$/i.test(status.status || "")) continue;
+    const best = [{},{},{}];
+    for (const x of p.props || []) {
+      const cat = policy.categories[x.key];
+      if (!cat || !["sleeper","dk"].includes(x.line_from) || !Number.isFinite(x.line) || x.line < cat.minimum_line ||
+          !Number.isInteger(x.n) || !Number.isInteger(x.over) || x.over < 0 || x.over > x.n) continue;
+      offers++;
+      const v = researchLens(board,{id:p.id,game:p.game_id,category:x.key,point:x.adj,
+        side:x.lean,line:x.line,book:x.line_from});
+      if (!v || v.points[2].value !== x.adj || board.categories[x.key]?.lean !== cat.lean) continue;
+      accepted++;
+      v.points.forEach(({value},a) => {
+        const gap = value - x.line, score = gap / cat.scale, ratio = value / x.line;
+        if (ratio < policy.projection_line_ratio[0] || ratio > policy.projection_line_ratio[1] ||
+            Math.abs(gap) <= cat.lean || Math.abs(score) < policy.minimum_score) return;
+        const side = gap > 0 ? "over" : "under";
+        const row = {score,side,player_id:p.id,game_id:p.game_id,key:x.key,name:p.name,team:p.team,
+          book:x.line_from,line:x.line,point:value,source:v.source,peers:v.peers,n:v.n,status:status.status};
+        if (!best[a][side] || compareSelectedRankingItems(row,best[a][side]) < 0) best[a][side] = row;
+      });
+    }
+    best.forEach((rows,a) => lists[a].push(...Object.values(rows)));
+  }
+  return {lists:lists.map(rows => rows.sort(compareSelectedRankingItems)),games:active.size,
+    unverified:unverified.size,duplicates:skips.size,offers,accepted};
+}
+
+function mountStudyRanks(panel) {
+  const board = S.data, field = id => panel.querySelector("#rr-" + id);
+  function draw() {
+    if (!panel.open) return;
+    const result = studyRanks(board,S.games,Date.now(),injOf);
+    const side = field("side").value, cap = Number(field("size").value);
+    const lists = result.lists.map(rows => rows.filter(r => r.side === side).slice(0,cap));
+    const rows = lists[Number(field("method").value)];
+    const stamp = Date.parse(board.generated_at);
+    const shared = r => lists.every(list => list.some(q => q.player_id === r.player_id && q.game_id === r.game_id &&
+      q.key === r.key && q.book === r.book && q.line === r.line));
+    field("out").innerHTML = `<p><b>${rows.length} of ${cap} slots · ${rows.filter(shared).length} shared by all three</b><br>
+      ${result.games} upcoming game${result.games === 1 ? "" : "s"} · ${result.accepted}/${result.offers} screened lines with verified point arithmetic
+      ${result.unverified ? " · " + result.unverified + " games missing timing checks" : ""}
+      ${result.duplicates ? " · " + result.duplicates + " duplicate players excluded" : ""}</p>
+      ${rows.map((r,i) => `<div class="rr-row"><strong>${i+1}</strong><div><b>${esc(r.name)} · ${esc(r.team)}</b>
+        <br>${side === "under" ? "Under" : "Over"} ${r.line} ${esc(board.categories[r.key].label)} · ${esc(LINE_FROM[r.book])}
+        <small>${esc(r.source)} base · ${r.n} prior results · ${r.peers ?? "?"} peer player-games${r.status ? " · "+esc(r.status) : ""}</small>
+        ${shared(r) ? "<small class='rr-match'>All three lists</small>" : ""}</div>
+        <span>Point<b>${r.point.toFixed(2)}</b></span></div>`).join("") || "<p>No qualifying upcoming selections.</p>"}
+      <small>Saved board · ${Number.isFinite(stamp) ? esc(new Date(stamp).toLocaleString()) : "time unknown"}. Prices and quote times unverified.</small>`;
+  }
+  panel.addEventListener("toggle",draw);
+  panel.addEventListener("change",draw);
+  return draw;
+}
+
 function mountResearchBuilder(panel) {
   const board = S.data;
   if (researchDraft?.board !== board) researchDraft = { board, legs: [], size: 2, mode: "mixed", scope: "upcoming", source: "all" };
@@ -3476,7 +3555,8 @@ function mountResearchBuilder(panel) {
     draw();
   });
   field("search").addEventListener("input", draw);
-  panel.refreshSavedLines = draw;
+  const refreshRanks = mountStudyRanks($("#research-ranks"));
+  panel.refreshSavedLines = () => { draw(); refreshRanks(); };
   draw();
 }
 
@@ -3486,6 +3566,17 @@ function renderResearch() {
     <header><strong>SHADOW RESEARCH &nbsp; / &nbsp; NFL 2026</strong>
     <h2>How the methods compare</h2>
     <p>Fixed review · Dec 28, 2026 · 07:11 UTC. Historical results only. Live Top Picks are unchanged.</p></header>
+    <details id="research-ranks">
+      <summary>Compare upcoming rankings</summary>
+      <p>Explore how changing the matchup adjustment moves players up or down. Each list starts fresh with upcoming games only. Official Top Picks keep their started slots.</p>
+      <div class="rr-fields">
+        <label>Strength<select id="rr-method"><option value="2">Full</option><option value="1">Half</option><option value="0">None</option></select></label>
+        <label>Side<select id="rr-side"><option value="under">Unders</option><option value="over">Overs</option></select></label>
+        <label>Depth<select id="rr-size"><option>3</option><option>6</option><option>12</option></select></label>
+      </div>
+      <p>Sorted by scaled gap. Shared picks and peer counts have no calibrated win probability. Availability filters use the latest loaded status.</p>
+      <div id="rr-out" aria-live="polite"></div>
+    </details>
     <section id="research-builder" aria-label="Practice parlay builder"></section>
     <h2>Historical results</h2>
     <div class="rs-controls">
