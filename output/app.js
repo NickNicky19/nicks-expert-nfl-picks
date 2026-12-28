@@ -3200,6 +3200,95 @@ function renderRecord() {
 
 // ---------------------------------------------------------------- how it works tab
 
+// Research v1. Static, aggregate-only review. Each side stores cumulative
+// [wins, losses, unknown, pending, pushes, statistical DNP] at 3, 6 and 12.
+const RESEARCH_RESULTS = {
+  "10": {"full":{"over":[[1,2,0,0,0,0],[2,4,0,0,0,0],[7,5,0,0,0,0]],"under":[[2,1,0,0,0,0],[4,2,0,0,0,0],[7,4,0,0,0,1]]},"fullrisk":{"over":[[1,2,0,0,0,0],[4,2,0,0,0,0],[6,6,0,0,0,0]],"under":[[3,0,0,0,0,0],[4,2,0,0,0,0],[9,3,0,0,0,0]]},"gate":{"over":[[2,1,0,0,0,0],[4,2,0,0,0,0],[8,4,0,0,0,0]],"under":[[2,1,0,0,0,0],[4,2,0,0,0,0],[7,5,0,0,0,0]]},"half":{"over":[[1,2,0,0,0,0],[2,4,0,0,0,0],[7,5,0,0,0,0]],"under":[[2,1,0,0,0,0],[4,2,0,0,0,0],[8,3,0,0,0,1]]},"pool":{"over":[[2,1,0,0,0,0],[2,4,0,0,0,0],[7,5,0,0,0,0]],"under":[[2,1,0,0,0,0],[3,2,0,0,0,1],[6,5,0,0,0,1]]},"raw":{"over":[[2,1,0,0,0,0],[4,2,0,0,0,0],[8,4,0,0,0,0]],"under":[[1,2,0,0,0,0],[3,3,0,0,0,0],[6,5,0,0,0,1]]},"role":{"over":[[2,1,0,0,0,0],[2,4,0,0,0,0],[6,6,0,0,0,0]],"under":[[2,1,0,0,0,0],[4,2,0,0,0,0],[6,5,0,0,0,1]]},"trackrisk":{"over":[[2,1,0,0,0,0],[4,2,0,0,0,0],[5,7,0,0,0,0]],"under":[[2,1,0,0,0,0],[4,2,0,0,0,0],[7,5,0,0,0,0]]}},
+  "11": {"full":{"over":[[2,1,0,0,0,0],[4,2,0,0,0,0],[7,5,0,0,0,0]],"under":[[2,1,0,0,0,0],[4,2,0,0,0,0],[8,4,0,0,0,0]]},"fullrisk":{"over":[[2,1,0,0,0,0],[4,2,0,0,0,0],[6,5,0,0,0,0]],"under":[[2,1,0,0,0,0],[2,4,0,0,0,0],[3,5,0,0,0,0]]},"gate":{"over":[[1,2,0,0,0,0],[2,4,0,0,0,0],[5,7,0,0,0,0]],"under":[[2,1,0,0,0,0],[4,2,0,0,0,0],[6,6,0,0,0,0]]},"half":{"over":[[1,2,0,0,0,0],[4,2,0,0,0,0],[5,7,0,0,0,0]],"under":[[2,1,0,0,0,0],[4,2,0,0,0,0],[6,6,0,0,0,0]]},"pool":{"over":[[2,1,0,0,0,0],[4,2,0,0,0,0],[8,4,0,0,0,0]],"under":[[2,1,0,0,0,0],[3,3,0,0,0,0],[5,7,0,0,0,0]]},"raw":{"over":[[1,2,0,0,0,0],[2,4,0,0,0,0],[4,8,0,0,0,0]],"under":[[2,1,0,0,0,0],[4,2,0,0,0,0],[6,6,0,0,0,0]]},"role":{"over":[[2,1,0,0,0,0],[4,2,0,0,0,0],[7,5,0,0,0,0]],"under":[[2,1,0,0,0,0],[3,3,0,0,0,0],[7,5,0,0,0,0]]},"trackrisk":{"over":[[2,1,0,0,0,0],[4,2,0,0,0,0],[5,4,0,0,0,0]],"under":[[1,2,0,0,0,0],[2,4,0,0,0,0],[4,5,0,0,0,0]]}},
+  "12": {"full":{"over":[[2,1,0,0,0,0],[3,3,0,0,0,0],[5,5,0,0,0,2]],"under":[[3,0,0,0,0,0],[6,0,0,0,0,0],[11,0,0,0,0,1]]},"fullrisk":{"over":[[1,2,0,0,0,0],[2,4,0,0,0,0],[4,8,0,0,0,0]],"under":[[3,0,0,0,0,0],[6,0,0,0,0,0],[10,1,0,0,0,1]]},"gate":{"over":[[2,1,0,0,0,0],[4,2,0,0,0,0],[9,2,0,0,0,1]],"under":[[3,0,0,0,0,0],[6,0,0,0,0,0],[11,1,0,0,0,0]]},"half":{"over":[[2,1,0,0,0,0],[3,2,0,0,0,1],[6,5,0,0,0,1]],"under":[[3,0,0,0,0,0],[6,0,0,0,0,0],[12,0,0,0,0,0]]},"pool":{"over":[[2,1,0,0,0,0],[3,3,0,0,0,0],[5,5,0,0,0,2]],"under":[[3,0,0,0,0,0],[6,0,0,0,0,0],[11,0,0,0,0,1]]},"raw":{"over":[[3,0,0,0,0,0],[4,2,0,0,0,0],[9,2,0,0,0,1]],"under":[[3,0,0,0,0,0],[6,0,0,0,0,0],[11,1,0,0,0,0]]},"role":{"over":[[2,1,0,0,0,0],[2,4,0,0,0,0],[5,5,0,0,0,2]],"under":[[3,0,0,0,0,0],[6,0,0,0,0,0],[11,0,0,0,0,1]]},"trackrisk":{"over":[[1,2,0,0,0,0],[2,4,0,0,0,0],[4,8,0,0,0,0]],"under":[[3,0,0,0,0,0],[6,0,0,0,0,0],[10,1,0,0,0,1]]}},
+  "13": {"full":{"over":[[1,2,0,0,0,0],[2,4,0,0,0,0],[4,7,0,0,0,1]],"under":[[1,2,0,0,0,0],[3,3,0,0,0,0],[8,4,0,0,0,0]]},"fullrisk":{"over":[[0,3,0,0,0,0],[1,5,0,0,0,0],[3,9,0,0,0,0]],"under":[[2,1,0,0,0,0],[4,2,0,0,0,0],[7,5,0,0,0,0]]},"gate":{"over":[[0,3,0,0,0,0],[1,4,0,0,0,1],[4,7,0,0,0,1]],"under":[[0,3,0,0,0,0],[3,3,0,0,0,0],[9,3,0,0,0,0]]},"half":{"over":[[0,2,0,0,0,1],[2,3,0,0,0,1],[5,6,0,0,0,1]],"under":[[2,1,0,0,0,0],[3,3,0,0,0,0],[9,3,0,0,0,0]]},"pool":{"over":[[1,2,0,0,0,0],[1,5,0,0,0,0],[2,9,0,0,0,1]],"under":[[1,2,0,0,0,0],[3,3,0,0,0,0],[8,4,0,0,0,0]]},"raw":{"over":[[1,1,0,0,0,1],[3,2,0,0,0,1],[4,7,0,0,0,1]],"under":[[1,2,0,0,0,0],[4,2,0,0,0,0],[8,4,0,0,0,0]]},"role":{"over":[[0,3,0,0,0,0],[2,4,0,0,0,0],[3,8,0,0,0,1]],"under":[[1,2,0,0,0,0],[3,3,0,0,0,0],[8,4,0,0,0,0]]},"trackrisk":{"over":[[0,3,0,0,0,0],[1,5,0,0,0,0],[2,10,0,0,0,0]],"under":[[2,1,0,0,0,0],[4,2,0,0,0,0],[7,5,0,0,0,0]]}},
+  "14": {"full":{"over":[[2,1,0,0,0,0],[4,2,0,0,0,0],[7,5,0,0,0,0]],"under":[[2,1,0,0,0,0],[3,3,0,0,0,0],[7,5,0,0,0,0]]},"fullrisk":{"over":[[1,2,0,0,0,0],[4,2,0,0,0,0],[7,5,0,0,0,0]],"under":[[3,0,0,0,0,0],[5,1,0,0,0,0],[7,5,0,0,0,0]]},"gate":{"over":[[2,1,0,0,0,0],[3,3,0,0,0,0],[5,7,0,0,0,0]],"under":[[1,2,0,0,0,0],[4,2,0,0,0,0],[9,3,0,0,0,0]]},"half":{"over":[[2,1,0,0,0,0],[4,2,0,0,0,0],[7,5,0,0,0,0]],"under":[[2,1,0,0,0,0],[5,1,0,0,0,0],[8,4,0,0,0,0]]},"pool":{"over":[[2,1,0,0,0,0],[4,2,0,0,0,0],[6,6,0,0,0,0]],"under":[[2,1,0,0,0,0],[4,2,0,0,0,0],[7,5,0,0,0,0]]},"raw":{"over":[[1,2,0,0,0,0],[3,3,0,0,0,0],[5,7,0,0,0,0]],"under":[[2,1,0,0,0,0],[5,1,0,0,0,0],[10,2,0,0,0,0]]},"role":{"over":[[2,1,0,0,0,0],[4,2,0,0,0,0],[7,5,0,0,0,0]],"under":[[1,2,0,0,0,0],[4,2,0,0,0,0],[8,4,0,0,0,0]]},"trackrisk":{"over":[[2,1,0,0,0,0],[2,4,0,0,0,0],[7,5,0,0,0,0]],"under":[[3,0,0,0,0,0],[4,2,0,0,0,0],[7,5,0,0,0,0]]}},
+  "15": {"full":{"over":[[1,2,0,0,0,0],[4,2,0,0,0,0],[7,5,0,0,0,0]],"under":[[2,1,0,0,0,0],[4,2,0,0,0,0],[7,5,0,0,0,0]]},"fullrisk":{"over":[[0,3,0,0,0,0],[3,3,0,0,0,0],[8,4,0,0,0,0]],"under":[[3,0,0,0,0,0],[4,2,0,0,0,0],[8,4,0,0,0,0]]},"gate":{"over":[[3,0,0,0,0,0],[5,1,0,0,0,0],[8,4,0,0,0,0]],"under":[[2,1,0,0,0,0],[3,3,0,0,0,0],[8,4,0,0,0,0]]},"half":{"over":[[2,1,0,0,0,0],[4,2,0,0,0,0],[9,3,0,0,0,0]],"under":[[2,1,0,0,0,0],[4,2,0,0,0,0],[7,5,0,0,0,0]]},"pool":{"over":[[1,2,0,0,0,0],[4,2,0,0,0,0],[7,5,0,0,0,0]],"under":[[2,1,0,0,0,0],[4,2,0,0,0,0],[7,5,0,0,0,0]]},"raw":{"over":[[2,1,0,0,0,0],[5,1,0,0,0,0],[9,3,0,0,0,0]],"under":[[2,1,0,0,0,0],[5,1,0,0,0,0],[7,5,0,0,0,0]]},"role":{"over":[[1,2,0,0,0,0],[3,3,0,0,0,0],[7,5,0,0,0,0]],"under":[[3,0,0,0,0,0],[4,2,0,0,0,0],[7,5,0,0,0,0]]},"trackrisk":{"over":[[0,3,0,0,0,0],[3,3,0,0,0,0],[8,4,0,0,0,0]],"under":[[3,0,0,0,0,0],[4,2,0,0,0,0],[8,4,0,0,0,0]]}},
+  "9": {"full":{"over":[[1,2,0,0,0,0],[2,3,0,0,0,1],[5,6,0,0,0,1]],"under":[[3,0,0,0,0,0],[5,1,0,0,0,0],[11,1,0,0,0,0]]},"fullrisk":{"over":[[1,2,0,0,0,0],[1,5,0,0,0,0],[2,10,0,0,0,0]],"under":[[3,0,0,0,0,0],[4,2,0,0,0,0],[8,4,0,0,0,0]]},"gate":{"over":[[1,2,0,0,0,0],[2,4,0,0,0,0],[6,6,0,0,0,0]],"under":[[3,0,0,0,0,0],[6,0,0,0,0,0],[10,2,0,0,0,0]]},"half":{"over":[[1,2,0,0,0,0],[3,3,0,0,0,0],[5,6,0,0,0,1]],"under":[[3,0,0,0,0,0],[5,1,0,0,0,0],[10,2,0,0,0,0]]},"pool":{"over":[[1,1,0,0,0,1],[2,3,0,0,0,1],[5,6,0,0,0,1]],"under":[[3,0,0,0,0,0],[5,1,0,0,0,0],[11,1,0,0,0,0]]},"raw":{"over":[[1,2,0,0,0,0],[2,4,0,0,0,0],[6,6,0,0,0,0]],"under":[[3,0,0,0,0,0],[5,1,0,0,0,0],[10,2,0,0,0,0]]},"role":{"over":[[1,2,0,0,0,0],[1,4,0,0,0,1],[4,7,0,0,0,1]],"under":[[3,0,0,0,0,0],[5,1,0,0,0,0],[11,1,0,0,0,0]]},"trackrisk":{"over":[[1,2,0,0,0,0],[1,5,0,0,0,0],[2,10,0,0,0,0]],"under":[[3,0,0,0,0,0],[5,1,0,0,0,0],[8,4,0,0,0,0]]}},
+  "early": {"full":{"over":[[2,1,0,0,0,0],[2,3,1,0,0,0],[4,5,1,2,0,0]],"under":[[3,0,0,0,0,0],[6,0,0,0,0,0],[11,1,0,0,0,0]]},"fullrisk":{"over":[[3,0,0,0,0,0],[4,1,0,1,0,0],[9,2,0,1,0,0]],"under":[[2,1,0,0,0,0],[5,1,0,0,0,0],[11,1,0,0,0,0]]},"gate":{"over":[[1,1,1,0,0,0],[2,3,1,0,0,0],[7,4,1,0,0,0]],"under":[[3,0,0,0,0,0],[6,0,0,0,0,0],[11,1,0,0,0,0]]},"half":{"over":[[2,1,0,0,0,0],[3,3,0,0,0,0],[5,5,0,2,0,0]],"under":[[3,0,0,0,0,0],[6,0,0,0,0,0],[9,2,1,0,0,0]]},"pool":{"over":[[2,1,0,0,0,0],[2,3,1,0,0,0],[4,5,1,2,0,0]],"under":[[3,0,0,0,0,0],[6,0,0,0,0,0],[12,0,0,0,0,0]]},"raw":{"over":[[2,1,0,0,0,0],[3,3,0,0,0,0],[7,4,0,1,0,0]],"under":[[3,0,0,0,0,0],[6,0,0,0,0,0],[9,2,1,0,0,0]]},"role":{"over":[[0,3,0,0,0,0],[2,3,1,0,0,0],[5,4,1,2,0,0]],"under":[[3,0,0,0,0,0],[6,0,0,0,0,0],[11,1,0,0,0,0]]},"trackrisk":{"over":[[2,1,0,0,0,0],[4,1,0,1,0,0],[8,3,0,1,0,0]],"under":[[2,1,0,0,0,0],[5,1,0,0,0,0],[11,1,0,0,0,0]]}},
+  "remaining": {"full":{"over":[[2,1,0,0,0,0],[2,2,1,1,0,0],[5,5,1,1,0,0]],"under":[[3,0,0,0,0,0],[6,0,0,0,0,0],[9,2,0,1,0,0]]},"gate":{"over":[[1,1,1,0,0,0],[4,1,1,0,0,0],[6,4,1,1,0,0]],"under":[[2,1,0,0,0,0],[4,2,0,0,0,0],[7,3,0,2,0,0]]},"half":{"over":[[2,1,0,0,0,0],[4,1,0,1,0,0],[7,4,0,1,0,0]],"under":[[3,0,0,0,0,0],[6,0,0,0,0,0],[12,0,0,0,0,0]]},"pool":{"over":[[2,1,0,0,0,0],[2,2,1,1,0,0],[5,5,1,1,0,0]],"under":[[3,0,0,0,0,0],[5,1,0,0,0,0],[8,3,0,1,0,0]]},"raw":{"over":[[3,0,0,0,0,0],[5,1,0,0,0,0],[7,3,1,1,0,0]],"under":[[1,1,0,1,0,0],[4,1,0,1,0,0],[7,4,0,1,0,0]]},"role":{"over":[[1,1,1,0,0,0],[2,2,1,1,0,0],[5,5,1,1,0,0]],"under":[[3,0,0,0,0,0],[5,1,0,0,0,0],[8,3,0,1,0,0]]}},
+  "served": {"served":{"over":[[1,2,0,0,0,0],[2,2,1,1,0,0],[4,5,2,1,0,0]],"under":[[3,0,0,0,0,0],[6,0,0,0,0,0],[11,1,0,0,0,0]]}}
+};
+const RESEARCH_NAMES = {
+  full: "Full adjustment", raw: "No adjustment", half: "Half adjustment",
+  gate: "Matchup gate", role: "Role weighted", pool: "Comparable pool",
+  fullrisk: "Full probability", trackrisk: "Tracking probability", served: "Published Website"
+};
+const RESEARCH_WINDOWS = {
+  common: ["W9–12 · common pre-slate", ["9","10","11","12"], "Same pre-slate boards. Each method selects its own players."],
+  late: ["W13–15 · late snapshots", ["13","14","15"], "These boards missed the registered primary timing. Shown separately."],
+  early: ["W16 · early replay", ["early"], "Older Thursday inputs. Supplemental replay with 15 games final."],
+  remaining: ["W16 · remaining games", ["remaining"], "Ten games remained on the Saturday board. Earlier games are excluded."],
+  served: ["W16 · published ranking", ["served"], "The actual Website list with started games frozen. Includes multiple selection times."]
+};
+
+function researchSummary(rows, cap) {
+  const totals = [0,0,0,0,0,0];
+  let perfect = 0, failed = 0, open = 0, short = 0;
+  for (const row of rows) {
+    row.forEach((v,i) => { totals[i] += v; });
+    if (row.reduce((a,b) => a + b) < cap) short++;
+    else if (row[1]) failed++;
+    else if (row[0] === cap) perfect++;
+    else open++;
+  }
+  const [wins, losses] = totals;
+  const rate = wins + losses ? (100 * wins / (wins + losses)).toFixed(1) + "%" : "—";
+  return { totals, wins, losses, rate, perfect, failed, open, short,
+    count: totals.reduce((a,b) => a + b), capacity: cap * rows.length };
+}
+
+function researchComparison(period, side, cap) {
+  const [, weeks, note] = RESEARCH_WINDOWS[period];
+  const index = [3,6,12].indexOf(cap);
+  const methods = Object.keys(RESEARCH_NAMES).filter(m => weeks.every(w => RESEARCH_RESULTS[w][m]));
+  const line = (name, rows) => {
+    const r = researchSummary(rows, cap);
+    const [, , unknown, pending, push, dnp] = r.totals;
+    return `<tr><th scope="row">${name}</th><td><b>${r.wins}–${r.losses}</b></td><td>${r.rate}</td>
+      <td>${r.count}/${r.capacity}</td><td>${r.perfect}/${rows.length}</td><td>${r.failed}</td>
+      <td>${r.open}</td><td>${r.short}</td><td>${unknown}</td><td>${pending}</td><td>${push}</td><td>${dnp}</td></tr>`;
+  };
+  const table = (title, body) => `<div class="rs-scroll" tabindex="0" role="region" aria-label="${title}">
+    <table><caption>${title}</caption><thead><tr><th scope="col">Method</th>
+    ${["W–L","Hit rate","Filled","All hit","Failed","Open","Short","Unknown","Pending","Push","DNP"].map(x => `<th scope="col">${x}</th>`).join("")}
+    </tr></thead><tbody>${body}</tbody></table></div>`;
+  const block = (title, origins) => table(title, methods.map(m =>
+    line(RESEARCH_NAMES[m], origins.map(w => RESEARCH_RESULTS[w][m][side][index]))).join(""));
+  return `<p>${note}</p>${block("First " + cap + (side === "under" ? " Unders" : " Overs") + " · " + weeks.length + (weeks.length > 1 ? " weeks" : " snapshot"), weeks)}
+    <p>Scroll across for unresolved outcomes. Hit rate uses wins and losses only. Filled shows selections against capacity.</p>
+    ${weeks.length > 1 ? "<details><summary>Results by week</summary>" + weeks.map(w => block("Week " + w, [w])).join("") + "</details>" : ""}`;
+}
+
+function renderResearch() {
+  const options = Object.entries(RESEARCH_WINDOWS).map(([k, [name]]) => `<option value="${k}">${name}</option>`).join("");
+  $("#main").innerHTML = `<section id="research-panel">
+    <header><strong>SHADOW RESEARCH &nbsp; / &nbsp; NFL 2026</strong>
+    <h2>How the methods compare</h2>
+    <p>Fixed review · Dec 28, 2026 · 07:11 UTC. Historical results only. Live Top Picks are unchanged.</p></header>
+    <div class="rs-controls">
+    <label>Snapshot<select id="rs-period">${options}</select></label>
+    <label>Side<select id="rs-side"><option value="under">Unders</option><option value="over">Overs</option></select></label>
+    <label>List size<select id="rs-size"><option value="12">Top 12</option><option value="6">First 6</option><option value="3">First 3</option></select></label>
+    </div>
+    <div id="rs-table" aria-live="polite"></div>
+    <details><summary>How to read these results</summary>
+    <p>Every list keeps its original order. All hit counts complete lists with every selection correct, out of all weeks shown. A loss fails a full list. Open lists have unresolved legs or a push and no loss. Short lists have empty slots and cannot count as perfect.</p>
+    <p>Each method has different selections. A statistical DNP indicates no appearance. Unknown includes unsupported outcomes. Neither indicates how a venue settled a bet. Week 16 uses supplemental final statistics alongside Website grades.</p>
+    <p>Full, half and none change the matchup adjustment to the starting forecast. Gate uses prior errors to decide when to apply it. The comparable pool and role weighting change the effect of similar players. Probability methods rank by modeled outcomes. Only methods with retained lists appear.</p>
+    <p>Lists overlap and several players can share one game. These exposed results cannot establish a future probability, a payout or a profitable strategy. The published ranking has its own record.</p></details></section>`;
+  const refresh = () => {
+    $("#rs-table").innerHTML = researchComparison($("#rs-period").value, $("#rs-side").value, Number($("#rs-size").value));
+  };
+  $("#research-panel").addEventListener("change", refresh);
+  refresh();
+}
+
 function renderAbout() {
   const sc = S.data.scoring;
   const scoreRows = [
@@ -4130,7 +4219,7 @@ function openGame(id, push = true) {
   gameTick();
 }
 
-// ---- links: #/props, #/fantasy, #/record, #/about, #/game/<id>/<tab>
+// ---- links: #/props, #/fantasy, #/record, #/research, #/about, #/game/<id>/<tab>
 
 function hashNow() {
   return S.gameView ? `#/game/${S.gameView}/${gs().tab}` : S.tab === "teams" && S.teamView ? `#/teams/${S.teamView}` : `#/${S.tab}`;
@@ -4153,7 +4242,7 @@ function applyHash() {
   }
   const tm = location.hash.match(/^#\/teams(?:\/([A-Z]{2,3}))?$/);
   if (tm) { S.gameView = null; S.tab = "teams"; S.teamView = tm[1] || null; return true; }
-  const t = location.hash.match(/^#\/(props|fantasy|compare|league|trade|mine|news|record|about)$/);
+  const t = location.hash.match(/^#\/(props|fantasy|compare|league|trade|mine|news|record|research|about)$/);
   if (t) { S.gameView = null; S.tab = t[1]; return true; }
   return false;
 }
@@ -5020,7 +5109,7 @@ function renderMine() {
 function render() {
   document.querySelectorAll(".tabs button").forEach((b) => b.classList.toggle("on", !S.gameView && b.dataset.tab === S.tab));
   if (S.gameView) { renderGame(); renderScores(); return; }
-  ({ props: renderProps, fantasy: renderFantasy, compare: renderCompare, league: renderLeagueTab, trade: renderTrade, mine: renderMine, news: renderNews, teams: renderTeams, record: renderRecord, about: renderAbout })[S.tab]();
+  ({ props: renderProps, fantasy: renderFantasy, compare: renderCompare, league: renderLeagueTab, trade: renderTrade, mine: renderMine, news: renderNews, teams: renderTeams, record: renderRecord, research: renderResearch, about: renderAbout })[S.tab]();
   updateSyncBtn();
   updateMineBadge();
   renderScores();
@@ -5469,7 +5558,7 @@ $("#reload").addEventListener("click", async () => {
 
 (async function start() {
   const saved = store("tab");
-  if (["props", "fantasy", "compare", "league", "trade", "mine", "news", "record", "about"].includes(saved)) S.tab = saved;
+  if (["props", "fantasy", "compare", "league", "trade", "mine", "news", "record", "research", "about"].includes(saved)) S.tab = saved;
   try {
     await load();
   } catch (err) {

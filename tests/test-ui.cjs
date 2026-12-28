@@ -760,3 +760,35 @@ console.log(JSON.stringify({suite:'v2-downstream-legacy-preservation',cases:case
     strict_categories:Object.keys(strict).length,saved_fpts_settlement:'UNAVAILABLE',
     legacy_gp_only_zero_and_missing_defense_allowance_debt:'PRESERVED_UNCERTIFIED',network:'forbidden',browser:'Node VM only'}));
 }
+
+// The review tab compares only fixed aggregate cohorts, even on the newest live board.
+{
+  const code = source.slice(source.indexOf('const RESEARCH_RESULTS'), source.indexOf('function renderResearch'));
+  const { researchComparison, researchSummary, data, windows } = vm.runInNewContext(code +
+    '\n({researchComparison, researchSummary, data: RESEARCH_RESULTS, windows: RESEARCH_WINDOWS})');
+  const records = Object.values(data).flatMap(methods => Object.values(methods));
+  assert.equal(records.length, 71);
+  for (const sides of records) for (const side of ['over','under']) {
+    const counts = sides[side];
+    assert.equal(counts.length, 3);
+    counts.forEach((row, i) => {
+      assert.equal(row.length, 6);
+      assert.ok(row.every((v,j) => Number.isInteger(v) && v >= (i ? counts[i-1][j] : 0)));
+      assert.ok(row.reduce((a,b) => a+b) <= [3,6,12][i]);
+    });
+  }
+  const t = researchSummary([[3,0,0,0,0,0],[1,1,0,1,0,0],[1,0,0,0,0,1],[1,0,1,0,1,0]],3);
+  assert.deepEqual([t.perfect,t.failed,t.open,t.short,t.count,t.capacity],[1,1,1,1,11,12]);
+  assert.equal(researchSummary([[0,0,0,3,0,0]],3).rate,'—');
+  for (const w of Object.keys(windows)) for (const side of ['over','under']) for (const cap of [3,6,12]) {
+    const html = researchComparison(w,side,cap);
+    assert.doesNotMatch(html,/NaN|undefined/);
+    assert.equal(html.includes('Published Website'), w === 'served');
+    assert.equal(html.includes('Tracking probability'), !['remaining','served'].includes(w));
+  }
+  assert.equal(data.early.pool.under[2][0],12);
+  assert.equal(data.remaining.half.under[2][0],12);
+  assert.equal(data.served.served.under[2][0],11);
+  assert.equal(data.served.served.over[2].join(','),'4,5,2,1,0,0');
+  assert.match(researchComparison('common','under',12),/37–9/);
+}
