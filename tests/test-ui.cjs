@@ -792,3 +792,33 @@ console.log(JSON.stringify({suite:'v2-downstream-legacy-preservation',cases:case
   assert.equal(data.served.served.over[2].join(','),'4,5,2,1,0,0');
   assert.match(researchComparison('common','under',12),/37–9/);
 }
+
+// The practice builder cannot treat an internal, edited, started or unavailable line as upcoming.
+{
+  const code = source.slice(source.indexOf('function builderRows('),source.indexOf('function mountResearchBuilder('));
+  const { builderRows, builderSummary } = vm.runInNewContext(code+'\n({builderRows, builderSummary})');
+  const kickoff = '2026-12-29T01:15Z';
+  const game = {id:'1',state:'pre',kickoff};
+  const prop = {key:'rec',line:4.5,line_from:'dk',lean:'under',adj:3.4};
+  const player = {id:'2',name:'A',game_id:'1',props:[prop,{...prop,line_from:'ours'},{...prop,lean:null},{...prop,line:NaN}]};
+  const board = {games:[game],players:[player],categories:{rec:{label:'Receptions'}}};
+  const top = {...prop,player_id:'2',game_id:'1',direction:'under',kickoff_utc:kickoff};
+  const rows = (g=game, at=Date.parse(kickoff)-1, injury={}) => builderRows(board,{'1':g},{under:[top]},at,()=>injury);
+  assert.equal(rows().length,1);
+  const a = rows()[0], b = {...a,id:'3',key:'b',side:'over'};
+  assert.ok(a.eligible && a.rank === 1);
+  assert.ok(!rows(game,Date.parse(kickoff))[0].eligible);
+  assert.ok(!rows({...game,state:'in'})[0].eligible);
+  assert.ok(!rows({...game,kickoff:'unknown'})[0].eligible);
+  assert.ok(!rows(game,0,{news:{inactive:true}})[0].eligible);
+  assert.ok(!rows(game,0,{status:'Out'})[0].eligible);
+  const available = new Set([a.key,b.key]);
+  const group = builderSummary([a,b],2,'mixed',available);
+  assert.ok(group.complete && group.games === 1);
+  assert.ok(!builderSummary([a,b],3,'mixed',available).complete);
+  assert.ok(!builderSummary([a,b],2,'under',available).complete);
+  assert.ok(!builderSummary([a,a],2,'under',available).complete);
+  assert.ok(!builderSummary([a,b],2,'mixed',new Set([a.key])).complete);
+  assert.ok(!builderSummary([a,{...b,side:'under'}],2,'mixed',available).complete);
+  assert.ok(builderSummary([a,{...b,side:'under'}],2,'under',available).complete);
+}

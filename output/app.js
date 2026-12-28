@@ -1265,6 +1265,7 @@ async function startSelectedRankings(board, overlay, api) {
     const doc = await validateSelectedRankings(saved.value, pointer, board, overlay);
     if (S.data !== board || S.weeklyOverlay !== overlay) return;
     S.selectedRankings = doc; S.selectedRankingsHash = saved.hash;
+    if (!S.gameView && S.tab === "research") $("#research-builder")?.refreshSavedLines?.();
     if (S.gameView) renderGame(); else if (S.tab === 'props') renderProps();
     else if (S.tab === 'record' && typeof renderRecord === 'function') renderRecord();
   } catch (_) { /* Explicit R0 Top fallback; selected forecasts remain visible. */ }
@@ -3265,12 +3266,140 @@ function researchComparison(period, side, cap) {
     ${weeks.length > 1 ? "<details><summary>Results by week</summary>" + weeks.map(w => block("Week " + w, [w])).join("") + "</details>" : ""}`;
 }
 
+// Private to the open page. No edits to My Picks, live line settings or rankings.
+let researchDraft;
+function builderRows(board, games, rankings, now, injury) {
+  const stats = new Set(["pass_yd","pass_cmp","pass_att","pass_td","pass_int","rec","rec_yd","rush_yd","rush_att","rush_rec_yd"]);
+  const result = [], seen = new Set();
+  const add = (p, prop, side, rank, kickoff) => {
+    const game = games[p.game_id];
+    const origin = board.games.find(g => g.id === p.game_id);
+    if (!origin || !game || game.id !== origin.id || !p.id || !stats.has(prop.key)
+        || !["dk","sleeper"].includes(prop.line_from) || !Number.isFinite(prop.line)
+        || !Number.isFinite(prop.adj) || !["over","under"].includes(side)) return;
+    const key = JSON.stringify([p.game_id, p.id, prop.key, side, prop.line_from, prop.line]);
+    if (seen.has(key)) return;
+    seen.add(key);
+    const status = injury(p);
+    const time = Date.parse(origin.kickoff);
+    const pre = origin.state === "pre" && game.state === "pre" && !game.completed
+      && time === Date.parse(game.kickoff) && time === Date.parse(kickoff) && time > now;
+    const unavailable = status.news?.inactive || /^(out|inactive|ir|injured reserve|suspended|pup)$/i.test(status.status || "");
+    result.push({ key, id: p.id, game: p.game_id, name: p.name, team: p.team, opp: p.opp,
+      stat: board.categories[prop.key].label, line: prop.line, book: prop.line_from, point: prop.adj,
+      side, rank, kickoff: origin.kickoff, status: status.news?.inactive ? "Inactive" : status.status,
+      eligible: Boolean(pre && !unavailable) });
+  };
+  for (const side of ["over","under"]) {
+    (rankings[side] || []).forEach((pick,i) => {
+      const p = board.players.find(x => x.id === pick.player_id && x.game_id === pick.game_id);
+      if (p && pick.direction === side && (!pick.product || pick.product === "reference_point")) {
+        add(p, pick, side, i+1, pick.kickoff_utc);
+      }
+    });
+  }
+  for (const p of board.players) {
+    for (const prop of p.props || []) {
+      if (prop.lean === "over" || prop.lean === "under") add(p, prop, prop.lean, null, board.games.find(g => g.id === p.game_id)?.kickoff);
+    }
+  }
+  return result;
+}
+
+function builderSummary(legs, size, mode, available) {
+  const games = new Set(legs.map(r => r.game)).size;
+  const sides = new Set(legs.map(r => r.side));
+  const issues = [];
+  if (legs.length > size) issues.push("Remove " + (legs.length - size) + " to fit this size.");
+  if (legs.some(r => !available.has(r.key))) issues.push("A saved leg is no longer eligible in this view. Remove it to continue.");
+  if (mode === "mixed" && sides.size < 2) issues.push("Mixed needs both an Over and an Under.");
+  if (mode !== "mixed" && legs.some(r => r.side !== mode)) issues.push("Remove legs from the other side or choose Mixed.");
+  if (new Set(legs.map(r => r.id)).size !== legs.length) issues.push("Use each player once.");
+  return { games, issues, complete: !issues.length && legs.length === size };
+}
+
+function mountResearchBuilder(panel) {
+  const board = S.data;
+  if (researchDraft?.board !== board) researchDraft = { board, legs: [], size: 2, mode: "mixed", scope: "upcoming", source: "all" };
+  const draft = researchDraft;
+  const label = r => `${r.name} · ${r.side === "under" ? "Under" : "Over"} ${r.line} ${r.stat}`;
+  panel.innerHTML = `<div class="rb-heading"><div><strong>WEEK ${esc(board.week)} · PRACTICE</strong><h2>Parlay builder</h2></div>
+    <button type="button" id="rb-reset">Clear</button></div>
+    <p>Build a hypothetical group from saved Website leans. Lines may have moved. No live odds, payouts or combined win probabilities.</p>
+    <div class="rb-sizes" role="group" aria-label="Leg count">${[2,3,4,5,6].map(n => `<button type="button" data-rb-size="${n}">${n} legs</button>`).join("")}</div>
+    <div class="rb-controls">
+      <label>Side<select id="rb-side"><option value="mixed">Mixed</option><option value="over">Overs</option><option value="under">Unders</option></select></label>
+      <label>Source<select id="rb-source"><option value="all">All saved leans</option><option value="top">Top Picks only</option></select></label>
+      <label>Games<select id="rb-scope"><option value="upcoming">Upcoming</option><option value="review">Full week · replay</option></select></label>
+    </div>
+    <div id="rb-summary" role="status"></div>
+    <div id="rb-legs"></div>
+    <label>Find a player, team or stat<input id="rb-search" type="search" placeholder="Search saved lines" autocomplete="off"></label>
+    <p id="rb-count"></p>
+    <div id="rb-options" role="group" aria-label="Saved selections"></div>
+    <small>One leg per player. The draft stays on this page until reload. Shared games can link outcomes. Verify current availability separately.</small>`;
+  const field = id => panel.querySelector("#rb-" + id);
+  for (const k of ["source","scope"]) field(k).value = draft[k];
+  field("side").value = draft.mode;
+  let rows = [];
+  const detail = r => `<span><b>${esc(label(r))}</b><small>${esc(r.team)} vs ${esc(r.opp)} · ${esc(LINE_FROM[r.book])} · forecast ${esc(r.point)}${r.rank ? " · Top #" + r.rank : ""}${r.status ? " · " + esc(r.status) : ""}</small></span>`;
+  function draw() {
+    const top = S.selectedRankings ? S.selectedRankings.picks : {};
+    const review = draft.scope === "review";
+    const pool = builderRows(board, S.games, top, Date.now(), injOf)
+      .filter(r => (review || r.eligible) && (draft.source !== "top" || r.rank));
+    const available = new Set(pool.map(r => r.key));
+    const { legs, size, mode } = draft;
+    const report = builderSummary(legs, size, mode, available);
+    for (const b of panel.querySelectorAll("[data-rb-size]")) b.setAttribute("aria-pressed", String(+b.dataset.rbSize === size));
+    field("summary").innerHTML = `<b>${review ? "Replay" : "Draft"} · ${legs.length}/${size} legs · ${report.games} games${report.complete ? " · Complete" : ""}</b>
+      ${report.games < legs.length ? "<div>Shared game exposure</div>" : ""}
+      ${review ? "<div>Includes started or finished games. Retrospective only.</div>" : ""}
+      ${report.issues.map(t => "<div>" + t + "</div>").join("")}`;
+    field("legs").innerHTML = legs.map((r,i) => `<button type="button" data-rb-remove="${i}">${detail(r)}<span>${available.has(r.key) ? "" : "Held · "}Remove</span></button>`).join("");
+    const query = field("search").value.trim().toLowerCase();
+    rows = pool.filter(r => (mode === "mixed" || mode === r.side)
+      && [label(r), r.team, r.opp, LINE_FROM[r.book]].join(" ").toLowerCase().includes(query));
+    field("count").textContent = rows.length ? rows.length + " saved choices · " + new Date(board.generated_at).toLocaleString()
+      : draft.source === "top" && !S.selectedRankings ? "Typed ranking unavailable. Try all saved leans."
+      : "No matching saved choices. Try another filter or full-week replay.";
+    field("options").innerHTML = rows.map((r,i) => {
+      const held = legs.some(l => l.id === r.id);
+      return `<button type="button" data-rb-add="${i}" ${held || legs.length >= size ? "disabled" : ""}>${detail(r)}<span>${held ? "Player used" : "+"}</span></button>`;
+    }).join("");
+  }
+  panel.addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.id === "rb-reset") draft.legs = [];
+    if (b.dataset.rbSize) draft.size = Number(b.dataset.rbSize);
+    if (b.dataset.rbRemove != null) draft.legs.splice(Number(b.dataset.rbRemove),1);
+    if (b.dataset.rbAdd != null) {
+      const leg = rows[Number(b.dataset.rbAdd)];
+      draw(); // Recheck kickoff, identity and availability before accepting this exact leg.
+      if (leg && rows.some(r => r.key === leg.key) && draft.legs.length < draft.size
+          && !draft.legs.some(r => r.id === leg.id)) draft.legs.push(leg);
+    }
+    draw();
+  });
+  panel.addEventListener("change", () => {
+    draft.mode = field("side").value;
+    for (const k of ["source","scope"]) draft[k] = field(k).value;
+    draw();
+  });
+  field("search").addEventListener("input", draw);
+  panel.refreshSavedLines = draw;
+  draw();
+}
+
 function renderResearch() {
   const options = Object.entries(RESEARCH_WINDOWS).map(([k, [name]]) => `<option value="${k}">${name}</option>`).join("");
   $("#main").innerHTML = `<section id="research-panel">
     <header><strong>SHADOW RESEARCH &nbsp; / &nbsp; NFL 2026</strong>
     <h2>How the methods compare</h2>
     <p>Fixed review · Dec 28, 2026 · 07:11 UTC. Historical results only. Live Top Picks are unchanged.</p></header>
+    <section id="research-builder" aria-label="Practice parlay builder"></section>
+    <h2>Historical results</h2>
     <div class="rs-controls">
     <label>Snapshot<select id="rs-period">${options}</select></label>
     <label>Side<select id="rs-side"><option value="under">Unders</option><option value="over">Overs</option></select></label>
@@ -3285,7 +3414,8 @@ function renderResearch() {
   const refresh = () => {
     $("#rs-table").innerHTML = researchComparison($("#rs-period").value, $("#rs-side").value, Number($("#rs-size").value));
   };
-  $("#research-panel").addEventListener("change", refresh);
+  mountResearchBuilder($("#research-builder"));
+  $("#research-panel .rs-controls").addEventListener("change", refresh);
   refresh();
 }
 
@@ -5117,6 +5247,7 @@ function render() {
 
 // Live ticks update numbers in place, so open cards, focus and scroll position survive
 function renderLiveParts() {
+  if (!S.gameView && S.tab === "research") return $("#research-builder")?.refreshSavedLines?.();
   if (!S.gameView && S.tab === "mine") { if (!document.activeElement?.matches("input")) { const y = window.scrollY; renderMine(); window.scrollTo(0, y); } return; }
   if (!S.gameView && S.tab === "league") { if ((S.leagueView || "team") === "matchups" && !document.activeElement?.matches("input")) { const y = window.scrollY; renderLeagueTab(); window.scrollTo(0, y); } return; }
   if (!S.gameView && S.tab === "compare") { if (!document.activeElement?.matches("input")) { const y = window.scrollY; renderCompare(); window.scrollTo(0, y); } return; }
