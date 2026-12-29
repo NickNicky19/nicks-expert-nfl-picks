@@ -51,6 +51,7 @@ async function check() {
   for (const field of [{line:2.5},{price:Infinity},{price:"2"},{lower:.5},{operator:"Sleeper"},{product:"flex"},
                        {observed:iso(-500000)},{observed:iso(1000)},{event:"z"},{team:"Z"},{market:"fpts"}])
     assert.match(await read({...value,qualified:[{...line,...field}]}),/failed verification/,JSON.stringify(field));
+  assert.match(await read({...value,state:"unavailable",qualified:[]}),/Assessment unavailable/);
   const failed=await read({...value,state:"partial",qualified:[]});
   assert.match(failed,/Incomplete price coverage/);
   assert.match(failed,/Last verified evaluation/);

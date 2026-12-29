@@ -1277,7 +1277,7 @@ async function startSelectedRankings(board, overlay, api) {
   } catch (_) { /* Explicit R0 Top fallback; selected forecasts remain visible. */ }
 }
 
-function pickCard(pick) {
+function pickCard(pick, rank) {
   const p = S.byId[pick.player_id];
   if (!p) return "";
   const label = S.data.categories[pick.key].label;
@@ -1287,9 +1287,9 @@ function pickCard(pick) {
   return `<div class="pick" data-open="${p.id}">
     ${avatar(p)}
     <div>
-      <div><b>${esc(p.name)}</b> <span class="pos ${p.pos}">${p.pos}</span>${injBadge(p)}</div>
+      <div><b>${rank ? "#"+rank+" · " : ""}${esc(p.name)}</b> <span class="pos ${p.pos}">${p.pos}</span>${injBadge(p)}</div>
       <div class="what">${pick.direction === "over" ? "Over" : "Under"} <b class="num">${pick.line}</b> ${label} <span class="muted">${oppText(p)}</span></div>
-      <div class="small">${LINE_FROM[pick.line_from] || "Our"} saved pregame line · ${adj != null ? `${pick.forecast_source === "SELECTED" ? `Selected ${pick.product === "point_mean" ? "mean" : "median"}` : pick.forecast_source === "CURRENT_BASELINE" || isClassicBaseline(pick.reference_model) ? "Current baseline fallback" : "R0 reference"} <b class="num">${fmt(adj)}</b> · ` : ""}over in ${pick.over} of ${pick.n} this season${liveLineText(p, pick.key, pick.line)}${originalIssue ? ` · ${esc(originalIssue)}` : ""}</div>
+      <div class="small">${LINE_FROM[pick.line_from] || "Our"} saved pregame line · ${adj != null ? `${pick.forecast_source === "SELECTED" ? `Selected ${pick.product === "point_mean" ? "mean" : "median"}` : pick.forecast_source === "CURRENT_BASELINE" || isClassicBaseline(pick.reference_model) ? "Current baseline fallback" : "R0 reference"} <b class="num">${fmt(adj,2)}</b> · ` : ""}over in ${pick.over} of ${pick.n} this season${liveLineText(p, pick.key, pick.line)}${originalIssue ? ` · ${esc(originalIssue)}` : ""}</div>
       ${progress(st, pick.line, pick.direction, pick.key)}
     </div>
     <div class="side">
@@ -1531,7 +1531,7 @@ function qualificationSummary() {
   const status = !linked ? "disabled" : expired ? "stale" : report.status;
   const complete = status === "evaluated_empty" || status === "evaluated_with_output";
   const messages = {
-    disabled:"Qualification system in development",
+    disabled:"Qualification system in development", unavailable:"Assessment unavailable",
     failed:"Report failed verification", stale:"Assessment expired",
     partial:"Incomplete price coverage", unverified:"Unverified observations",
     identity_conflict:"Offer identity conflict", evaluated_empty:"Evaluated · No offers qualified",
@@ -1540,13 +1540,13 @@ function qualificationSummary() {
   const escape = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
   const when = ms => new Date(ms).toISOString().replace("T"," ").slice(0,19) + " UTC";
   const list = side => typeof visibleTopPicks === "function" && board?.picks ? visibleTopPicks(side) : [];
-  const labels = board?.picks ? ` · ${list("over").length} Overs / ${list("under").length} Unders` : "";
+  const labels = board?.picks && list("over").length && list("under").length ? ` · ${list("over").length} Overs / ${list("under").length} Unders` : "";
   const historical = linked && Number.isFinite(report.success);
   const rows = complete ? report.rows : [];
-  return `<section class="rr-decision" aria-labelledby="rr-verdict">
+  return `<section class="rr-decision" data-qualification-state="${status}" aria-labelledby="rr-verdict">
     <small>QUALIFIED TOP PICKS</small>
     <h3 id="rr-verdict">${messages[status] || messages.failed}</h3>
-    ${!rows.length ? "<p><b>Pass · No verified edge</b></p>" : ""}
+    ${complete && !rows.length ? "<p><b>Pass · No verified edge</b></p>" : ""}
     ${status === "disabled" ? "<p>Verified current sportsbook prices and independently validated probabilities are unavailable. Qualification is disabled.</p>"
       : !complete ? "<p>No current verified evaluation is available. Saved lines alone cannot establish an edge.</p>" : ""}
     ${complete ? `<p>Assessed ${when(report.assessed)} · Valid until ${when(report.until)}</p>
@@ -1580,7 +1580,7 @@ function validateQualification(d, board, hash, now) {
     && Array.isArray(d.qualified) && d.qualified.length <= 1000);
   const status = d.state, success = d.last_success === null ? null : clock(d.last_success);
   required(success === null || success <= now);
-  if (["disabled","failed","partial","identity_conflict","unverified","stale"].includes(status)) {
+  if (["disabled","unavailable","failed","partial","identity_conflict","unverified","stale"].includes(status)) {
     required(!d.qualified.length);
     return {hash,status,success};
   }
@@ -1648,6 +1648,51 @@ async function loadQualification(board, hash, api) {
   if (report.until > Date.now()) setTimeout(refresh, report.until - Date.now() + 1);
 }
 
+// RS1 is a projection diagnostic. It never supplies qualification or a saved bet.
+function screenPass(board, pick, now) {
+  if (!Array.isArray(board?.games) || !Array.isArray(board.players) || board.execution_model?.matchup_strength !== 1) return false;
+  const games = board.games.filter(g => g.id === pick.game_id);
+  if (games.length !== 1) return false;
+  const game = games[0];
+  if (!game || game.state !== "pre" || game.completed || !(Date.parse(game.kickoff) > now)
+      || !["dk","sleeper"].includes(pick.line_from) || pick.line % 1 !== .5
+      || !["over","under"].includes(pick.direction)
+      || (pick.forecast_source && pick.forecast_source !== "CURRENT_BASELINE")) return false;
+  const row = { id:pick.player_id, game:pick.game_id, category:pick.key, book:pick.line_from,
+    line:pick.line, point:pick.adj, side:pick.direction };
+  if ((pick.model_version ?? pick.reference_model) !== board.execution_model.model) return false;
+  const player = board.players.find(p => p.id === row.id && p.game_id === row.game);
+  const prop = player?.props?.find(x => x.key === row.category);
+  if (player?.late || !prop || prop.proj !== prop.forecast_base || !Array.isArray(prop.values)) return false;
+  const view = researchLens(board, row);
+  if (!view || view.source !== "Provider" || view.n < 3) return false;
+  const sign = row.side === "over" ? 1 : -1;
+  const margin = board.categories[row.category].lean;
+  return view.points.every(p => sign * (p.value - (row.line + sign)) > margin);
+}
+
+function candidateScreen(overs, unders) {
+  const board = S.data, now = Date.now();
+  const matches = [...overs, ...unders].filter(p => {
+    const live = S.games?.[p.game_id];
+    if (live && (live.state !== "pre" || live.completed || !(Date.parse(live.kickoff) > now))) return false;
+    const list = (S.selectedRankings || board).picks?.[p.direction];
+    if (!Array.isArray(list) || !list.includes(p) || list.length > 12 ||
+        list.filter(x => x.player_id === p.player_id && x.game_id === p.game_id && x.key === p.key).length !== 1) return false;
+    return screenPass(board, p, now);
+  });
+  return `<details class="saved-ranks rs1"${S.rs1Open ? " open" : ""}>
+    <summary>Research candidates · ${matches.length} <small>Experimental</small></summary>
+    <p class="rank-context">RS1 · ${overs.length + unders.length} displayed rows screened. Upcoming provider projections with 3+ prior results that keep their margin at all three strengths, one unit harder. Saved lines only. No validated probability or profit estimate.</p>
+    ${matches.length ? matches.map(p => {
+      const rank = (S.selectedRankings || board).picks[p.direction].indexOf(p) + 1;
+      return `<div class="rs-row"><b>#${rank} · ${esc(S.byId[p.player_id]?.name || p.player_id)}</b>
+        <div>${p.direction === "under" ? "Under" : "Over"} ${p.line} ${esc(board.categories[p.key].label)} · ${esc(LINE_FROM[p.line_from])}</div>
+        <div class="small">Provider base · Full projection ${fmt(p.adj,2)}</div></div>`;
+    }).join("") : "<p>No displayed picks passed this screen.</p>"}
+  </details>`;
+}
+
 function renderProps() {
   const d = S.data;
   const f = S.f;
@@ -1661,8 +1706,27 @@ function renderProps() {
   const hasSelectedGaps = list.some(p => p.props.some(prop => (!f.cat || prop.key === f.cat) && selectedPropGap(p, prop)?.source === 'SELECTED'));
   const hasDisplayValues = f.cat && f.cat !== "fpts"
     && list.some(p => maeDisplayForecast(p, f.cat) || selectedPropForecast(p, f.cat));
-  const picksFor = (side) => visibleTopPicks(side).filter((x) => (!f.game || x.game_id === f.game) && (!f.cat || x.key === f.cat));
-  const pickList = (side) => picksFor(side).map(pickCard).join("") || `<div class="empty">No ${side} picks${f.game ? " in this game" : ""}.</div>`;
+  // Presentation only. Reuse the exact published order and the existing visibility gate.
+  const picksFor = side => visibleTopPicks(side).filter(x =>
+    (!f.game || x.game_id === f.game) && (!f.cat || x.key === f.cat));
+  const overs = picksFor("over"), unders = picksFor("under");
+  const rankColumn = (side, rows) => {
+    const title = side === "over" ? "Overs" : "Unders";
+    const preview = 2;
+    const source = (S.selectedRankings || d).picks[side];
+    const cards = rows.map(pick => pickCard(pick, source.indexOf(pick) + 1));
+    const rest = cards.slice(preview);
+    const more = rest.length ? `<details class="rank-more" data-rank-side="${side}"${S.moreRanks?.[side] ? " open" : ""}>
+        <summary><span class="rank-expand">Show ${rest.length} more ${title}</span><span class="rank-fold">Show fewer ${title}</span></summary>
+        ${rest.join("")}
+      </details>` : "";
+    return `<section class="picks" data-rank-column="${side}" aria-label="Projection rankings · ${title}">
+      <h3>${title} <span class="tag ${side}">${rows.length}</span></h3>
+      ${rows.length ? `<div class="small">${topPicksSourceCaption(rows)}</div>
+      ${cards.slice(0,preview).join("")}${more}` :
+      `<p class="note">No ${title} in ${f.cat || f.game ? "this filtered view" : "the saved rankings"}.</p>`}
+    </section>`;
+  };
 
   const promo = !S.sync && !store("syncPromoHidden")
     ? `<div class="sync-promo"><div><b>Sync your league</b> <span class="muted">Sleeper username or ESPN league ID: see your best lineup, weak spots and trade ideas with every team. Your league's scoring applies everywhere.</span></div>
@@ -1670,18 +1734,24 @@ function renderProps() {
     : "";
   $("#main").innerHTML = promo + `
     ${qualificationSummary()}
-    <details id="saved-ranks" class="saved-ranks"${S.showSavedRanks ? " open" : ""}>
-      <summary>Explore projection rankings · ${picksFor("over").length} Overs / ${picksFor("under").length} Unders</summary>
-      <p class="note">These research lists are saved for grading. Ranking alone cannot qualify a pick.</p>
-    <div class="picks-wrap">
-      <div class="picks"><h3>Over projections <span class="tag over">${picksFor("over").length}</span></h3><div class="small">${topPicksSourceCaption(picksFor("over"))}</div>${pickList("over")}</div>
-      <div class="picks"><h3>Under projections <span class="tag under">${picksFor("under").length}</span></h3><div class="small">${topPicksSourceCaption(picksFor("under"))}</div>${pickList("under")}</div>
+    <div class="filters rank-controls">
+      <select id="rank-game" aria-label="Filter rankings by game"><option value="">All games</option>${gameOpts}</select>
+      <select id="rank-cat" aria-label="Filter rankings by prop"><option value="">All props</option>${catOpts}</select>
     </div>
+    ${candidateScreen(overs, unders)}
+    <details id="saved-ranks" class="saved-ranks"${S.showSavedRanks === false ? "" : " open"}>
+      <summary>Projection rankings · ${overs.length} Overs / ${unders.length} Unders</summary>
+      <p class="rank-context">Original order by scaled projection gap · Saved lines for research only.${f.game || f.cat ? " Game and prop filters apply." : ""}</p>
+      <div class="picks-wrap">${rankColumn("over", overs)}${rankColumn("under", unders)}</div>
+      <details class="rank-method"><summary>How these rankings work</summary>
     <p class="note">Projection rankings use saved selected forecasts where available, with individually labeled ${isClassicBaseline(S.data.execution_model?.model) ? "current baseline" : "R0"} fallbacks. They rank forecast-minus-sportsbook-line gaps using fixed category scales, for eligible players with established roles. Selections and lines are saved before kickoff and frozen afterward. These gaps are not win probabilities or expected returns. Without a validated new selection snapshot, the lists explicitly fall back to ${isClassicBaseline(S.data.execution_model?.model) ? "the current baseline picks" : "the original R0 picks"}. <a href="#" data-goto="about">How it works</a></p>
 
+      </details>
     </details>
+    <details class="rank-method"><summary>Forecast sources and limits</summary>
     <p class="note" data-selected-product-status>${hasSelection ? "Selected forecasts are provisional and assume participation. Original forecast issue times remain visible; a website refresh is not new model inference. Selected forecast gaps are descriptive, not win probabilities. Highest-forecast mode uses available selected or independently typed display values; anytime TD uses its selected probability." : `No approved selected forecasts are available for the filtered players. Player leans use the individually identified ${reference} forecasts. Top Picks retain the sources labeled on each card. Gap sorting uses those same baseline values; it is not a research-model or probability ranking. Selected-value sorting is unavailable without compatible values.`} Fantasy points, on-pace estimates, game forecasts and the historical Record ${isClassicBaseline(S.data.execution_model?.model) ? "remain separate from selected forecasts. Current baseline projections use the corrected classic engine; historical results are not its performance record" : "remain explicitly on R0"}.</p>
     ${S.maeDisplay ? `<p class="note" data-mae-display-status>MAE display points are available for ${[...S.maeTargets].map(key => S.data.categories[key]?.label || key).map(esc).join(", ")}. Their separate same-model means are shown in player details. Highest-forecast display sorting uses these points where available; Biggest gap, Top Picks and probabilities keep the existing selection procedure and forecast. Display sorting is not a recorded selection strategy.</p>` : ""}
+    </details>
     <h2>Players <small>${list.length} shown</small></h2>
     <div class="filters">
       <div class="chips">${withFlex(["ALL", "QB", "RB", "WR", "TE"]).map((x) => `<button class="chip ${f.pos === x ? "on" : ""}" data-pos="${x}">${x === "ALL" ? "All" : x}</button>`).join("")}</div>
@@ -1705,6 +1775,13 @@ function renderProps() {
   savedRanks.addEventListener("toggle", () => {
     if (savedRanks.isConnected) S.showSavedRanks = savedRanks.open;
   });
+  for (const group of savedRanks.querySelectorAll("[data-rank-side]")) {
+    group.addEventListener("toggle", () => {
+      if (!group.isConnected) return;
+      S.moreRanks ??= {};
+      S.moreRanks[group.dataset.rankSide] = group.open;
+    });
+  }
 }
 
 // ---------------------------------------------------------------- fantasy tab
@@ -3357,6 +3434,12 @@ function renderRecord() {
   }).join("");
   const nothing = graded(c.top_over) + graded(c.top_under) + graded(c.leans) === 0;
   $("#main").innerHTML = `${displayed}
+    <section class="card" data-archive-revision="v8">
+      <h3>Corrected statistical record · 2026 Weeks 4–16</h3>
+      <p>2,844 hits · 2,536 misses · 48 statistical DNPs · 4 unresolved</p>
+      <p>Original Top Overs 77–71 · 3 DNPs · 5 unfilled<br>Original Top Unders 93–56 · 7 unfilled</p>
+      <small>Fixed December 29 review · Original ranks retained. Four Jawhar Jordan results lack participation evidence. Statistical grades only. The original weekly reports below retain their earlier grading.</small>
+    </section>
     <h2>Earlier recorded forecasts <small>${c.weeks} week${c.weeks === 1 ? "" : "s"}</small></h2><p class="note">Earlier saved forecasts are graded under their recorded statistical contract, with original issued reports preserved. This section grades archived list membership, which may differ from the typed list displayed in Props. Historical attribution comes from each saved record; missing model or policy identities remain unknown. These totals are not the performance record of the current baseline or newly selected methods.</p>
     <p class="note">${t.grading_version ? `Statistical grading ${esc(t.grading_version)}: unresolved data and pushes are excluded from hit-rate denominators. Historical regrading is not new prospective evidence.` : "Legacy grading snapshot: these totals have not yet been rebuilt by the upgraded grader."} ${t.grading_version === "statistical-presence-strict-v5-20261106" ? "Unknown or absent required statistics remain unresolved. Older compacted source rows cannot prove whether an omitted value was zero or missing. Prior published reports and forecasts are preserved; a grading correction is not a forecasting improvement." : ""} ${t.grading_version === "statistical-presence-verified-int-v6-20261112" ? 'Interception outcomes for 2026 Weeks 5–9 use independently checked final passing box scores, including explicitly reported zeros. The original selections are unchanged; this is an outcome/denominator correction, not a forecasting improvement. <a href="data/verified-int-v1/index.json" target="_blank" rel="noopener">Case ledger and source versions</a>. Earlier grades remain preserved.' : ""} ${t.grading_version === "statistical-presence-verified-int-v7-20261112" ? 'Interception outcomes for 2026 Weeks 4–9 use independently checked final passing box scores and explicit zeros. Week 4 adds two losses; the Week 5–9 record remains 47–39/86. These are stored leans, with coverage reported separately, not full-board or prospective accuracy. Original selections and earlier grades are preserved; this corrects measurement, not forecasting. <a href="data/verified-int-v1/index-v2.json" target="_blank" rel="noopener">Versioned case ledger</a> · <a href="data/verified-int-v1/README.md" target="_blank" rel="noopener">Evidence and coverage</a>.' : ""} This is not a sportsbook-settled profit record.</p>
     <p class="note">Historical picks and results from before this edition was created came from <a href="https://github.com/joshuam0y/joshua-moy-expert-nfl-picks" target="_blank" rel="noopener">Joshua Moy's original project</a>. The forecasting code is retained as the original benchmark; statistical grading is versioned separately. Inherited historical picks are not new prospective forecasts from this edition.</p>
@@ -3976,6 +4059,8 @@ function renderResearch() {
     <h2>How the methods compare</h2>
     <p>Fixed review · Dec 28, 2026 · 07:11 UTC. Historical results only. Live Top Picks are unchanged. Week 16 was frozen with 15 games final. <a href="#/record">Later Website grades</a> cover their own archived lists and do not revise this snapshot.</p></header>
     ${qualificationSummary()}
+    <button type="button" class="tbtn" data-view-rankings>View projection rankings on Props</button>
+    ${candidateScreen(visibleTopPicks("over"), visibleTopPicks("under"))}
     <details id="price-demo" class="rr-screen">
       <summary>Check a price · calculator</summary>
       <small>Use both American prices from the same book, player, market, half-point line and time. This example stays on your device and never qualifies a pick.</small>
@@ -5885,7 +5970,21 @@ function render() {
 }
 
 // Live ticks update numbers in place, so open cards, focus and scroll position survive
+document.addEventListener("toggle", ev => {
+  if (ev.target.isConnected && ev.target.matches?.("details.rs1")) S.rs1Open = ev.target.open;
+}, true);
+
 function renderLiveParts() {
+  if (!S.gameView && (S.tab === "research" || S.tab === "props")) {
+    const screen = document.querySelector(".rs1");
+    if (screen) {
+      const expanded = screen.open;
+      const rows = side => visibleTopPicks(side).filter(p => S.tab === "research" ||
+        ((!S.f.game || p.game_id === S.f.game) && (!S.f.cat || p.key === S.f.cat)));
+      screen.outerHTML = candidateScreen(rows("over"), rows("under"));
+      document.querySelector(".rs1").open = expanded;
+    }
+  }
   if (!S.gameView && S.tab === "research") return $("#research-builder")?.refreshSavedLines?.();
   if (!S.gameView && S.tab === "mine") { if (!document.activeElement?.matches("input")) { const y = window.scrollY; renderMine(); window.scrollTo(0, y); } return; }
   if (!S.gameView && S.tab === "league") { if ((S.leagueView || "team") === "matchups" && !document.activeElement?.matches("input")) { const y = window.scrollY; renderLeagueTab(); window.scrollTo(0, y); } return; }
@@ -5937,6 +6036,16 @@ document.addEventListener("click", (e) => {
     const id = drive.dataset.drive;
     S.openDrives.has(id) ? S.openDrives.delete(id) : S.openDrives.add(id);
     renderGame();
+    return;
+  }
+  if (t.closest("[data-view-rankings]")) {
+    S.showSavedRanks = true;
+    S.gameView = null;
+    S.tab = "props";
+    render();
+    syncHash(true);
+    $("#saved-ranks > summary")?.focus();
+    $("#saved-ranks")?.scrollIntoView({block:"start"});
     return;
   }
   const go = t.closest("[data-goto]");
@@ -6298,7 +6407,7 @@ document.addEventListener("change", (e) => {
     if (p) { setCompare(+t.dataset.cmpSlot, p.id); t.blur(); renderCompare(); }
     return;
   }
-  const set = { "f-game": "game", "f-cat": "cat", "f-sort": "sort" }[t.id];
+  const set = { "rank-game": "game", "rank-cat": "cat", "f-game": "game", "f-cat": "cat", "f-sort": "sort" }[t.id];
   if (set) { S.f[set] = t.value; if (set === "cat" && (!t.value || t.value === "fpts") && S.f.sort === "selected_value") S.f.sort = "selected_edge"; S.shown = 40; render(); return; }
   if (t.id === "f-out") { S.f.hideOut = t.checked; renderProps(); return; }
   if (t.id === "f-favs") { S.f.favs = t.checked; renderProps(); }

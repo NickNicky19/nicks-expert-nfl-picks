@@ -1035,7 +1035,8 @@ console.log(JSON.stringify({suite:'v2-downstream-legacy-preservation',cases:case
   const before = view();
   assert.match(before, /Qualification system in development/);
   assert.doesNotMatch(before, /0 Overs · 0 Unders|offers checked|Evaluated/);
-  assert.match(before, /No verified edge/);
+  assert.doesNotMatch(before, /No verified edge/);
+  assert.match(before, /data-qualification-state="disabled"/);
   assert.equal(f('−110','-110').fairUnder, .5);
   assert.equal(f('-110','-110').under, 110/210);
   assert.equal(f('+150','-200').over,.4);

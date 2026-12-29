@@ -89,6 +89,12 @@ class Qualification(unittest.TestCase):
                          participation=True,consensus=True,executable=True,terms=True)
         self.pair={s:dict(key,side=s,decimal=1.9) for s in ("over","under")}
 
+    def test_blocked_states_remain_distinct(self):
+        for state in ("unavailable", "partial", "disabled", "stale", "failed"):
+            result = self.run_case(state=state)
+            self.assertEqual(result["state"], state)
+            self.assertFalse(result["qualified"])
+
     def run_case(self,**options):
         self.bodies={k:q.encode({"fixture":k}) for k in q.BODIES}
         self.bodies.update(prices=q.encode([self.pair]),eligibility=q.encode([self.policy]))

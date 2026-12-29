@@ -17,7 +17,7 @@ SCHEMA = "website-qualification-v1"
 ADMISSIONS = frozenset()
 BODIES = ("schedule", "issue", "board", "eligibility", "prices", "rules", "model",
           "training", "workload", "review", "settlement")
-BLOCKS = {"disabled", "failed", "stale", "partial", "identity_conflict", "unverified"}
+BLOCKS = {"disabled", "unavailable", "failed", "stale", "partial", "identity_conflict", "unverified"}
 
 
 def encode(value):
