@@ -3472,7 +3472,8 @@ function studyRanks(board, games, now, injury) {
             Math.abs(gap) <= cat.lean || Math.abs(score) < policy.minimum_score) return;
         const side = gap > 0 ? "over" : "under";
         const row = {score,side,player_id:p.id,game_id:p.game_id,key:x.key,name:p.name,team:p.team,
-          book:x.line_from,line:x.line,point:value,source:v.source,peers:v.peers,n:v.n,status:status.status};
+          book:x.line_from,line:x.line,point:value,source:v.source,peers:v.peers,n:v.n,status:status.status,
+          stress:lineReview(v.points.map(t => t.value),side,x.line,cat.lean)};
         if (!best[a][side] || compareSelectedRankingItems(row,best[a][side]) < 0) best[a][side] = row;
       });
     }
@@ -3643,6 +3644,26 @@ function rankEvidence(board, r, strength, opened) {
   </details>`;
 }
 
+// Descriptive line stress only. No selection, repricing, or replacement beyond the chosen depth.
+function lineReview(points, side, line, margin) {
+  const d = side === "over" ? 1 : side === "under" ? -1 : 0;
+  if (!d || !Number.isFinite(line) || line <= 0 || !Number.isFinite(margin) || margin < 0 ||
+      !Array.isArray(points) || points.length !== 3 || !points.every(Number.isFinite))
+    return {holds:false, reason:"Evidence unavailable"};
+  const gap = Math.min(...points.map(v => d*(v-line)));
+  if (gap <= margin) return {holds:false, reason:"Strengths disagree or pass"};
+  const harder = line + d;
+  if (harder <= 0) return {holds:false, reason:"No positive stress line"};
+  const holds = points.every(v => d*(v-harder) > margin);
+  return {holds, reason:holds ? "All three hold at "+harder : "Margin lost at "+harder};
+}
+
+function reviewDepth(rows, cap, only) {
+  const original = rows.slice(0,cap).map((row,i) => ({row, rank:i+1}));
+  const stable = original.filter(x => x.row.stress.holds);
+  return {shown:only ? stable : original, count:stable.length};
+}
+
 function mountStudyRanks(panel) {
   const board = S.data, field = id => panel.querySelector("#rr-" + id);
   function draw() {
@@ -3652,6 +3673,8 @@ function mountStudyRanks(panel) {
     const side = field("side").value, cap = Number(field("size").value);
     const lists = result.lists.map(rows => rows.filter(r => r.side === side).slice(0,cap));
     const rows = lists[Number(field("method").value)];
+    const only = field("stable").checked;
+    const {shown, count} = reviewDepth(rows, cap, only);
     const stamp = Date.parse(board.generated_at);
     const shared = r => lists.every(list => list.some(q => q.player_id === r.player_id && q.game_id === r.game_id &&
       q.key === r.key && q.book === r.book && q.line === r.line));
@@ -3659,11 +3682,15 @@ function mountStudyRanks(panel) {
       ${result.games} upcoming game${result.games === 1 ? "" : "s"} · ${result.accepted}/${result.offers} screened lines with verified point arithmetic
       ${result.unverified ? " · " + result.unverified + " games missing timing checks" : ""}
       ${result.duplicates ? " · " + result.duplicates + " duplicate players excluded" : ""}</p>
-      ${rows.map((r,i) => `<div class="rr-row"><strong>${i+1}</strong><div><b>${esc(r.name)} · ${esc(r.team)}</b>
+      <div class="rr-screen"><b>${count} of ${rows.length} hold at a harder line</b>
+        <small>Base, half and full must all still clear the lean margin if the line moves ${side==="under"?"down":"up"} one stat unit. Hypothetical only. Shared inputs mean these are related forecasts.</small>
+        <small>Original ranks stay fixed. No replacements.</small></div>
+      ${shown.map(({row:r,rank}) => `<div class="rr-row"><strong>${rank}</strong><div><b>${esc(r.name)} · ${esc(r.team)}</b>
         <br>${side === "under" ? "Under" : "Over"} ${r.line} ${esc(board.categories[r.key].label)} · ${esc(LINE_FROM[r.book])}
         <small>${esc(r.source)} base · ${r.n} prior results · ${r.peers ?? "?"} peer player-games${r.status ? " · "+esc(r.status) : ""}</small>
+        <small class="rr-stress">${esc(r.stress.reason)}</small>
         ${shared(r) ? "<small class='rr-match'>All three lists</small>" : ""}</div>
-        <span>Point<b>${r.point.toFixed(2)}</b></span></div>${rankEvidence(board,r,Number(field("method").value),opened)}`).join("") || "<p>No qualifying upcoming selections.</p>"}
+        <span>Point<b>${r.point.toFixed(2)}</b></span></div>${rankEvidence(board,r,Number(field("method").value),opened)}`).join("") || (rows.length ? "<p>No rows hold at the harder line. Leave the list empty.</p>" : "<p>No qualifying upcoming selections.</p>")}
       <small>Saved board · ${Number.isFinite(stamp) ? esc(new Date(stamp).toLocaleString()) : "time unknown"}. Prices and quote times unverified.</small>`;
   }
   panel.addEventListener("toggle",draw);
@@ -3765,6 +3792,12 @@ function renderResearch() {
     <header><strong>SHADOW RESEARCH &nbsp; / &nbsp; NFL 2026</strong>
     <h2>How the methods compare</h2>
     <p>Fixed review · Dec 28, 2026 · 07:11 UTC. Historical results only. Live Top Picks are unchanged.</p></header>
+    <section class="rr-decision" aria-labelledby="rr-verdict">
+      <small>SELECTION CHECK</small>
+      <h3 id="rr-verdict">Pass · No verified edge</h3>
+      <p>A top rank measures distance from a saved line. This board lacks verified current prices and validated probabilities at those lines. No pick here clears both checks.</p>
+      <p>Use the rankings below to investigate sensitivity. Check the exact line, player role and workload before relying on a projection. It’s fine to leave the builder empty.</p>
+    </section>
     <details id="research-ranks">
       <summary>Compare upcoming rankings</summary>
       <p>Open “Why this rank?” for a line stress test and past workload ranges. Explore how changing the matchup adjustment moves players up or down. Each list starts fresh with upcoming games only. Official Top Picks keep their started slots.</p>
@@ -3774,6 +3807,7 @@ function renderResearch() {
         <label>Depth<select id="rr-size"><option>3</option><option>6</option><option>12</option></select></label>
       </div>
       <p>Ranks show the largest gaps relative to each stat’s scale. A higher rank does not mean a higher chance of winning. Availability uses the latest loaded status.</p>
+      <label class="rr-toggle"><input type="checkbox" id="rr-stable"> Only show leans that hold at a harder line</label>
       <div id="rr-out" aria-live="polite"></div>
     </details>
     <section id="research-builder" aria-label="Practice parlay builder"></section>

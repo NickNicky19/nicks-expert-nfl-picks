@@ -1007,3 +1007,24 @@ console.log(JSON.stringify({suite:'v2-downstream-legacy-preservation',cases:case
   player.log[1].st._presence.original_row.team='DAL';
   assert.match(card(),/fewer than three/);
 }
+
+// Research view only. Equality at the margin fails and filtering cannot refill or renumber.
+{
+  const code=source.slice(source.indexOf('function lineReview('),source.indexOf('function mountStudyRanks('));
+  const {lineReview:f,reviewDepth:g}=vm.runInNewContext(code+'\n({lineReview,reviewDepth})');
+  const a=f([4,3.5,3],'under',5.5,.5), b=f([2,2.4,3],'under',5.5,.5);
+  assert.equal(a.holds,false);
+  assert.equal(b.holds,true);
+  assert.equal(b.reason,'All three hold at 4.5');
+  assert.equal(f([3,4.5,5],'over',1.5,.5).holds,false);
+  assert.equal(f([4,4.5,5],'over',1.5,.5).holds,true);
+  assert.equal(f([0,.1,.2],'under',.5,.1).holds,false);
+  assert.equal(f([1,2,7],'under',5.5,.5).holds,false);
+  for(const pts of [[NaN,1,1],[null,1,1],[1,2],[]]) assert.equal(f(pts,'under',4.5,.5).holds,false);
+  const rows=[a,b,a,b].map(stress=>({stress})),before=JSON.stringify(rows);
+  assert.equal(g(rows,3,true).shown.map(x=>x.rank).join(','),'2');
+  assert.equal(g(rows,3,false).shown.map(x=>x.rank).join(','),'1,2,3');
+  assert.equal(g(rows,1,true).shown.length,0);
+  assert.equal(g([],12,true).count,0);
+  assert.equal(JSON.stringify(rows),before);
+}
