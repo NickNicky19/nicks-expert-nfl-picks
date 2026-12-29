@@ -136,7 +136,7 @@ jobs:
           PY
       - name: Prepare isolated provisional overlay (default R0)
         id: overlay
-        run: python tools/weekly_adaptive_overlay.py --root . --website-source-sha "$(git rev-parse HEAD)" --feed-policy config/weekly-derived-selected-policy-v30.json --feed-policy-sha256 3dab6cb19b40a4c74110623157f483634c5b06dc099c1b1a2e885b231638cc85
+        run: python tools/weekly_adaptive_overlay.py --root . --website-source-sha "$(git rev-parse HEAD)" --feed-policy config/weekly-derived-selected-policy-v31.json --feed-policy-sha256 aceeb25093ea1a8346ac03b9cdb3d86ece3c0e24f813cfa31868df6aa01bf194
       - name: Prepare independently typed MAE point display
         id: mae-display
         run: python tools/weekly_mae_display_v2.py --root . --website-source-sha "$(git rev-parse HEAD)" --policy config/weekly-mae-display-source-policy-v2.json --policy-sha256 aa5ceb748273e421cf61ad3d9d257df24fd468275344c503b157d1b46c5e616c

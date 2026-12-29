@@ -1518,29 +1518,46 @@ function mountPriceDemo() {
   });
 }
 
+// Only reports verified for the loaded board are visible. Never read selection
+// state from local storage, rankings, a query parameter or the price demo.
+const qualificationReports = new WeakMap();
+
 function qualificationSummary() {
-  // Only an owner-reviewed digest can be read. No query, local storage or raw ranking input.
   const state = typeof S !== "undefined" ? S : {};
-  const current = state.qualification;
-  const linked = current && current.board === state.data && current.hash === state.weeklyOverlayBoardHash;
-  let status = linked ? current.status : "disabled";
-  if (linked && current.until <= Date.now()) status = "stale";
+  const board = state.data;
+  const report = typeof qualificationReports === "object" && qualificationReports.get(board);
+  const linked = report && report.hash === state.weeklyOverlayBoardHash;
+  const expired = linked && report.until <= Date.now();
+  const status = !linked ? "disabled" : expired ? "stale" : report.status;
+  const complete = status === "evaluated_empty" || status === "evaluated_with_output";
   const messages = {
-    disabled: "Qualification disabled · No verified report",
-    failed: "Report failed verification", stale: "Offer or report expired",
-    partial: "Incomplete offer coverage", unverified: "Unverified observations",
-    identity_conflict: "Offer identity conflict", evaluated_empty: "Evaluated · No offers qualified",
-    evaluated_with_output: "Verified qualification report"
+    disabled:"Qualification system in development",
+    failed:"Report failed verification", stale:"Assessment expired",
+    partial:"Incomplete price coverage", unverified:"Unverified observations",
+    identity_conflict:"Offer identity conflict", evaluated_empty:"Evaluated · No offers qualified",
+    evaluated_with_output:"Verified qualification report"
   };
-  const picks = status === "evaluated_with_output" ? current.rows : [];
-  const count = side => picks.filter(x => x.side === side).length;
   const escape = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+  const when = ms => new Date(ms).toISOString().replace("T"," ").slice(0,19) + " UTC";
+  const list = side => typeof visibleTopPicks === "function" && board?.picks ? visibleTopPicks(side) : [];
+  const labels = board?.picks ? ` · ${list("over").length} Overs / ${list("under").length} Unders` : "";
+  const historical = linked && Number.isFinite(report.success);
+  const rows = complete ? report.rows : [];
   return `<section class="rr-decision" aria-labelledby="rr-verdict">
     <small>QUALIFIED TOP PICKS</small>
     <h3 id="rr-verdict">${messages[status] || messages.failed}</h3>
-    <p><b>${picks.length ? "Reviewed selections" : "Pass · No verified edge"}</b> · ${count("over")} Overs · ${count("under")} Unders shown</p>
-    ${status.startsWith("evaluated_") ? `<p>${current.evaluated} offers checked · ${escape(current.when)}</p>` : "<p>No current verified evaluation is available. Saved lines alone cannot establish an edge.</p>"}
-    ${picks.map(x => `<p>${escape(x.name)} · ${escape(x.identity.market)} · ${escape(x.side)} ${escape(x.identity.line)} · ${escape(x.identity.operator)} @ ${escape(x.price)}</p>`).join("")}
+    ${!rows.length ? "<p><b>Pass · No verified edge</b></p>" : ""}
+    ${status === "disabled" ? "<p>Verified current sportsbook prices and independently validated probabilities are unavailable. Qualification is disabled.</p>"
+      : !complete ? "<p>No current verified evaluation is available. Saved lines alone cannot establish an edge.</p>" : ""}
+    ${complete ? `<p>Assessed ${when(report.assessed)} · Valid until ${when(report.until)}</p>
+      <p>Evaluated ${report.evaluated} of ${report.expected} offers · Valid price pairs ${report.priced} of ${report.expected}</p>
+      <p>Excluded ${report.excluded} · Qualified ${rows.length}</p>
+      ${report.reasons.length ? `<details><summary>Why offers were excluded</summary>
+          <p>One offer may fail several checks.</p><ul>${report.reasons.map(r=>`<li>${escape(r)}</li>`).join("")}</ul></details>` : ""}` : ""}
+    ${historical ? `<p>Last verified evaluation · ${when(report.success)}</p>` : ""}
+    ${rows.map(x => `<p><b>${escape(x.name)}</b> · ${escape(x.market)} · ${x.side} ${x.line} · DraftKings @ ${x.price}</p>`).join("")}
+    ${state.tab === "research" ? "<p>Explore upcoming projections below. Research rankings are separate.</p>" :
+       `<p><a href="#/research" data-goto="research">Explore research rankings${labels}</a></p>`}
     <details><summary>What would qualify?</summary>
       <p>We need an exact pregame offer, a reliable workload forecast and an independently tested probability that clears the price even after allowing for uncertainty. The rule must also show an advantage in later games.</p>
       <p>Agreement across matchup strengths shares one underlying projection. A harder line tests sensitivity only.</p>
@@ -1548,36 +1565,87 @@ function qualificationSummary() {
   </section>`;
 }
 
+// This transport accepts a separately reviewed display summary. A private
+// receipt contains rejected proposals and must never be published here.
+function validateQualification(d, board, hash, now) {
+  const required = ok => { if (!ok) throw Error("Invalid qualification report"); };
+  const digest = h => typeof h === "string" && /^[a-f0-9]{64}$/.test(h);
+  const count = n => Number.isSafeInteger(n) && n >= 0 && n <= 100000;
+  const clock = value => {
+    required(typeof value === "string" && /^\d{4}-\d\d-\d\dT.*(?:Z|[+-]\d\d:\d\d)$/.test(value));
+    const ms = Date.parse(value); required(Number.isFinite(ms)); return ms;
+  };
+  required(d.schema === "qualification-display-v1" && d.board === hash && digest(hash)
+    && digest(d.receipt) && d.season === board.season && d.week === board.week
+    && Array.isArray(d.qualified) && d.qualified.length <= 1000);
+  const status = d.state, success = d.last_success === null ? null : clock(d.last_success);
+  required(success === null || success <= now);
+  if (["disabled","failed","partial","identity_conflict","unverified","stale"].includes(status)) {
+    required(!d.qualified.length);
+    return {hash,status,success};
+  }
+  const assessed = clock(d.decision), cutoff = clock(d.cutoff), until = clock(d.expires);
+  const persisted = clock(d.persisted), deadline = clock(d.deadline), read = clock(d.read_at);
+  const first = clock(d.first_kick), generated = clock(board.generated_at);
+  required(generated <= cutoff && assessed - generated <= 900000 && cutoff <= assessed
+    && assessed <= clock(d.issue_time) && clock(d.issue_time) <= persisted && persisted <= deadline
+    && deadline < first && persisted <= read && read <= now && read === success && read < until
+    && until <= first && until <= assessed + 300000);
+  const {expected, evaluated, priced, excluded} = d;
+  required(count(expected) && expected === evaluated && priced === expected && count(excluded)
+    && excluded + d.qualified.length === evaluated
+    && status === (d.qualified.length ? "evaluated_with_output" : "evaluated_empty"));
+  const labels = {eligible:"Eligibility", role:"Role", participation:"Participation", consensus:"Market comparison",
+    executable:"Price availability", terms:"Settlement terms", LOWER_BOUND:"Insufficient margin",
+    NO_INDEPENDENT_ADMISSION:"Awaiting independent validation"};
+  let failures = 0;
+  const reasons = Object.entries(d.exclusions).map(([key,n]) => {
+    required(Object.hasOwn(labels,key) && count(n) && n && n <= excluded);
+    failures += n;
+    return labels[key] + " · " + n + " (" + key + ")";
+  });
+  required(failures >= excluded);
+  const unique = new Set();
+  const rows = d.qualified.map(q => {
+    const p = board.players.find(x => x.id === q.athlete && x.game_id === q.event);
+    const game = board.games.find(g => g.id === q.event);
+    const observed = clock(q.observed);
+    const key = JSON.stringify([q.event,q.athlete,q.market]);
+    required(digest(d.review) && digest(q.offer_binding) && !unique.has(key)
+      && p && p.team === q.team && p.opp === q.opponent && q.team !== q.opponent
+      && game && first <= clock(game.kickoff) && q.operator === "DraftKings"
+      && q.product === "ordinary_single" && q.period === "full_game_ot"
+      && p.props?.some(x => x.key === q.market && x.line_from === "dk" && x.line === q.line)
+      && Number.isFinite(q.line) && q.line % 1 === .5 && ["over","under"].includes(q.side)
+      && Number.isFinite(q.price) && q.price > 1 && Number.isFinite(q.lower)
+      && q.lower <= 1 && q.lower * q.price > 1 + 1e-12
+      && observed <= cutoff && until <= observed + 300000);
+    unique.add(key);
+    return {name:p.name, market:board.categories[q.market].label, side:q.side, line:q.line, price:q.price};
+  });
+  return {hash,status,success,until,assessed,expected,evaluated,priced,excluded,reasons,rows};
+}
+
 async function loadQualification(board, hash, api) {
-  // Explicit, separate release step. No admissions in this candidate.
+  // No admissions in this candidate. A release must approve the exact public
+  // bytes and bind them to the actual board digest via the existing trusted reader.
   const releases = Object.freeze({});
   const digest = releases[hash];
   if (!digest || !/^[0-9a-f]{64}$/.test(digest)) return;
-  let report = {board, hash, status:"failed"};
+  let report = {hash, status:"failed"};
   try {
     const file = await api.bound("data/qualification/" + digest + ".json", 262144, fetch, 2000);
-    const d = file.value, m = d.meta, until = Date.parse(m.expires), now = Date.now();
-    if (file.hash !== digest || d.schema !== "website-qualification-v1" || d.bindings.board !== hash ||
-        m.week !== board.week || m.season !== board.season || !Array.isArray(d.qualified) ||
-        d.qualified.length !== d.qualified_count || !Number.isFinite(until) ||
-        !(Date.parse(m.persisted) <= now && now < until)) throw Error("Invalid qualification");
-    const rows = d.qualified.map(r => {
-      const q = r.identity, p = board.players.find(x => x.id === q.athlete && x.game_id === q.event);
-      if (!p || p.team !== q.team || p.opp !== q.opponent || r.blocked.length || !["over","under"].includes(r.side)
-          || !(r.lower * r.price > 1) || !(Date.parse(q.observed) <= now && until <= Date.parse(q.observed)+300000)
-          || !(until <= Date.parse(board.games.find(g => g.id === q.event).kickoff))) throw Error("Offer mismatch");
-      return {...r, name:p.name};
-    });
-    if (d.state.startsWith("evaluated_") && (d.expected !== d.evaluated || (d.state === "evaluated_with_output") !== !!rows.length)) throw Error("Invalid counts");
-    report = {board, hash, status:d.state, until, rows, evaluated:d.evaluated, when:m.decision};
+    if (file.hash !== digest) throw Error("Wrong qualification digest");
+    report = validateQualification(file.value, board, hash, Date.now());
   } catch { /* Keep failed state */ }
   if (S.data !== board || S.weeklyOverlayBoardHash !== hash) return;
-  S.qualification = report;
+  qualificationReports.set(board, report);
   const refresh = () => {
-    if (S.qualification === report) document.querySelectorAll(".rr-decision").forEach(el => { el.outerHTML = qualificationSummary(); });
+    if (S.data === board && qualificationReports.get(board) === report)
+      document.querySelectorAll(".rr-decision").forEach(el => { el.outerHTML = qualificationSummary(); });
   };
   refresh();
-  if (report.until) setTimeout(refresh, Math.max(1, report.until-Date.now()+1));
+  if (report.until > Date.now()) setTimeout(refresh, report.until - Date.now() + 1);
 }
 
 function renderProps() {
@@ -1604,7 +1672,7 @@ function renderProps() {
     ${qualificationSummary()}
     <details id="saved-ranks" class="saved-ranks"${S.showSavedRanks ? " open" : ""}>
       <summary>Explore projection rankings · ${picksFor("over").length} Overs / ${picksFor("under").length} Unders</summary>
-      <p class="note">These research lists are saved for grading. None is a qualified pick.</p>
+      <p class="note">These research lists are saved for grading. Ranking alone cannot qualify a pick.</p>
     <div class="picks-wrap">
       <div class="picks"><h3>Over projections <span class="tag over">${picksFor("over").length}</span></h3><div class="small">${topPicksSourceCaption(picksFor("over"))}</div>${pickList("over")}</div>
       <div class="picks"><h3>Under projections <span class="tag under">${picksFor("under").length}</span></h3><div class="small">${topPicksSourceCaption(picksFor("under"))}</div>${pickList("under")}</div>
@@ -5872,7 +5940,7 @@ document.addEventListener("click", (e) => {
     return;
   }
   const go = t.closest("[data-goto]");
-  if (go) { e.preventDefault(); S.tab = go.dataset.goto; render(); window.scrollTo(0, 0); return; }
+  if (go) { e.preventDefault(); S.tab = go.dataset.goto; S.gameView = null; render(); syncHash(true); window.scrollTo(0, 0); return; }
   const nv = t.closest("[data-newsview]");
   if (nv) { S.newsView = nv.dataset.newsview; renderNews(); return; }
   if (t.closest("[data-newsmine]")) { S.newsMine = !S.newsMine; renderNews(); return; }

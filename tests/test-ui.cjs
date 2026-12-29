@@ -1033,7 +1033,8 @@ console.log(JSON.stringify({suite:'v2-downstream-legacy-preservation',cases:case
   const code = source.slice(source.indexOf('function breakEvenDemo('),source.indexOf('function renderProps('));
   const {breakEvenDemo:f, qualificationSummary:view} = vm.runInNewContext(code+'\n({breakEvenDemo,qualificationSummary})');
   const before = view();
-  assert.match(before, /0 Overs · 0 Unders/);
+  assert.match(before, /Qualification system in development/);
+  assert.doesNotMatch(before, /0 Overs · 0 Unders|offers checked|Evaluated/);
   assert.match(before, /No verified edge/);
   assert.equal(f('−110','-110').fairUnder, .5);
   assert.equal(f('-110','-110').under, 110/210);

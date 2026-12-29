@@ -129,3 +129,29 @@ class Qualification(unittest.TestCase):
             self.assertEqual(json.loads(raw)["state"],"stale")
             with self.assertRaises(FileExistsError):
                 q.seal_private(d,self.meta,self.bodies)
+
+    def test_review_projection_and_readback(self):
+        from qualification_display_v1 import display
+        def bind(case):
+            raw=q.encode(case)
+            return raw,dict(origin="fixture",sha256=q.sha(raw),readback_at=self.now)
+        receipt=self.run_case()
+        raw, proof=bind(receipt)
+        summary=display(raw,proof,self.bodies)
+        self.assertEqual(summary["exclusions"],{"NO_INDEPENDENT_ADMISSION":1})
+        self.assertEqual((summary["evaluated"],summary["priced"],summary["excluded"]),(1,1,1))
+        self.assertNotIn("decisions",summary)
+        self.assertNotIn("athlete",q.encode(summary).decode())
+        self.assertEqual(summary["last_success"],self.now)
+        broken, failed=bind(self.run_case(state="partial"))
+        self.assertEqual(display(broken,failed,self.bodies,prior=(raw,proof,self.bodies))["last_success"],self.now)
+        with self.assertRaisesRegex(ValueError,"RECEIPT_DIGEST"):
+            display(broken,proof,self.bodies)
+        with self.assertRaisesRegex(ValueError,"RECEIPT_CHANGED"):
+            display(raw,proof,{**self.bodies,"prices":b"[]"})
+        with patch.object(q,"ADMISSIONS",frozenset({receipt["commitment"]})):
+            qualified=display(*bind(self.run_case()),self.bodies)
+            self.assertEqual(len(qualified["qualified"]),1)
+            self.assertEqual(qualified["qualified"][0]["line"],4.5)
+            self.assertNotIn("offer",qualified["qualified"][0])
+        self.assertRaises(ValueError,display,*bind({**receipt,"qualified_count":7}),self.bodies)
