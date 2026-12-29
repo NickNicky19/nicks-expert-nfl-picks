@@ -1028,3 +1028,18 @@ console.log(JSON.stringify({suite:'v2-downstream-legacy-preservation',cases:case
   assert.equal(g([],12,true).count,0);
   assert.equal(JSON.stringify(rows),before);
 }
+
+{
+  const code = source.slice(source.indexOf('function breakEvenDemo('),source.indexOf('function renderProps('));
+  const {breakEvenDemo:f, qualificationSummary:view} = vm.runInNewContext(code+'\n({breakEvenDemo,qualificationSummary})');
+  const before = view();
+  assert.match(before, /0 Overs · 0 Unders/);
+  assert.match(before, /No verified edge/);
+  assert.equal(f('−110','-110').fairUnder, .5);
+  assert.equal(f('-110','-110').under, 110/210);
+  assert.equal(f('+150','-200').over,.4);
+  assert.equal(f('+150','-200').under,2/3);
+  assert.ok(Math.abs(f('+150','-200').fairUnder-.625)<1e-12);
+  for(const p of ['',null,undefined,'1.91','099','1e3','+99','NaN','110x']) assert.equal(f(p,'-110'),null);
+  assert.equal(view(),before);
+}
