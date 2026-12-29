@@ -973,3 +973,37 @@ console.log(JSON.stringify({suite:'v2-downstream-legacy-preservation',cases:case
   y.line_from='ours';assert.equal(read().length,0);
   y.line_from='sleeper';assert.equal(read().length,0);
 }
+
+// Neither changing a stress line nor inspecting workload may mutate the board.
+{
+  const code=source.slice(source.indexOf('function researchRound('),source.indexOf('function mountResearchBuilder('));
+  const {pointSupport,pointSupportCard}=vm.runInNewContext(code+'\n({pointSupport,pointSupportCard})',{esc:String});
+  const view={points:[{value:20,lean:'Over'},{value:21,lean:'Over'},{value:23,lean:'Over'}]};
+  const a=pointSupport(view,18.5,.8,2);
+  assert.equal(a.label,'Matchup adds most of the gap');
+  assert.equal(a.harder,19.5);assert.equal(a.survives,true);assert.equal(a.shared,3);
+  assert.equal(pointSupport(view,18.5,.8,0).survives,false);
+  assert.equal(pointSupport(view,18.5,NaN,1),null);
+  const b={points:[{value:9,lean:'Over'},{value:6,lean:'Pass'},{value:4.5,lean:'Under'}]};
+  assert.equal(pointSupport(b,6.5,1,1),null);
+  assert.equal(pointSupport(b,6.5,1,2).label,'Base leans the other way');
+  assert.equal(pointSupport(b,6.5,1,2).survives,false);
+  b.points[0]={value:6.5,lean:'Pass'};
+  assert.equal(pointSupport(b,6.5,1,2).label,'Base passes');
+  const prop={key:'pass_td',line:1.5,values:[]};
+  const board={week:6,season:2026,categories:{pass_td:{lean:.3}}};
+  const player={id:'1',team:'KC',props:[prop,{key:'pass_att',values:[]}],log:[]};
+  for(const [w,n,y] of [[1,0,0],[2,20,1],[3,40,0],[4,25,2],[5,7,null],[6,90,10]]){
+    for(const p of player.props)p.values.push({s:2026,w,opp:'NYG',v:p===prop?y:n});
+    player.log.push({w,opp:'NYG',st:{pass_td:y,pass_att:n,_presence:{kind:'actual',
+      original_row:{team:'KC',player_id:'1',opponent:'NYG',stats:{gp:1}},source_context:{season:2026,week:w}}}});
+  }
+  const before=JSON.stringify(player);
+  const card=()=>pointSupportCard(board,player,prop,{points:[0,1,2].map(()=>({lean:'Under',value:0.5}))},2);
+  assert.match(card(),/0–40 attempts in 4 paired games/);
+  assert.match(card(),/0.0% to 8.0% in 3 games with volume/);
+  assert.doesNotMatch(card(),/At 0.5 the Under lean holds/);
+  assert.equal(JSON.stringify(player),before);
+  player.log[1].st._presence.original_row.team='DAL';
+  assert.match(card(),/fewer than three/);
+}

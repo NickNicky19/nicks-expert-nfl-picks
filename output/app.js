@@ -3415,6 +3415,8 @@ function researchComparisonCard(board, r) {
   const v = researchLens(board,r);
   if (!v) return "<p>Matching forecast inputs unavailable for this saved selection.</p>";
   const a = v.load;
+  const player = board.players.find(p => p.id === r.id && p.game_id === r.game);
+  const prop = player.props.find(x => x.key === r.category);
   return `<p><b>${esc(r.name)} · ${r.side === "under" ? "Under" : "Over"} ${esc(r.line)} ${esc(r.stat)}</b><small>${esc(r.team)} vs ${esc(r.opp)} · ${esc(LINE_FROM[r.book])} · ${r.eligible ? "Saved pregame line" : "Replay only"}</small></p>
     <div class="rl-grid">${v.points.map((t,i) => `<div><small>${[v.source,"Half","Full"][i]}</small><b>${t.value.toFixed(2)}</b>${t.lean}</div>`).join("")}</div>
     <small>Matchup ×${v.factor.toFixed(3)} · ${v.peers === null ? "Peer count unknown" : v.peers === 0 ? "No peer observations" : v.peers + " peer observations"}</small>
@@ -3422,6 +3424,7 @@ function researchComparisonCard(board, r) {
     ${a ? `<div class="rl-load"><b>What would clear the line?</b><p>At the prior rate, ${a.target} ${esc(r.stat.toLowerCase())} would take about <b>${a.required} ${a.unit}</b>.</p>
       <small>Prior average ${a.avg.toFixed(1)} ${a.unit} · Provider ${a.provider == null ? "unavailable" : a.provider.toFixed(2)}</small>
       <small>${a.count} paired games · ${r.category === "pass_cmp" ? (100*a.rate).toFixed(1)+"% completions" : a.rate.toFixed(2)+" yards per "+(a.unit === "catches" ? "catch" : a.unit === "passes" ? "pass attempt" : "carry")}</small></div>` : ""}
+    ${pointSupportCard(board,player,prop,v,2)}
     ${evidenceStrip(board,r,v)}
     ${volumeHistory(v,r)}
     <small>Same saved line and margins at three matchup strengths. Only Full powers the current board. Prior rates are descriptive. Actual volume and efficiency can change.</small>`;
@@ -3503,6 +3506,64 @@ function priorTeamEvidence(board,p) {
 }
 
 // The denominator is observed participation on this team, never scheduled games.
+// A sensitivity check for the displayed point. Never supplies a probability or a ranking.
+function pointSupport(view, line, margin, strength) {
+  if (!Number.isFinite(line) || line <= 0 || !Number.isFinite(margin) || margin < 0 ||
+      ![0,1,2].includes(strength) || view?.points?.length !== 3) return null;
+  const [base] = view.points, picked = view.points[strength];
+  if (!view.points.every(t => Number.isFinite(t.value))) return null;
+  const d = picked.lean === "Over" ? 1 : picked.lean === "Under" ? -1 : 0;
+  if (!d || d * (picked.value - line) <= margin) return null;
+  const gap = d * (picked.value - line), baseGap = d * (base.value - line);
+  const shared = view.points.filter(t => t.lean === picked.lean).length;
+  const label = base.lean === "Pass" ? "Base passes" : base.lean !== picked.lean ?
+    "Base leans the other way" : gap - baseGap > gap / 2 ?
+    "Matchup adds most of the gap" : "Base supports the lean";
+  const harder = line + d;
+  return { label, shared, gap, shift:picked.value-base.value, room:gap-margin,
+    harder:harder > 0 ? harder : null, survives:harder > 0 && d*(picked.value-harder)>margin };
+}
+
+function pointSupportCard(board, player, prop, view, strength) {
+  const x = pointSupport(view,prop.line,board.categories[prop.key]?.lean,strength);
+  if (!x) return "";
+  const name = ["Base","Half","Full"][strength];
+  const side = view.points[strength].lean;
+  const move = x.shift === 0 ? "No change from base" :
+    (x.shift > 0 ? "+" : "") + x.shift.toFixed(2) + " from base";
+  const fmt = a => a > 0 && a < .005 ? "<0.01" : a.toFixed(2);
+  const {games,actual} = priorTeamEvidence(board,player);
+  const key = {pass_cmp:"pass_att",pass_yd:"pass_att",pass_td:"pass_att",
+    pass_int:"pass_att",rush_yd:"rush_att",rec_yd:"rec"}[prop.key];
+  const drivers = key ? player.props.filter(t=>t.key===key) : [];
+  let detail = "";
+  if (drivers.length === 1) {
+    const pairs = games.map(g=>[actual(drivers[0],g),actual(prop,g)])
+      .filter(([n,y])=>n !== null && n>=0 && y !== null && (n>0 || y===0) &&
+        (!["pass_cmp","pass_td","pass_int"].includes(prop.key) || y>=0 && y<=n));
+    const positive = pairs.filter(([n])=>n>0);
+    const unit = {pass_att:"attempts",rush_att:"carries",rec:"catches"}[key];
+    const range = a => Math.min(...a)+"–"+Math.max(...a);
+    const rates = positive.map(([n,y])=>y/n);
+    const pct = ["pass_cmp","pass_td","pass_int"].includes(prop.key);
+    const rate = v => pct ? (100*v).toFixed(1)+"%" : v.toFixed(2);
+    detail = pairs.length ? `<small>Workload · ${range(pairs.map(([n])=>n))} ${unit} in ${pairs.length} paired games</small>
+      <small>Per ${{pass_att:"attempt",rush_att:"carry",rec:"catch"}[key]} · ${rates.length>=3 ?
+        rate(Math.min(...rates))+" to "+rate(Math.max(...rates))+" in "+rates.length+" games with volume" :
+        "fewer than three games with volume"}</small>
+      <small>Earlier same-team ranges only. Zero volume has no per-unit rate.</small>` :
+      "<small>Paired workload history unavailable.</small>";
+  }
+  return `<section class="rs-check" aria-label="Point sensitivity">
+    <small>${name} · ${side} ${prop.line} · ${x.shared}/3 leans agree</small>
+    <b>${x.label}</b>
+    <div><span>${move}</span><span>${esc(fmt(x.room))} past margin</span></div>
+    ${x.harder === null ? "" : `<p>At ${x.harder} the ${side} lean ${x.survives ? "holds" : "drops out"}. Hypothetical line only.</p>`}
+    ${detail}
+    <small>These are point differences. Win probability and market odds are unavailable here.</small>
+  </section>`;
+}
+
 function evidenceStrip(board,row,view) {
   const p = board.players.find(z => z.id === row.id && z.game_id === row.game);
   const x = p?.props?.find(a => a.key === row.category);
@@ -3572,6 +3633,7 @@ function rankEvidence(board, r, strength, opened) {
       <small>Forecast minus line <b>${gap > 0 ? "+" : ""}${gap.toFixed(2)}</b> · Scaled gap <b>${Math.abs(r.score).toFixed(2)}</b></small>
       <div class="rl-grid">${v.points.map((t,i) => `<div class="${i === strength ? "rr-focus" : ""}">${esc([v.source,"Half","Full"][i])}<b>${t.value.toFixed(2)}</b>${t.lean}</div>`).join("")}</div>
       <small>${v.n ? `This side cleared in <b>${hits} of ${v.n}</b> prior games with known stats at this threshold.` : "No qualified history for this threshold."} These strengths share one base.</small>
+      ${pointSupportCard(board,p,x,v,strength)}
       ${evidenceStrip(board,{id:p.id,game:p.game_id,category:x.key},v)}
       ${pairs.length ? `<h4>How often did both clear?</h4><small>Same player · same book · today's lines applied to prior games with this team</small>
         ${pairs.map(z => `<div class="rr-pair"><div>${z.side === "over" ? "Over" : "Under"} ${z.line} ${esc(board.categories[z.key].label)}</div><b>${z.n ? z.both+" / "+z.n : "Unknown"}</b></div>`).join("")}
@@ -3705,7 +3767,7 @@ function renderResearch() {
     <p>Fixed review · Dec 28, 2026 · 07:11 UTC. Historical results only. Live Top Picks are unchanged.</p></header>
     <details id="research-ranks">
       <summary>Compare upcoming rankings</summary>
-      <p>Explore how changing the matchup adjustment moves players up or down. Each list starts fresh with upcoming games only. Official Top Picks keep their started slots.</p>
+      <p>Open “Why this rank?” for a line stress test and past workload ranges. Explore how changing the matchup adjustment moves players up or down. Each list starts fresh with upcoming games only. Official Top Picks keep their started slots.</p>
       <div class="rr-fields">
         <label>Strength<select id="rr-method"><option value="2">Full</option><option value="1">Half</option><option value="0">None</option></select></label>
         <label>Side<select id="rr-side"><option value="under">Unders</option><option value="over">Overs</option></select></label>
