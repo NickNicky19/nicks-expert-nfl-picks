@@ -935,6 +935,21 @@ console.log(JSON.stringify({suite:'v2-downstream-legacy-preservation',cases:case
       source_context:{week:w,season:2026},original_row:{player_id:'1',team:'DET',opponent:'KC',stats:{gp:1}}}}});
   }
   const orig=JSON.stringify(b), read=()=>linked(b,p,x,'under',2);
+
+  const coverage=vm.runInNewContext(code+'\nevidenceStrip');
+  const inspect=b=>coverage(b,{id:'1',game:'g',category:'rush_rec_yd'},
+    {source:'Provider',points:[{lean:'Pass'},{lean:'Over'},{lean:'Over'}]});
+  const shown=inspect(b);
+  assert.match(shown,/3\/3 logged appearances.*1 zero .*0 unknown/);
+  assert.match(shown,/Only the adjustment creates a lean/);
+  assert.ok(!shown.includes('W4'));
+  const partial=JSON.parse(orig);
+  delete partial.players[0].log[2].st.rec_yd;
+  assert.match(inspect(partial),/2\/3 logged appearances.*0 zeros .*1 unknown/);
+  partial.players[0].log[0].st._presence.original_row.team='NYG';
+  assert.match(inspect(partial),/1\/2 logged appearances/);
+  partial.players[0].log.push(partial.players[0].log[1]);
+  assert.match(inspect(partial),/0\/1 logged appearances/);
   assert.equal(read()[0].n,3);
   assert.equal(read()[0].both,1);
   assert.equal(linked(b,p,x,'under',0).length,0);

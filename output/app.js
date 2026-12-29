@@ -3422,6 +3422,7 @@ function researchComparisonCard(board, r) {
     ${a ? `<div class="rl-load"><b>What would clear the line?</b><p>At the prior rate, ${a.target} ${esc(r.stat.toLowerCase())} would take about <b>${a.required} ${a.unit}</b>.</p>
       <small>Prior average ${a.avg.toFixed(1)} ${a.unit} · Provider ${a.provider == null ? "unavailable" : a.provider.toFixed(2)}</small>
       <small>${a.count} paired games · ${r.category === "pass_cmp" ? (100*a.rate).toFixed(1)+"% completions" : a.rate.toFixed(2)+" yards per "+(a.unit === "catches" ? "catch" : a.unit === "passes" ? "pass attempt" : "carry")}</small></div>` : ""}
+    ${evidenceStrip(board,r,v)}
     ${volumeHistory(v,r)}
     <small>Same saved line and margins at three matchup strengths. Only Full powers the current board. Prior rates are descriptive. Actual volume and efficiency can change.</small>`;
 }
@@ -3479,9 +3480,7 @@ function studyRanks(board, games, now, injury) {
 }
 
 // Descriptive only. Compare today's thresholds in common, earlier team games.
-function linkedEvidence(board, p, x, side, strength) {
-  const props = p.props || [];
-  const pairs = [];
+function priorTeamEvidence(board,p) {
   const prior = (p.log || []).filter(g => Number.isInteger(g.w) &&
     g.w > 0 && g.w < board.week);
   const actual = (a, g) => {
@@ -3500,6 +3499,42 @@ function linkedEvidence(board, p, x, side, strength) {
       p.team && o.team === p.team && g.opp && o.opponent === g.opp &&
       (o.stats?.gp === 1 || (Number.isFinite(g.snp) && Number.isFinite(g.tsnp) && g.snp > 0 && g.snp <= g.tsnp));
   });
+  return {games,actual,hit};
+}
+
+// The denominator is observed participation on this team, never scheduled games.
+function evidenceStrip(board,row,view) {
+  const p = board.players.find(z => z.id === row.id && z.game_id === row.game);
+  const x = p?.props?.find(a => a.key === row.category);
+  if (!x) return "";
+  const {games,actual} = priorTeamEvidence(board,p);
+  const results = games.map(g => ({week:g.w,value:actual(x,g)})).sort((a,b) => a.week-b.week);
+  const missing = results.filter(a => a.value === null).length;
+  const zeros = results.filter(a => a.value === 0).length;
+  const [base,half,full] = view.points.map(t => t.lean);
+  const message = base === full && half === full ?
+    (full === "Pass" ? "All three strengths pass" : "Same lean at all strengths") :
+    base === "Pass" ? "Only the adjustment creates a lean" :
+    full === "Pass" ? "Full strength removes the lean" : "Full strength reverses the lean";
+  const cell = r => {
+    const label = r.value === null ? "Unknown" : r.value > x.line ? "Above" : r.value < x.line ? "Below" : "Equal";
+    return `<span class="ec-game ec-${label}" title="Week ${r.week} · ${label}"><small>W${r.week}</small><b>${r.value ?? "?"}</b></span>`;
+  };
+  return `<section class="ec-panel" aria-label="Evidence check">
+    <b>${message}</b>
+    <small>${view.source} ${base} → Full ${full} · These estimates share one base.</small>
+    ${results.length ? `<div class="ec-games">${results.map(cell).join("")}</div>
+      <small>Same team · ${results.length - missing}/${results.length} logged appearances with verified values · ${zeros} zero${zeros === 1 ? "" : "s"} · ${missing} unknown</small>
+      <small>Values above ${x.line} in teal, below in violet. ? means unknown and never counts as zero.</small>` :
+      "<small>No eligible same-team appearances on this board.</small>"}
+    ${view.peers === 0 ? "<small>No qualifying peer observations.</small>" : ""}
+  </section>`;
+}
+
+function linkedEvidence(board, p, x, side, strength) {
+  const props = p.props || [];
+  const pairs = [];
+  const {games,actual,hit} = priorTeamEvidence(board,p);
   for (const a of props) {
     if (a.key === x.key || a.line_from !== x.line_from || !["dk","sleeper"].includes(a.line_from) ||
         !Number.isFinite(a.line) || a.line % 1 !== .5 || x.line % 1 !== .5) continue;
@@ -3537,6 +3572,7 @@ function rankEvidence(board, r, strength, opened) {
       <small>Forecast minus line <b>${gap > 0 ? "+" : ""}${gap.toFixed(2)}</b> · Scaled gap <b>${Math.abs(r.score).toFixed(2)}</b></small>
       <div class="rl-grid">${v.points.map((t,i) => `<div class="${i === strength ? "rr-focus" : ""}">${esc([v.source,"Half","Full"][i])}<b>${t.value.toFixed(2)}</b>${t.lean}</div>`).join("")}</div>
       <small>${v.n ? `This side cleared in <b>${hits} of ${v.n}</b> prior games with known stats at this threshold.` : "No qualified history for this threshold."} These strengths share one base.</small>
+      ${evidenceStrip(board,{id:p.id,game:p.game_id,category:x.key},v)}
       ${pairs.length ? `<h4>How often did both clear?</h4><small>Same player · same book · today's lines applied to prior games with this team</small>
         ${pairs.map(z => `<div class="rr-pair"><div>${z.side === "over" ? "Over" : "Under"} ${z.line} ${esc(board.categories[z.key].label)}</div><b>${z.n ? z.both+" / "+z.n : "Unknown"}</b></div>`).join("")}
         <small>Only games with both stats verified. Other leans may fall outside the rankings. These counts are not parlay odds.</small>` : ""}
