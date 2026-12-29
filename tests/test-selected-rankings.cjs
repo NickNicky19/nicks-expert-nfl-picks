@@ -127,7 +127,7 @@ const clone = value => JSON.parse(JSON.stringify(value));
         const page=await ctx.newPage();await page.setContent('<main id="main"></main>');
         await page.addStyleTag({content:fs.readFileSync(path.join(root,'output/style.css'),'utf8')});
         await page.addScriptTag({content:fs.readFileSync(path.join(root,'output/weekly-adaptive-overlay.js'),'utf8')});
-        const renderNames=[...names.filter(n=>n!=='propStatus'),'pickCard','propChip','catCard','renderProps'];
+        const renderNames=[...names.filter(n=>n!=='propStatus'),'pickCard','propChip','historyDisclosure','catCard','renderProps'];
         await page.addScriptTag({content:`
 const fixture=${JSON.stringify(fixture)};Date.now=()=>${clock};
 const S={data:fixture.board,weeklyOverlay:WeeklyAdaptiveOverlay.validate(fixture.overlay,fixture.board,fixture.overlay.display_board_sha256),selectedRankings:fixture.ranking,
