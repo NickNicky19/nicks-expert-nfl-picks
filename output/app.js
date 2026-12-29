@@ -1277,6 +1277,75 @@ async function startSelectedRankings(board, overlay, api) {
   } catch (_) { /* Explicit R0 Top fallback; selected forecasts remain visible. */ }
 }
 
+// Display only. Conditional on retained same-team logs, never an imputation contract.
+function historyDisclosure(board, player, key, compact = false) {
+  if (!Array.isArray(player?.log) || !Number.isInteger(board?.week) || !Number.isInteger(board.season)) return "";
+  if (key === "fpts") return '<div class="small">Fantasy scoring is provisional. Exact chart PPR history is unavailable.</div>';
+  const props = (player.props || []).filter(t => t.key === key);
+  if (props.length !== 1 || !player.id || !player.team) return "";
+  const history = props[0].values || [];
+  const weeks = player.log.filter(g => Number.isInteger(g?.w) && g.w > 0 && g.w < board.week);
+  const read = (g, k) => {
+    const v = g.st[k], meta = g.st._presence;
+    return Number.isSafeInteger(v) && v === meta.original_row.stats[k] &&
+      !meta.invalid_fields?.includes(k) && (v >= 0 || k.endsWith("_yd")) ? v : null;
+  };
+  const games = weeks.filter(g => {
+    const m = g.st?._presence, r = m?.original_row, s = m?.source_context;
+    return weeks.filter(z => z.w === g.w).length === 1 && m?.kind === "actual" &&
+      m.version === "nfl-data-presence-strict-v3" && s?.adapter === "sleeper-week-stats-v1" &&
+      s?.season === board.season && s.week === g.w && r?.player_id === player.id &&
+      r.team === player.team && !!g.opp && r.opponent === g.opp && r.stats &&
+      (r.stats.gp === 1 || (Number.isInteger(g.snp) && g.snp > 0 && g.snp === r.stats.off_snp &&
+        Number.isInteger(g.tsnp) && g.tsnp === r.stats.tm_off_snp && g.tsnp >= g.snp));
+  });
+  if (!games.length) return '<div class="small">No comparable same-team logs on this board.</div>';
+  const unknown = [], missing = [], extra = [];
+  let zeros = 0, noWork = 0, withWork = 0, dropped = 0;
+  const fields = key === "rush_rec_yd" ? ["rush_yd","rec_yd"] : key === "anytime_td" ? ["rush_td","rec_td"] : [key];
+  const drivers = fields.length > 1 ? ["rush_att","rec_tgt"] : key.startsWith("pass_") ? ["pass_att"] :
+    key.startsWith("rush_") ? ["rush_att"] : ["rec_tgt"];
+  for (const g of games) {
+    const parts = fields.map(k => read(g,k));
+    // A board zero can be a separate historical supplement. Never create one from absence.
+    const boardZero = key === "pass_int" && g.st.pass_int === 0 &&
+      !Object.hasOwn(g.st._presence.original_row.stats, key) &&
+      !g.st._presence.invalid_fields?.includes(key) && board.history_admission?.admission_states?.SUPPLEMENTAL_KNOWN > 0;
+    if (boardZero) parts[0] = 0;
+    const count = drivers.map(k => read(g,k));
+    const rows = history.filter(r => r.s === board.season && r.w === g.w);
+    const total = parts.includes(null) ? null : parts.reduce((a,b)=>a+b,0);
+    const work = count.includes(null) ? null : count.reduce((a,b)=>a+b,0);
+    if (work === null) missing.push(g.w);
+    const inconsistent = work !== null && ["pass_cmp","pass_td","pass_int","rec"].includes(key) && total > work;
+    if (total === null || rows.length !== 1 || rows[0].opp !== g.opp || rows[0].v !== total || inconsistent) {
+      unknown.push(g.w);
+      continue;
+    }
+    if (boardZero) extra.push(g.w);
+    if (total < 0) dropped++;
+    if (total === 0) {
+      zeros++;
+      if (work === 0) noWork++;
+      if (work > 0) withWork++;
+    }
+  }
+  const n = games.length, known = n - unknown.length;
+  const title = (key === 'anytime_td' ? 'Complete rush + receiving TD totals · ' : 'Same-team logs · ')+known+'/'+n+' recorded'+(extra.length?' ('+extra.length+' board only)':'')+' · '+unknown.length+' unknown';
+  if (compact) return '<div class="small" data-history-count>'+title+'</div>';
+  const unit = drivers.length === 2 ? "carries + targets" : {pass_att:"attempts",rush_att:"carries",rec_tgt:"targets"}[drivers[0]];
+  const list = a => a.sort((a,b)=>a-b).map(w=>"W"+w).join(", ");
+  return '<details class="foot-n" data-history-coverage><summary>'+title+'</summary>'+
+    '<p>'+zeros+' zeros · '+noWork+' with no recorded opportunity · '+withWork+' with opportunity · '+
+    (zeros-noWork-withWork)+' with unknown opportunity. Negative results · '+dropped+'.</p>'+
+    '<p>Workload ('+unit+') recorded for '+(n-missing.length)+'/'+n+' logs.'+
+    (missing.length?' Missing in '+list(missing)+'.':'')+'</p>'+
+    (extra.length?'<p>Board-only zeros in '+list(extra)+'. The saved board and log agree. The original provider field is absent.</p>':'')+
+    (unknown.length?'<p>Missing or conflicting values · '+list(unknown)+'.</p>':'')+
+    '<p>Only earlier same-team logs on this board are counted. Other teams and unlogged games are outside this check. '+
+    'A blank cannot establish zero or inactivity. Past counts at this line do not predict a win rate.</p></details>';
+}
+
 function pickCard(pick, rank) {
   const p = S.byId[pick.player_id];
   if (!p) return "";
@@ -1289,7 +1358,8 @@ function pickCard(pick, rank) {
     <div>
       <div><b>${rank ? "#"+rank+" · " : ""}${esc(p.name)}</b> <span class="pos ${p.pos}">${p.pos}</span>${injBadge(p)}</div>
       <div class="what">${pick.direction === "over" ? "Over" : "Under"} <b class="num">${pick.line}</b> ${label} <span class="muted">${oppText(p)}</span></div>
-      <div class="small">${LINE_FROM[pick.line_from] || "Our"} saved pregame line · ${adj != null ? `${pick.forecast_source === "SELECTED" ? `Selected ${pick.product === "point_mean" ? "mean" : "median"}` : pick.forecast_source === "CURRENT_BASELINE" || isClassicBaseline(pick.reference_model) ? "Current baseline fallback" : "R0 reference"} <b class="num">${fmt(adj,2)}</b> · ` : ""}over in ${pick.over} of ${pick.n} this season${liveLineText(p, pick.key, pick.line)}${originalIssue ? ` · ${esc(originalIssue)}` : ""}</div>
+      <div class="small">${LINE_FROM[pick.line_from] || "Our"} saved pregame line · ${adj != null ? `${pick.forecast_source === "SELECTED" ? `Selected ${pick.product === "point_mean" ? "mean" : "median"}` : pick.forecast_source === "CURRENT_BASELINE" || isClassicBaseline(pick.reference_model) ? "Current baseline fallback" : "R0 reference"} <b class="num">${fmt(adj,2)}</b> · ` : ""}above this line in ${pick.over} of ${pick.n} recorded results${liveLineText(p, pick.key, pick.line)}${originalIssue ? ` · ${esc(originalIssue)}` : ""}</div>
+      ${historyDisclosure(S.data,p,pick.key,true)}
       ${progress(st, pick.line, pick.direction, pick.key)}
     </div>
     <div class="side">
@@ -1386,13 +1456,13 @@ function catCard(p, raw) {
       ;
   const gamesText = vals.length ? `${vals.length} game${vals.length === 1 ? "" : "s"} this season` : "";
   const mfText = prop.mf_n
-    ? ` Matchup vs ${p.opp}: <b>${prop.mf >= 1 ? "+" : ""}${fmt(100 * (prop.mf - 1))}%</b> (similar ${p.pos}s against them this season, ${prop.mf_n} game${prop.mf_n === 1 ? "" : "s"}).`
-    : prop.mf != null ? ` No similar ${p.pos}s have faced ${p.opp} yet, so no matchup adjustment.` : "";
+    ? ` Matchup vs ${p.opp}: <b>${prop.mf >= 1 ? "+" : ""}${fmt(100 * (prop.mf - 1))}%</b> (${prop.mf_n} comparable ${p.pos} player-game${prop.mf_n === 1 ? "" : "s"} against them, possibly from the same game).`
+    : prop.mf != null ? ` No qualifying player-games were available for this matchup. The factor stays neutral.` : "";
   const selectedNote = selected ? ` Selected ${selected.label} assumes the player participates; accuracy is still being evaluated. ${selected.binary ? `${ref} probability is shown separately; TD probabilities are sorted separately from numeric gaps.` : `Leans use the selected forecast. Top Picks use saved sportsbook lines; your custom line changes only your displayed lean. On-pace estimates retain ${ref}. A point forecast does not give a bet-win probability.`}` : "";
   const fantasyNote = prop.key === "fpts" ? " Fantasy-point totals use current scoring and stay provisional, even after Final. Saved FPts settlement is unavailable without verified original scoring and complete statistics." : "";
   const note = prop.key === "anytime_td"
-    ? `${vals.length ? `Scored in ${vals.filter((x) => x.v > 0).length} of ${gamesText}. ` : ""}${referenceTD == null ? "The baseline TD projection is unavailable, so its probability is unavailable." : `${selected ? `${ref} reference probability comes` : "Chance comes"} from Sleeper's projected TDs; calibration is not established.`}`
-    : (vals.length ? `Over in <b>${over}</b> of ${gamesText}${edited ? ` at your line (the ${LINE_FROM[from]} line is ${prop.line})` : ""}.` : "No games yet this season.")
+    ? `${vals.length ? `Recorded scoring games · ${vals.filter((x) => x.v > 0).length}. Partial logs cannot establish a scoring rate. ` : ""}${referenceTD == null ? "The baseline TD projection is unavailable, so its probability is unavailable." : `${selected ? `${ref} reference probability comes` : "Chance comes"} from Sleeper's projected TDs; calibration is not established.`}`
+    : (vals.length ? `Over in <b>${over}</b> of ${gamesText} with recorded results${edited ? ` at your line (the ${LINE_FROM[from]} line is ${prop.line})` : ""}.` : "No recorded results for this statistic yet.")
         + mfText
         + (from === "ours" && prop.key !== "fpts" ? selected ? ` No sportsbook line yet; the editable line is the ${ref} reference estimate.` : " No sportsbook line yet, so this line is our projection." : "")
         + (prop.sleeper?.over ? ` Sleeper Picks pays ${prop.sleeper.over}x over, ${prop.sleeper.under}x under.` : "");
@@ -1414,11 +1484,12 @@ function catCard(p, raw) {
       ${selected?.binary ? `<div>${ref} reference probability<span class="n">${referenceTD == null ? "Unavailable" : `${(100 * referenceTD).toFixed(1)}%`}</span></div>` : ""}
       ${st && !st.final && st.v != null && prop.adj != null && prop.key !== "anytime_td" ? `<div title="What he has so far plus our pregame projection for the time left">${ref} on pace<span class="n" style="color:var(--amber)">${fmt(st.v + prop.adj * remaining(S.games[p.game_id]), prop.key === "fpts" ? 2 : 1)}</span></div>` : ""}
       ${prop.proj != null ? `<div>Sleeper proj<span class="n">${fmtStat(prop.key, prop.proj)}</span></div>` : ""}
-      ${avg != null ? `<div>Season avg<span class="n">${fmt(avg)}</span></div>` : ""}
+      ${avg != null ? `<div>Recorded avg<span class="n">${fmt(avg)}</span></div>` : ""}
       ${st ? `<div>${prop.key === "fpts" ? "Provisional" : st.final ? "Final" : "Now"}<span class="n" style="color:var(--cyan)">${st.res === "dnp" ? "DNP" : st.v == null ? "Unavailable" : fmtStat(prop.key, st.v)}</span></div>` : ""}
     </div>
     ${vals.length ? `<div class="bars">${bars}<div class="lineat" style="bottom:${(100 * line) / top}%"></div></div><div class="bars-x">${xs}</div>` : ""}
     <div class="foot-n">${note}${selectedNote}${mae ? " The MAE point is an independent display projection. Ranking leans and saved Top Picks retain the selection forecast shown separately; no probability or EV policy changed." : S.maeTargets?.has(prop.key) ? " MAE display unavailable for this opportunity; the identified incumbent remains in use." : ""}${fantasyNote}</div>
+    ${historyDisclosure(S.data,p,prop.key)}
     ${maeDisplayDetails(mae)}
     ${selected ? globalThis.WeeklyAdaptiveOverlay?.detailsFor?.(S.weeklyOverlay, p, prop.key) || "" : ""}
   </div>`;
@@ -1741,7 +1812,7 @@ function renderProps() {
     ${candidateScreen(overs, unders)}
     <details id="saved-ranks" class="saved-ranks"${S.showSavedRanks === false ? "" : " open"}>
       <summary>Projection rankings · ${overs.length} Overs / ${unders.length} Unders</summary>
-      <p class="rank-context">Original order by scaled projection gap · Saved lines for research only.${f.game || f.cat ? " Game and prop filters apply." : ""}</p>
+      <p class="rank-context">${S.selectedRankings ? "Saved order" : "Baseline order while selected rankings are unverified"} by scaled projection gap · Saved lines for research only.${f.game || f.cat ? " Game and prop filters apply." : ""}</p>
       <div class="picks-wrap">${rankColumn("over", overs)}${rankColumn("under", unders)}</div>
       <details class="rank-method"><summary>How these rankings work</summary>
     <p class="note">Projection rankings use saved selected forecasts where available, with individually labeled ${isClassicBaseline(S.data.execution_model?.model) ? "current baseline" : "R0"} fallbacks. They rank forecast-minus-sportsbook-line gaps using fixed category scales, for eligible players with established roles. Selections and lines are saved before kickoff and frozen afterward. These gaps are not win probabilities or expected returns. Without a validated new selection snapshot, the lists explicitly fall back to ${isClassicBaseline(S.data.execution_model?.model) ? "the current baseline picks" : "the original R0 picks"}. <a href="#" data-goto="about">How it works</a></p>
@@ -3850,7 +3921,7 @@ function evidenceStrip(board,row,view) {
     <b>${message}</b>
     <small>${view.source} ${base} → Full ${full} · These estimates share one base.</small>
     ${results.length ? `<div class="ec-games">${results.map(cell).join("")}</div>
-      <small>Same team · ${results.length - missing}/${results.length} logged appearances with verified values · ${zeros} zero${zeros === 1 ? "" : "s"} · ${missing} unknown</small>
+      <small>Same team · ${results.length - missing}/${results.length} logged appearances with recorded values · ${zeros} zero${zeros === 1 ? "" : "s"} · ${missing} unknown</small>
       <small>Values above ${x.line} in teal, below in violet. ? means unknown and never counts as zero.</small>` :
       "<small>No eligible same-team appearances on this board.</small>"}
     ${view.peers === 0 ? "<small>No qualifying peer observations.</small>" : ""}
@@ -3898,7 +3969,8 @@ function rankEvidence(board, r, strength, opened) {
       <small>Forecast minus line <b>${gap > 0 ? "+" : ""}${gap.toFixed(2)}</b> · Scaled gap <b>${Math.abs(r.score).toFixed(2)}</b></small>
       <div class="rl-grid">${v.points.map((t,i) => `<div class="${i === strength ? "rr-focus" : ""}">${esc([v.source,"Half","Full"][i])}<b>${t.value.toFixed(2)}</b>${t.lean}</div>`).join("")}</div>
       <small>${v.n ? `This side cleared in <b>${hits} of ${v.n}</b> prior games with known stats at this threshold.` : "No qualified history for this threshold."} These strengths share one base.</small>
-      ${pointSupportCard(board,p,x,v,strength)}
+      ${historyDisclosure(board,p,x.key)}
+    ${pointSupportCard(board,p,x,v,strength)}
       ${evidenceStrip(board,{id:p.id,game:p.game_id,category:x.key},v)}
       ${pairs.length ? `<h4>How often did both clear?</h4><small>Same player · same book · today's lines applied to prior games with this team</small>
         ${pairs.map(z => `<div class="rr-pair"><div>${z.side === "over" ? "Over" : "Under"} ${z.line} ${esc(board.categories[z.key].label)}</div><b>${z.n ? z.both+" / "+z.n : "Unknown"}</b></div>`).join("")}
