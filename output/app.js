@@ -1484,6 +1484,44 @@ function filteredPlayers() {
   return list;
 }
 
+// No admitted price/probability product in this build. Keep manual examples isolated.
+function breakEvenDemo(over, under) {
+  const implied = price => {
+    const s = String(price).trim().replace(/^−/, "-");
+    if (!/^[+-]?\d{3,6}$/.test(s)) return null;
+    const a = Number(s);
+    if (Math.abs(a) < 100) return null;
+    return a > 0 ? 100/(100+a) : -a/(100-a);
+  };
+  const o = implied(over), u = implied(under);
+  if (o === null || u === null) return null;
+  return {over:o, under:u, fairOver:o/(o+u), fairUnder:u/(o+u)};
+}
+
+function mountPriceDemo() {
+  const form = $("#price-demo");
+  const pct = p => (p*100).toFixed(2)+"%";
+  form.addEventListener("input", () => {
+    const x = breakEvenDemo($("#demo-over").value, $("#demo-under").value);
+    $("#demo-answer").textContent = !x ? "Enter both American prices, such as −110 and −110, using a minus sign for favorites." :
+      "Break-even · Over "+pct(x.over)+" / Under "+pct(x.under)+
+      "\nMarket estimate after removing margin · Over "+pct(x.fairOver)+" / Under "+pct(x.fairUnder);
+  });
+}
+
+function qualificationSummary() {
+  return `<section class="rr-decision" aria-labelledby="rr-verdict">
+    <small>QUALIFIED TOP PICKS</small>
+    <h3 id="rr-verdict">0 Overs · 0 Unders</h3>
+    <p><b>Pass · No verified edge</b></p>
+    <p>Saved lines lack verified current prices and validated win probabilities. A large projection gap can still lose money at the offered price.</p>
+    <details><summary>What would qualify?</summary>
+      <p>We need an exact pregame offer, a reliable workload forecast and an independently tested probability that clears the price even after allowing for uncertainty. The rule must also show an advantage in later games.</p>
+      <p>Agreement across matchup strengths shares one underlying projection. A harder line tests sensitivity only.</p>
+    </details>
+  </section>`;
+}
+
 function renderProps() {
   const d = S.data;
   const f = S.f;
@@ -1505,12 +1543,17 @@ function renderProps() {
         <div class="sync-promo-btns"><button class="tbtn on" data-go-sync>Sync league</button><button class="rm" data-hide-promo title="Hide" aria-label="Hide">\u00d7</button></div></div>`
     : "";
   $("#main").innerHTML = promo + `
+    ${qualificationSummary()}
+    <details id="saved-ranks" class="saved-ranks"${S.showSavedRanks ? " open" : ""}>
+      <summary>Explore projection rankings · ${picksFor("over").length} Overs / ${picksFor("under").length} Unders</summary>
+      <p class="note">These research lists are saved for grading. None is a qualified pick.</p>
     <div class="picks-wrap">
-      <div class="picks"><h3>Top Overs <span class="tag over">${picksFor("over").length}</span></h3><div class="small">${topPicksSourceCaption(picksFor("over"))}</div>${pickList("over")}</div>
-      <div class="picks"><h3>Top Unders <span class="tag under">${picksFor("under").length}</span></h3><div class="small">${topPicksSourceCaption(picksFor("under"))}</div>${pickList("under")}</div>
+      <div class="picks"><h3>Over projections <span class="tag over">${picksFor("over").length}</span></h3><div class="small">${topPicksSourceCaption(picksFor("over"))}</div>${pickList("over")}</div>
+      <div class="picks"><h3>Under projections <span class="tag under">${picksFor("under").length}</span></h3><div class="small">${topPicksSourceCaption(picksFor("under"))}</div>${pickList("under")}</div>
     </div>
-    <p class="note">Top Picks use saved selected forecasts where available, with individually labeled ${isClassicBaseline(S.data.execution_model?.model) ? "current baseline" : "R0"} fallbacks. They rank forecast-minus-sportsbook-line gaps using fixed category scales, for eligible players with established roles. Selections and lines are saved before kickoff and frozen afterward. These gaps are not win probabilities or expected returns. Without a validated new selection snapshot, the lists explicitly fall back to ${isClassicBaseline(S.data.execution_model?.model) ? "the current baseline picks" : "the original R0 picks"}. <a href="#" data-goto="about">How it works</a></p>
+    <p class="note">Projection rankings use saved selected forecasts where available, with individually labeled ${isClassicBaseline(S.data.execution_model?.model) ? "current baseline" : "R0"} fallbacks. They rank forecast-minus-sportsbook-line gaps using fixed category scales, for eligible players with established roles. Selections and lines are saved before kickoff and frozen afterward. These gaps are not win probabilities or expected returns. Without a validated new selection snapshot, the lists explicitly fall back to ${isClassicBaseline(S.data.execution_model?.model) ? "the current baseline picks" : "the original R0 picks"}. <a href="#" data-goto="about">How it works</a></p>
 
+    </details>
     <p class="note" data-selected-product-status>${hasSelection ? "Selected forecasts are provisional and assume participation. Original forecast issue times remain visible; a website refresh is not new model inference. Selected forecast gaps are descriptive, not win probabilities. Highest-forecast mode uses available selected or independently typed display values; anytime TD uses its selected probability." : `No approved selected forecasts are available for the filtered players. Player leans use the individually identified ${reference} forecasts. Top Picks retain the sources labeled on each card. Gap sorting uses those same baseline values; it is not a research-model or probability ranking. Selected-value sorting is unavailable without compatible values.`} Fantasy points, on-pace estimates, game forecasts and the historical Record ${isClassicBaseline(S.data.execution_model?.model) ? "remain separate from selected forecasts. Current baseline projections use the corrected classic engine; historical results are not its performance record" : "remain explicitly on R0"}.</p>
     ${S.maeDisplay ? `<p class="note" data-mae-display-status>MAE display points are available for ${[...S.maeTargets].map(key => S.data.categories[key]?.label || key).map(esc).join(", ")}. Their separate same-model means are shown in player details. Highest-forecast display sorting uses these points where available; Biggest gap, Top Picks and probabilities keep the existing selection procedure and forecast. Display sorting is not a recorded selection strategy.</p>` : ""}
     <h2>Players <small>${list.length} shown</small></h2>
@@ -1532,6 +1575,10 @@ function renderProps() {
     </div>
     <div class="plist">${list.slice(0, S.shown).map(playerCard).join("") || `<div class="empty">No players match.</div>`}</div>
     ${list.length > S.shown ? `<button class="more" data-more>Show more (${list.length - S.shown})</button>` : ""}`;
+  const savedRanks = $("#saved-ranks");
+  savedRanks.addEventListener("toggle", () => {
+    if (savedRanks.isConnected) S.showSavedRanks = savedRanks.open;
+  });
 }
 
 // ---------------------------------------------------------------- fantasy tab
@@ -3684,11 +3731,12 @@ function mountStudyRanks(panel) {
       ${result.duplicates ? " · " + result.duplicates + " duplicate players excluded" : ""}</p>
       <div class="rr-screen"><b>${count} of ${rows.length} hold at a harder line</b>
         <small>Base, half and full must all still clear the lean margin if the line moves ${side==="under"?"down":"up"} one stat unit. Hypothetical only. Shared inputs mean these are related forecasts.</small>
-        <small>Original ranks stay fixed. No replacements.</small></div>
+        <small>Original ranks stay fixed. No replacements. Zero qualified picks.</small></div>
       ${shown.map(({row:r,rank}) => `<div class="rr-row"><strong>${rank}</strong><div><b>${esc(r.name)} · ${esc(r.team)}</b>
         <br>${side === "under" ? "Under" : "Over"} ${r.line} ${esc(board.categories[r.key].label)} · ${esc(LINE_FROM[r.book])}
         <small>${esc(r.source)} base · ${r.n} prior results · ${r.peers ?? "?"} peer player-games${r.status ? " · "+esc(r.status) : ""}</small>
         <small class="rr-stress">${esc(r.stress.reason)}</small>
+        <small>Research only · Price and probability unverified</small>
         ${shared(r) ? "<small class='rr-match'>All three lists</small>" : ""}</div>
         <span>Point<b>${r.point.toFixed(2)}</b></span></div>${rankEvidence(board,r,Number(field("method").value),opened)}`).join("") || (rows.length ? "<p>No rows hold at the harder line. Leave the list empty.</p>" : "<p>No qualifying upcoming selections.</p>")}
       <small>Saved board · ${Number.isFinite(stamp) ? esc(new Date(stamp).toLocaleString()) : "time unknown"}. Prices and quote times unverified.</small>`;
@@ -3709,7 +3757,7 @@ function mountResearchBuilder(panel) {
     <div class="rb-sizes" role="group" aria-label="Leg count">${[2,3,4,5,6].map(n => `<button type="button" data-rb-size="${n}">${n} legs</button>`).join("")}</div>
     <div class="rb-controls">
       <label>Side<select id="rb-side"><option value="mixed">Mixed</option><option value="over">Overs</option><option value="under">Unders</option></select></label>
-      <label>Source<select id="rb-source"><option value="all">All saved leans</option><option value="top">Top Picks only</option></select></label>
+      <label>Source<select id="rb-source"><option value="all">All saved leans</option><option value="top">Projection rankings only</option></select></label>
       <label>Games<select id="rb-scope"><option value="upcoming">Upcoming</option><option value="review">Full week · replay</option></select></label>
     </div>
     <div id="rb-summary" role="status"></div>
@@ -3781,6 +3829,7 @@ function mountResearchBuilder(panel) {
     draw();
   });
   field("search").addEventListener("input", draw);
+  mountPriceDemo();
   const refreshRanks = mountStudyRanks($("#research-ranks"));
   panel.refreshSavedLines = () => { draw(); refreshRanks(); };
   draw();
@@ -3792,12 +3841,15 @@ function renderResearch() {
     <header><strong>SHADOW RESEARCH &nbsp; / &nbsp; NFL 2026</strong>
     <h2>How the methods compare</h2>
     <p>Fixed review · Dec 28, 2026 · 07:11 UTC. Historical results only. Live Top Picks are unchanged.</p></header>
-    <section class="rr-decision" aria-labelledby="rr-verdict">
-      <small>SELECTION CHECK</small>
-      <h3 id="rr-verdict">Pass · No verified edge</h3>
-      <p>A top rank measures distance from a saved line. This board lacks verified current prices and validated probabilities at those lines. No pick here clears both checks.</p>
-      <p>Use the rankings below to investigate sensitivity. Check the exact line, player role and workload before relying on a projection. It’s fine to leave the builder empty.</p>
-    </section>
+    ${qualificationSummary()}
+    <details id="price-demo" class="rr-screen">
+      <summary>Check a price · calculator</summary>
+      <small>Use both American prices from the same book, player, market, half-point line and time. This example stays on your device and never qualifies a pick.</small>
+      <div class="demo-prices"><label>Over<input type="text" id="demo-over" placeholder="-110" maxlength="8" autocomplete="off"></label>
+        <label>Under<input type="text" id="demo-under" placeholder="-110" maxlength="8" autocomplete="off"></label></div>
+      <p id="demo-answer" role="status">Enter both prices to see the break-even rates.</p>
+      <small>For a decided single, expected return per unit = win probability × decimal odds − 1. The market estimate normalizes both implied probabilities. It cannot establish an edge or price a combination.</small>
+    </details>
     <details id="research-ranks">
       <summary>Compare upcoming rankings</summary>
       <p>Open “Why this rank?” for a line stress test and past workload ranges. Explore how changing the matchup adjustment moves players up or down. Each list starts fresh with upcoming games only. Official Top Picks keep their started slots.</p>
@@ -4566,7 +4618,7 @@ function renderGameProps(g, teams) {
       ${seg("data-gsort", st.sort, [["proj", isClassicBaseline(S.data.execution_model?.model) ? "Current baseline points" : "R0 points"], ["live", "Live pts"], ["lean", "Forecast gap"]], "Sort")}
       <button class="tbtn ${st.leans ? "on" : ""}" data-gleans aria-pressed="${st.leans}">Leans only</button>
     </div>
-    ${picks.length ? `<div class="picks game-picks"><h3>Top picks in this game</h3>${picks.map(pickCard).join("")}</div>` : ""}
+    ${picks.length ? `<div class="picks game-picks"><h3>Projection rankings in this game · unqualified</h3>${picks.map(pickCard).join("")}</div>` : ""}
     <div class="gcount">${list.length} players</div>
     <div class="plist">${list.map(playerCard).join("") || `<div class="empty">No players match.</div>`}</div>`;
 }
