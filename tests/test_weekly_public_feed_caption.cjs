@@ -13,7 +13,11 @@ for (const [product,label,value] of [["point_mean","Mean forecast",0],
   const html = api.card({rows:new Map([[JSON.stringify(["g","p","rush_att"]),row]])},player,"rush_att",now);
   assert(html.includes(label)); assert(html.includes("Provisional selected forecast"));
   assert(html.includes("Assumes the player participates. Accuracy is still being evaluated."));
-  assert(html.includes("Reference forecast")); assert(!html.includes("DO_NOT_SHOW_INTERNAL_ID"));
+  assert(html.includes("Reference forecast")); // The plain caption excludes internal IDs. Only the closed audit details identify the producer.
+  const details = html.match(/<details><summary>Forecast identity and clocks<\/summary>(.*?)<\/details>/);
+  assert(details && details[1].includes("Method: DO_NOT_SHOW_INTERNAL_ID"));
+  const caption = html.replace(details[0], "");
+  assert(!caption.includes("DO_NOT_SHOW_INTERNAL_ID"));
   assert(!html.includes("R0"));
   if(product==="binary_probability") assert(html.includes("35.0%"));
 }
