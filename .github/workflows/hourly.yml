@@ -241,6 +241,11 @@ jobs:
           path: ${{ runner.temp }}/context-shadow/
           if-no-files-found: error
           retention-days: 90
+      - name: Report weekly field gaps after publication (diagnostic only)
+        if: steps.deployment.outcome == 'success' || steps.deployment-retry.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 1
+        run: python -B tools/weekly_accountability.py
       - name: Preserve terminal failures without publishing a partial forecast
         if: ${{ failure() && steps.fence.outcome == 'success' }}
         env:
