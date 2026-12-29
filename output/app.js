@@ -210,23 +210,28 @@ function scoreWith(w, s, pos) {
   let t = 0;
   for (const [k, v] of Object.entries(w || {})) {
     if (!v) continue;
-    if (Object.hasOwn(s, "_presence") && observedComponent(s, k) === null) return null;
-    const x = s[k] != null ? s[k] : derivedStat(k, s, pos);
-    if (x) t += v * x;
+    const x = Object.hasOwn(s, k) ? observedComponent(s, k) : derivedStat(k, s, pos);
+    if (x === null) return null;
+    t += v * x;
   }
   return Math.round(t * 100) / 100;
 }
 
 function derivedStat(k, s, pos) {
+  const component = field => Object.hasOwn(s, field) ? observedComponent(s, field) : null;
+  const threshold = (value, cutoff) => value === null ? null : Number(value >= cutoff);
   let m = k.match(/^bonus_rec_(te|rb|wr|qb)$/);
-  if (m) return (pos || "").toLowerCase() === m[1] ? s.rec || 0 : 0;
+  if (m) return !pos ? null : pos.toLowerCase() === m[1] ? component("rec") : 0;
   m = k.match(/^bonus_(pass|rush|rec)_yd_(\d+)$/);
-  if (m) return (s[`${m[1]}_yd`] || 0) >= +m[2] ? 1 : 0;
+  if (m) return threshold(component(m[1] + "_yd"), +m[2]);
   m = k.match(/^bonus_rush_rec_yd_(\d+)$/);
-  if (m) return (s.rush_yd || 0) + (s.rec_yd || 0) >= +m[1] ? 1 : 0;
-  if (k === "bonus_pass_cmp_25") return (s.pass_cmp || 0) >= 25 ? 1 : 0;
-  if (k === "bonus_rush_att_20") return (s.rush_att || 0) >= 20 ? 1 : 0;
-  return 0;
+  if (m) {
+    const rush = component("rush_yd"), rec = component("rec_yd");
+    return rush === null || rec === null ? null : threshold(rush + rec, +m[1]);
+  }
+  if (k === "bonus_pass_cmp_25") return threshold(component("pass_cmp"), 25);
+  if (k === "bonus_rush_att_20") return threshold(component("rush_att"), 20);
+  return observedComponent(s, k);
 }
 
 const isDefault = () => S.sc.mode === "sleeper";
@@ -1265,13 +1270,14 @@ async function startSelectedRankings(board, overlay, api) {
     const doc = await validateSelectedRankings(saved.value, pointer, board, overlay);
     if (S.data !== board || S.weeklyOverlay !== overlay) return;
     S.selectedRankings = doc; S.selectedRankingsHash = saved.hash;
+    void loadQualification(board, overlay.boardHash, api);
     if (!S.gameView && S.tab === "research") $("#research-builder")?.refreshSavedLines?.();
     if (S.gameView) renderGame(); else if (S.tab === 'props') renderProps();
     else if (S.tab === 'record' && typeof renderRecord === 'function') renderRecord();
   } catch (_) { /* Explicit R0 Top fallback; selected forecasts remain visible. */ }
 }
 
-function pickCard(pick) {
+function pickCard(pick, rank) {
   const p = S.byId[pick.player_id];
   if (!p) return "";
   const label = S.data.categories[pick.key].label;
@@ -1281,13 +1287,13 @@ function pickCard(pick) {
   return `<div class="pick" data-open="${p.id}">
     ${avatar(p)}
     <div>
-      <div><b>${esc(p.name)}</b> <span class="pos ${p.pos}">${p.pos}</span>${injBadge(p)}</div>
+      <div><b>${rank ? "#"+rank+" · " : ""}${esc(p.name)}</b> <span class="pos ${p.pos}">${p.pos}</span>${injBadge(p)}</div>
       <div class="what">${pick.direction === "over" ? "Over" : "Under"} <b class="num">${pick.line}</b> ${label} <span class="muted">${oppText(p)}</span></div>
-      <div class="small">${LINE_FROM[pick.line_from] || "Our"} saved pregame line · ${adj != null ? `${pick.forecast_source === "SELECTED" ? `Selected ${pick.product === "point_mean" ? "mean" : "median"}` : pick.forecast_source === "CURRENT_BASELINE" || isClassicBaseline(pick.reference_model) ? "Current baseline fallback" : "R0 reference"} <b class="num">${fmt(adj)}</b> · ` : ""}over in ${pick.over} of ${pick.n} this season${liveLineText(p, pick.key, pick.line)}${originalIssue ? ` · ${esc(originalIssue)}` : ""}</div>
+      <div class="small">${LINE_FROM[pick.line_from] || "Our"} saved pregame line · ${adj != null ? `${pick.forecast_source === "SELECTED" ? `Selected ${pick.product === "point_mean" ? "mean" : "median"}` : pick.forecast_source === "CURRENT_BASELINE" || isClassicBaseline(pick.reference_model) ? "Current baseline fallback" : "R0 reference"} <b class="num">${fmt(adj,2)}</b> · ` : ""}over in ${pick.over} of ${pick.n} this season${liveLineText(p, pick.key, pick.line)}${originalIssue ? ` · ${esc(originalIssue)}` : ""}</div>
       ${progress(st, pick.line, pick.direction, pick.key)}
     </div>
     <div class="side">
-      <button class="add mini ${pick.direction} ${minePick(p.id, pick.key, pick.direction) ? "on" : ""}" data-add="${p.id}|${pick.key}|${pick.direction}|${pick.line}" title="Add to My Picks">${minePick(p.id, pick.key, pick.direction) ? "\u2713" : "+"}</button>
+      <button class="add mini ${pick.direction} ${minePick(p.id, pick.key, pick.direction, pick.line, pick.line_from) ? "on" : ""}" data-operator="${esc(pick.line_from || "ours")}" data-add="${p.id}|${pick.key}|${pick.direction}|${pick.line}" title="Add to My Picks">${minePick(p.id, pick.key, pick.direction, pick.line, pick.line_from) ? "\u2713" : "+"}</button>
       ${st ? `<div class="big" data-live-pick>${st.v == null ? "-" : fmtStat(pick.key, st.v)}</div>${resBadge(st)}` : `<div class="small">${esc(gameStatus(S.games[p.game_id]))}</div>`}
     </div>
   </div>`;
@@ -1394,9 +1400,12 @@ function catCard(p, raw) {
   return `<div class="cat" data-cat="${k}">
     <div class="cat-h"><span>${prop.key === "fpts" ? `Fantasy Points (${scoringName()})` : cat.label}</span>${leanPill}</div>
     ${prop.key !== "anytime_td" ? `<div class="cat-add">${["over", "under"].map((d) => {
-      const on = minePick(p.id, prop.key, d);
-      return `<button class="add ${d} ${on ? "on" : ""}" data-add="${p.id}|${prop.key}|${d}|${line}" title="${on ? "Remove from" : "Add to"} My Picks">${on ? "\u2713" : "+"} ${d === "over" ? "Over" : "Under"} ${line}</button>`;
+      const operator = edited ? "custom" : from;
+      const on = minePick(p.id, prop.key, d, line, operator);
+      return `<button class="add ${d} ${on ? "on" : ""}" data-operator="${esc(operator)}" data-add="${p.id}|${prop.key}|${d}|${line}" title="${on ? "Remove from" : "Add to"} My Picks">${on ? "\u2713" : "+"} ${d === "over" ? "Over" : "Under"} ${line}</button>`;
     }).join("")}</div>` : ""}
+    ${(S.mine || []).filter(m => m.pid === p.id && m.key === prop.key && Number.isFinite(m.line) && propPickBound(m, p, S.games[p.game_id])).map(m =>
+      `<div class="small">Saved ${esc(m.dir)} ${m.line} · ${esc(m.venue || "source unknown")} · replace in My Picks</div>`).join("")}
     <div class="cat-nums">
       ${mae ? `<div data-stat-point-mae-v2><b>${mae.frozen ? "Frozen original" : "Provisional"} ${esc(mae.label)}</b><span class="n">${mae.text}</span></div><div title="Expected value of the same predictive law; separate from the selected median">Same-model expected mean<span class="n">${mae.meanText}</span></div>` : ""}
       ${selected ? `<div data-weekly-primary><b>${mae ? "Selection/ranking forecast · " : ""}${selected.frozen ? "Frozen provisional" : "Provisional"} ${selected.label}${selected.binary ? "" : " forecast"}</b><span class="n">${selected.text}</span></div>` : ""}
@@ -1447,7 +1456,7 @@ function playerCard(p) {
       </div>
       <div class="pts"><div class="lbl">${isClassicBaseline((p.reference_model || S.data.execution_model?.model)) ? "Current baseline points" : "R0 points"}</div><div class="v">${fmtPts(projPts(p))}</div></div>
       <div class="pts"><div class="lbl">${g?.state === "post" ? "Final" : g?.state === "in" ? "Live" : "Avg"}</div>
-        <div class="v ${c ? "live" : ""}" data-live-ppr="${p.id}">${c ? (c.none ? "DNP" : fmtPts(live)) : fmtPts(avgPts(p))}</div></div>
+        <div class="v ${c ? "live" : ""}" data-live-ppr="${p.id}">${c ? (c.none ? "Unknown" : fmtPts(live)) : fmtPts(avgPts(p))}</div></div>
     </div>
     <div class="props-row" data-chips="${p.id}">${props.map((x) => propChip(p, x)).join("")}</div>
     ${open ? `<div class="pbody">${latestBlock(p)}${gameLog(p)}${props.map((x) => catCard(p, x)).join("")}
@@ -1509,17 +1518,179 @@ function mountPriceDemo() {
   });
 }
 
+// Only reports verified for the loaded board are visible. Never read selection
+// state from local storage, rankings, a query parameter or the price demo.
+const qualificationReports = new WeakMap();
+
 function qualificationSummary() {
-  return `<section class="rr-decision" aria-labelledby="rr-verdict">
+  const state = typeof S !== "undefined" ? S : {};
+  const board = state.data;
+  const report = typeof qualificationReports === "object" && qualificationReports.get(board);
+  const linked = report && report.hash === state.weeklyOverlayBoardHash;
+  const expired = linked && report.until <= Date.now();
+  const status = !linked ? "disabled" : expired ? "stale" : report.status;
+  const complete = status === "evaluated_empty" || status === "evaluated_with_output";
+  const messages = {
+    disabled:"Qualification system in development", unavailable:"Assessment unavailable",
+    failed:"Report failed verification", stale:"Assessment expired",
+    partial:"Incomplete price coverage", unverified:"Unverified observations",
+    identity_conflict:"Offer identity conflict", evaluated_empty:"Evaluated · No offers qualified",
+    evaluated_with_output:"Verified qualification report"
+  };
+  const escape = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+  const when = ms => new Date(ms).toISOString().replace("T"," ").slice(0,19) + " UTC";
+  const list = side => typeof visibleTopPicks === "function" && board?.picks ? visibleTopPicks(side) : [];
+  const labels = board?.picks && list("over").length && list("under").length ? ` · ${list("over").length} Overs / ${list("under").length} Unders` : "";
+  const historical = linked && Number.isFinite(report.success);
+  const rows = complete ? report.rows : [];
+  return `<section class="rr-decision" data-qualification-state="${status}" aria-labelledby="rr-verdict">
     <small>QUALIFIED TOP PICKS</small>
-    <h3 id="rr-verdict">0 Overs · 0 Unders</h3>
-    <p><b>Pass · No verified edge</b></p>
-    <p>Saved lines lack verified current prices and validated win probabilities. A large projection gap can still lose money at the offered price.</p>
+    <h3 id="rr-verdict">${messages[status] || messages.failed}</h3>
+    ${complete && !rows.length ? "<p><b>Pass · No verified edge</b></p>" : ""}
+    ${status === "disabled" ? "<p>Verified current sportsbook prices and independently validated probabilities are unavailable. Qualification is disabled.</p>"
+      : !complete ? "<p>No current verified evaluation is available. Saved lines alone cannot establish an edge.</p>" : ""}
+    ${complete ? `<p>Assessed ${when(report.assessed)} · Valid until ${when(report.until)}</p>
+      <p>Evaluated ${report.evaluated} of ${report.expected} offers · Valid price pairs ${report.priced} of ${report.expected}</p>
+      <p>Excluded ${report.excluded} · Qualified ${rows.length}</p>
+      ${report.reasons.length ? `<details><summary>Why offers were excluded</summary>
+          <p>One offer may fail several checks.</p><ul>${report.reasons.map(r=>`<li>${escape(r)}</li>`).join("")}</ul></details>` : ""}` : ""}
+    ${historical ? `<p>Last verified evaluation · ${when(report.success)}</p>` : ""}
+    ${rows.map(x => `<p><b>${escape(x.name)}</b> · ${escape(x.market)} · ${x.side} ${x.line} · DraftKings @ ${x.price}</p>`).join("")}
+    ${state.tab === "research" ? "<p>Explore upcoming projections below. Research rankings are separate.</p>" :
+       `<p><a href="#/research" data-goto="research">Explore research rankings${labels}</a></p>`}
     <details><summary>What would qualify?</summary>
       <p>We need an exact pregame offer, a reliable workload forecast and an independently tested probability that clears the price even after allowing for uncertainty. The rule must also show an advantage in later games.</p>
       <p>Agreement across matchup strengths shares one underlying projection. A harder line tests sensitivity only.</p>
     </details>
   </section>`;
+}
+
+// This transport accepts a separately reviewed display summary. A private
+// receipt contains rejected proposals and must never be published here.
+function validateQualification(d, board, hash, now) {
+  const required = ok => { if (!ok) throw Error("Invalid qualification report"); };
+  const digest = h => typeof h === "string" && /^[a-f0-9]{64}$/.test(h);
+  const count = n => Number.isSafeInteger(n) && n >= 0 && n <= 100000;
+  const clock = value => {
+    required(typeof value === "string" && /^\d{4}-\d\d-\d\dT.*(?:Z|[+-]\d\d:\d\d)$/.test(value));
+    const ms = Date.parse(value); required(Number.isFinite(ms)); return ms;
+  };
+  required(d.schema === "qualification-display-v1" && d.board === hash && digest(hash)
+    && digest(d.receipt) && d.season === board.season && d.week === board.week
+    && Array.isArray(d.qualified) && d.qualified.length <= 1000);
+  const status = d.state, success = d.last_success === null ? null : clock(d.last_success);
+  required(success === null || success <= now);
+  if (["disabled","unavailable","failed","partial","identity_conflict","unverified","stale"].includes(status)) {
+    required(!d.qualified.length);
+    return {hash,status,success};
+  }
+  const assessed = clock(d.decision), cutoff = clock(d.cutoff), until = clock(d.expires);
+  const persisted = clock(d.persisted), deadline = clock(d.deadline), read = clock(d.read_at);
+  const first = clock(d.first_kick), generated = clock(board.generated_at);
+  required(generated <= cutoff && assessed - generated <= 900000 && cutoff <= assessed
+    && assessed <= clock(d.issue_time) && clock(d.issue_time) <= persisted && persisted <= deadline
+    && deadline < first && persisted <= read && read <= now && read === success && read < until
+    && until <= first && until <= assessed + 300000);
+  const {expected, evaluated, priced, excluded} = d;
+  required(count(expected) && expected === evaluated && priced === expected && count(excluded)
+    && excluded + d.qualified.length === evaluated
+    && status === (d.qualified.length ? "evaluated_with_output" : "evaluated_empty"));
+  const labels = {eligible:"Eligibility", role:"Role", participation:"Participation", consensus:"Market comparison",
+    executable:"Price availability", terms:"Settlement terms", LOWER_BOUND:"Insufficient margin",
+    NO_INDEPENDENT_ADMISSION:"Awaiting independent validation"};
+  let failures = 0;
+  const reasons = Object.entries(d.exclusions).map(([key,n]) => {
+    required(Object.hasOwn(labels,key) && count(n) && n && n <= excluded);
+    failures += n;
+    return labels[key] + " · " + n + " (" + key + ")";
+  });
+  required(failures >= excluded);
+  const unique = new Set();
+  const rows = d.qualified.map(q => {
+    const p = board.players.find(x => x.id === q.athlete && x.game_id === q.event);
+    const game = board.games.find(g => g.id === q.event);
+    const observed = clock(q.observed);
+    const key = JSON.stringify([q.event,q.athlete,q.market]);
+    required(digest(d.review) && digest(q.offer_binding) && !unique.has(key)
+      && p && p.team === q.team && p.opp === q.opponent && q.team !== q.opponent
+      && game && first <= clock(game.kickoff) && q.operator === "DraftKings"
+      && q.product === "ordinary_single" && q.period === "full_game_ot"
+      && p.props?.some(x => x.key === q.market && x.line_from === "dk" && x.line === q.line)
+      && Number.isFinite(q.line) && q.line % 1 === .5 && ["over","under"].includes(q.side)
+      && Number.isFinite(q.price) && q.price > 1 && Number.isFinite(q.lower)
+      && q.lower <= 1 && q.lower * q.price > 1 + 1e-12
+      && observed <= cutoff && until <= observed + 300000);
+    unique.add(key);
+    return {name:p.name, market:board.categories[q.market].label, side:q.side, line:q.line, price:q.price};
+  });
+  return {hash,status,success,until,assessed,expected,evaluated,priced,excluded,reasons,rows};
+}
+
+async function loadQualification(board, hash, api) {
+  // No admissions in this candidate. A release must approve the exact public
+  // bytes and bind them to the actual board digest via the existing trusted reader.
+  const releases = Object.freeze({});
+  const digest = releases[hash];
+  if (!digest || !/^[0-9a-f]{64}$/.test(digest)) return;
+  let report = {hash, status:"failed"};
+  try {
+    const file = await api.bound("data/qualification/" + digest + ".json", 262144, fetch, 2000);
+    if (file.hash !== digest) throw Error("Wrong qualification digest");
+    report = validateQualification(file.value, board, hash, Date.now());
+  } catch { /* Keep failed state */ }
+  if (S.data !== board || S.weeklyOverlayBoardHash !== hash) return;
+  qualificationReports.set(board, report);
+  const refresh = () => {
+    if (S.data === board && qualificationReports.get(board) === report)
+      document.querySelectorAll(".rr-decision").forEach(el => { el.outerHTML = qualificationSummary(); });
+  };
+  refresh();
+  if (report.until > Date.now()) setTimeout(refresh, report.until - Date.now() + 1);
+}
+
+// RS1 is a projection diagnostic. It never supplies qualification or a saved bet.
+function screenPass(board, pick, now) {
+  if (!Array.isArray(board?.games) || !Array.isArray(board.players) || board.execution_model?.matchup_strength !== 1) return false;
+  const games = board.games.filter(g => g.id === pick.game_id);
+  if (games.length !== 1) return false;
+  const game = games[0];
+  if (!game || game.state !== "pre" || game.completed || !(Date.parse(game.kickoff) > now)
+      || !["dk","sleeper"].includes(pick.line_from) || pick.line % 1 !== .5
+      || !["over","under"].includes(pick.direction)
+      || (pick.forecast_source && pick.forecast_source !== "CURRENT_BASELINE")) return false;
+  const row = { id:pick.player_id, game:pick.game_id, category:pick.key, book:pick.line_from,
+    line:pick.line, point:pick.adj, side:pick.direction };
+  if ((pick.model_version ?? pick.reference_model) !== board.execution_model.model) return false;
+  const player = board.players.find(p => p.id === row.id && p.game_id === row.game);
+  const prop = player?.props?.find(x => x.key === row.category);
+  if (player?.late || !prop || prop.proj !== prop.forecast_base || !Array.isArray(prop.values)) return false;
+  const view = researchLens(board, row);
+  if (!view || view.source !== "Provider" || view.n < 3) return false;
+  const sign = row.side === "over" ? 1 : -1;
+  const margin = board.categories[row.category].lean;
+  return view.points.every(p => sign * (p.value - (row.line + sign)) > margin);
+}
+
+function candidateScreen(overs, unders) {
+  const board = S.data, now = Date.now();
+  const matches = [...overs, ...unders].filter(p => {
+    const live = S.games?.[p.game_id];
+    if (live && (live.state !== "pre" || live.completed || !(Date.parse(live.kickoff) > now))) return false;
+    const list = (S.selectedRankings || board).picks?.[p.direction];
+    if (!Array.isArray(list) || !list.includes(p) || list.length > 12 ||
+        list.filter(x => x.player_id === p.player_id && x.game_id === p.game_id && x.key === p.key).length !== 1) return false;
+    return screenPass(board, p, now);
+  });
+  return `<details class="saved-ranks rs1"${S.rs1Open ? " open" : ""}>
+    <summary>Research candidates · ${matches.length} <small>Experimental</small></summary>
+    <p class="rank-context">RS1 · ${overs.length + unders.length} displayed rows screened. Upcoming provider projections with 3+ prior results that keep their margin at all three strengths, one unit harder. Saved lines only. No validated probability or profit estimate.</p>
+    ${matches.length ? matches.map(p => {
+      const rank = (S.selectedRankings || board).picks[p.direction].indexOf(p) + 1;
+      return `<div class="rs-row"><b>#${rank} · ${esc(S.byId[p.player_id]?.name || p.player_id)}</b>
+        <div>${p.direction === "under" ? "Under" : "Over"} ${p.line} ${esc(board.categories[p.key].label)} · ${esc(LINE_FROM[p.line_from])}</div>
+        <div class="small">Provider base · Full projection ${fmt(p.adj,2)}</div></div>`;
+    }).join("") : "<p>No displayed picks passed this screen.</p>"}
+  </details>`;
 }
 
 function renderProps() {
@@ -1535,8 +1706,27 @@ function renderProps() {
   const hasSelectedGaps = list.some(p => p.props.some(prop => (!f.cat || prop.key === f.cat) && selectedPropGap(p, prop)?.source === 'SELECTED'));
   const hasDisplayValues = f.cat && f.cat !== "fpts"
     && list.some(p => maeDisplayForecast(p, f.cat) || selectedPropForecast(p, f.cat));
-  const picksFor = (side) => visibleTopPicks(side).filter((x) => (!f.game || x.game_id === f.game) && (!f.cat || x.key === f.cat));
-  const pickList = (side) => picksFor(side).map(pickCard).join("") || `<div class="empty">No ${side} picks${f.game ? " in this game" : ""}.</div>`;
+  // Presentation only. Reuse the exact published order and the existing visibility gate.
+  const picksFor = side => visibleTopPicks(side).filter(x =>
+    (!f.game || x.game_id === f.game) && (!f.cat || x.key === f.cat));
+  const overs = picksFor("over"), unders = picksFor("under");
+  const rankColumn = (side, rows) => {
+    const title = side === "over" ? "Overs" : "Unders";
+    const preview = 2;
+    const source = (S.selectedRankings || d).picks[side];
+    const cards = rows.map(pick => pickCard(pick, source.indexOf(pick) + 1));
+    const rest = cards.slice(preview);
+    const more = rest.length ? `<details class="rank-more" data-rank-side="${side}"${S.moreRanks?.[side] ? " open" : ""}>
+        <summary><span class="rank-expand">Show ${rest.length} more ${title}</span><span class="rank-fold">Show fewer ${title}</span></summary>
+        ${rest.join("")}
+      </details>` : "";
+    return `<section class="picks" data-rank-column="${side}" aria-label="Projection rankings · ${title}">
+      <h3>${title} <span class="tag ${side}">${rows.length}</span></h3>
+      ${rows.length ? `<div class="small">${topPicksSourceCaption(rows)}</div>
+      ${cards.slice(0,preview).join("")}${more}` :
+      `<p class="note">No ${title} in ${f.cat || f.game ? "this filtered view" : "the saved rankings"}.</p>`}
+    </section>`;
+  };
 
   const promo = !S.sync && !store("syncPromoHidden")
     ? `<div class="sync-promo"><div><b>Sync your league</b> <span class="muted">Sleeper username or ESPN league ID: see your best lineup, weak spots and trade ideas with every team. Your league's scoring applies everywhere.</span></div>
@@ -1544,18 +1734,24 @@ function renderProps() {
     : "";
   $("#main").innerHTML = promo + `
     ${qualificationSummary()}
-    <details id="saved-ranks" class="saved-ranks"${S.showSavedRanks ? " open" : ""}>
-      <summary>Explore projection rankings · ${picksFor("over").length} Overs / ${picksFor("under").length} Unders</summary>
-      <p class="note">These research lists are saved for grading. None is a qualified pick.</p>
-    <div class="picks-wrap">
-      <div class="picks"><h3>Over projections <span class="tag over">${picksFor("over").length}</span></h3><div class="small">${topPicksSourceCaption(picksFor("over"))}</div>${pickList("over")}</div>
-      <div class="picks"><h3>Under projections <span class="tag under">${picksFor("under").length}</span></h3><div class="small">${topPicksSourceCaption(picksFor("under"))}</div>${pickList("under")}</div>
+    <div class="filters rank-controls">
+      <select id="rank-game" aria-label="Filter rankings by game"><option value="">All games</option>${gameOpts}</select>
+      <select id="rank-cat" aria-label="Filter rankings by prop"><option value="">All props</option>${catOpts}</select>
     </div>
+    ${candidateScreen(overs, unders)}
+    <details id="saved-ranks" class="saved-ranks"${S.showSavedRanks === false ? "" : " open"}>
+      <summary>Projection rankings · ${overs.length} Overs / ${unders.length} Unders</summary>
+      <p class="rank-context">Original order by scaled projection gap · Saved lines for research only.${f.game || f.cat ? " Game and prop filters apply." : ""}</p>
+      <div class="picks-wrap">${rankColumn("over", overs)}${rankColumn("under", unders)}</div>
+      <details class="rank-method"><summary>How these rankings work</summary>
     <p class="note">Projection rankings use saved selected forecasts where available, with individually labeled ${isClassicBaseline(S.data.execution_model?.model) ? "current baseline" : "R0"} fallbacks. They rank forecast-minus-sportsbook-line gaps using fixed category scales, for eligible players with established roles. Selections and lines are saved before kickoff and frozen afterward. These gaps are not win probabilities or expected returns. Without a validated new selection snapshot, the lists explicitly fall back to ${isClassicBaseline(S.data.execution_model?.model) ? "the current baseline picks" : "the original R0 picks"}. <a href="#" data-goto="about">How it works</a></p>
 
+      </details>
     </details>
+    <details class="rank-method"><summary>Forecast sources and limits</summary>
     <p class="note" data-selected-product-status>${hasSelection ? "Selected forecasts are provisional and assume participation. Original forecast issue times remain visible; a website refresh is not new model inference. Selected forecast gaps are descriptive, not win probabilities. Highest-forecast mode uses available selected or independently typed display values; anytime TD uses its selected probability." : `No approved selected forecasts are available for the filtered players. Player leans use the individually identified ${reference} forecasts. Top Picks retain the sources labeled on each card. Gap sorting uses those same baseline values; it is not a research-model or probability ranking. Selected-value sorting is unavailable without compatible values.`} Fantasy points, on-pace estimates, game forecasts and the historical Record ${isClassicBaseline(S.data.execution_model?.model) ? "remain separate from selected forecasts. Current baseline projections use the corrected classic engine; historical results are not its performance record" : "remain explicitly on R0"}.</p>
     ${S.maeDisplay ? `<p class="note" data-mae-display-status>MAE display points are available for ${[...S.maeTargets].map(key => S.data.categories[key]?.label || key).map(esc).join(", ")}. Their separate same-model means are shown in player details. Highest-forecast display sorting uses these points where available; Biggest gap, Top Picks and probabilities keep the existing selection procedure and forecast. Display sorting is not a recorded selection strategy.</p>` : ""}
+    </details>
     <h2>Players <small>${list.length} shown</small></h2>
     <div class="filters">
       <div class="chips">${withFlex(["ALL", "QB", "RB", "WR", "TE"]).map((x) => `<button class="chip ${f.pos === x ? "on" : ""}" data-pos="${x}">${x === "ALL" ? "All" : x}</button>`).join("")}</div>
@@ -1579,9 +1775,23 @@ function renderProps() {
   savedRanks.addEventListener("toggle", () => {
     if (savedRanks.isConnected) S.showSavedRanks = savedRanks.open;
   });
+  for (const group of savedRanks.querySelectorAll("[data-rank-side]")) {
+    group.addEventListener("toggle", () => {
+      if (!group.isConnected) return;
+      S.moreRanks ??= {};
+      S.moreRanks[group.dataset.rankSide] = group.open;
+    });
+  }
 }
 
 // ---------------------------------------------------------------- fantasy tab
+
+function pprCoverage() {
+  const logs = S.data.players.filter(p => ["QB","RB","WR","TE"].includes(p.pos)).flatMap(p => p.log || []);
+  const computed = logs.filter(x => Number.isFinite(x.pts)).length;
+  const direct = logs.filter(x => Number.isFinite(x.st?._presence?.original_row?.stats?.pts_ppr)).length;
+  return `<p class="note" data-ppr-coverage>Skill-player history · computed PPR ${computed}/${logs.length} · reported PPR fields ${direct}/${logs.length}. Reported fields are separate from component totals. Missing totals are unknown.${Object.keys(S.data.defense || {}).length ? "" : " Defensive ranks unavailable."}</p>`;
+}
 
 function renderFantasy() {
   const ff = S.ff;
@@ -1604,6 +1814,7 @@ function renderFantasy() {
   });
   const th = (key, label, cls = "") => `<th class="${cls} ${ff.sort === key ? "sorted" : ""}" data-sort="${key}">${label}${ff.sort === key ? (ff.desc ? " ↓" : " ↑") : ""}</th>`;
   $("#main").innerHTML = `
+    ${pprCoverage()}
     <h2>Fantasy rankings <small>${esc(scoringName())} \u00b7 K and DEF on ESPN standard scoring</small></h2>
     <div class="filters">${seg("data-fview", ff.view || "week", [["week", "This week"], ["ros", "Rest of season"]], "View")}<div class="chips">${usePositions(["QB", "RB", "WR", "TE", "FLEX", "K", "DEF", "ALL"]).map((x) => `<button class="chip ${ff.pos === x ? "on" : ""}" data-fpos="${x}">${x === "ALL" ? "All" : x}</button>`).join("")}</div></div>
     <div class="tbl-wrap"><table class="tbl">
@@ -1618,7 +1829,7 @@ function renderFantasy() {
             <div class="pmeta"><span class="pos ${p.pos}">${p.pos}</span> ${p.team} ${oppText(p)} ${matchupText(p)}</div></div></div></td>
           <td class="l hide-sm muted">${esc(gameStatus(g))}</td>
           <td class="big">${fmtPts(r.proj)}</td>
-          <td class="big" style="color:var(--cyan)">${c ? (c.none ? "DNP" : fmtPts(r.live)) : "-"}</td>
+          <td class="big" style="color:var(--cyan)">${c ? (c.none ? "Unknown" : fmtPts(r.live)) : "-"}</td>
           <td class="hide-sm ${r.diff > 0 ? "up" : r.diff < 0 ? "down" : ""}">${r.diff == null ? "-" : (r.diff > 0 ? "+" : "") + fmtPts(r.diff)}</td>
           <td class="hide-sm muted">${fmtPts(r.avg)}</td>
           <td class="hide-sm muted">${r.snap != null ? `${Math.round(100 * r.snap)}%` : "-"}</td>
@@ -3213,7 +3424,7 @@ function renderRecord() {
   const weeks = t.weeks.map((w) => {
     const picks = [...w.top_over.picks, ...w.top_under.picks];
     return `<details class="card week" ${w === t.weeks[0] ? "open" : ""}>
-      <summary>${w.season} Week ${w.week} ${w.complete ? "" : `<span class="res live">IN PROGRESS</span>`}
+      <summary>${w.season} Week ${w.week} <span class="muted">${w.games_complete === true ? "Games final" : w.games_complete === false ? "Games pending" : "Game status unknown"} · ${w.complete === true ? "Grading complete" : "Grading incomplete"}</span>
         <span class="muted" style="font-weight:500"> · Overs ${w.top_over.hit}-${w.top_over.miss} · Unders ${w.top_under.hit}-${w.top_under.miss} · Leans ${w.leans.hit}-${w.leans.miss}</span></summary>
       ${picks.length ? `<div class="glist">${picks.map((x) => `<div class="g"><span>${esc(x.name)} ${x.direction === "over" ? "o" : "u"}${x.line} ${SHORT[x.key]}</span><span><span class="num">${x.actual ?? "-"}</span> <span class="res ${x.result}">${x.result.toUpperCase()}</span></span></div>`).join("")}</div>` : `<p class="note">No picks graded yet this week (they're graded when each game goes final).</p>`}
       <p class="note">${esc([extras(w.top_over), extras(w.top_under)].filter(Boolean).join(" · "))}</p>
@@ -3223,6 +3434,12 @@ function renderRecord() {
   }).join("");
   const nothing = graded(c.top_over) + graded(c.top_under) + graded(c.leans) === 0;
   $("#main").innerHTML = `${displayed}
+    <section class="card" data-archive-revision="v8">
+      <h3>Corrected statistical record · 2026 Weeks 4–16</h3>
+      <p>2,844 hits · 2,536 misses · 48 statistical DNPs · 4 unresolved</p>
+      <p>Original Top Overs 77–71 · 3 DNPs · 5 unfilled<br>Original Top Unders 93–56 · 7 unfilled</p>
+      <small>Fixed December 29 review · Original ranks retained. Four Jawhar Jordan results lack participation evidence. Statistical grades only. The original weekly reports below retain their earlier grading.</small>
+    </section>
     <h2>Earlier recorded forecasts <small>${c.weeks} week${c.weeks === 1 ? "" : "s"}</small></h2><p class="note">Earlier saved forecasts are graded under their recorded statistical contract, with original issued reports preserved. This section grades archived list membership, which may differ from the typed list displayed in Props. Historical attribution comes from each saved record; missing model or policy identities remain unknown. These totals are not the performance record of the current baseline or newly selected methods.</p>
     <p class="note">${t.grading_version ? `Statistical grading ${esc(t.grading_version)}: unresolved data and pushes are excluded from hit-rate denominators. Historical regrading is not new prospective evidence.` : "Legacy grading snapshot: these totals have not yet been rebuilt by the upgraded grader."} ${t.grading_version === "statistical-presence-strict-v5-20261106" ? "Unknown or absent required statistics remain unresolved. Older compacted source rows cannot prove whether an omitted value was zero or missing. Prior published reports and forecasts are preserved; a grading correction is not a forecasting improvement." : ""} ${t.grading_version === "statistical-presence-verified-int-v6-20261112" ? 'Interception outcomes for 2026 Weeks 5–9 use independently checked final passing box scores, including explicitly reported zeros. The original selections are unchanged; this is an outcome/denominator correction, not a forecasting improvement. <a href="data/verified-int-v1/index.json" target="_blank" rel="noopener">Case ledger and source versions</a>. Earlier grades remain preserved.' : ""} ${t.grading_version === "statistical-presence-verified-int-v7-20261112" ? 'Interception outcomes for 2026 Weeks 4–9 use independently checked final passing box scores and explicit zeros. Week 4 adds two losses; the Week 5–9 record remains 47–39/86. These are stored leans, with coverage reported separately, not full-board or prospective accuracy. Original selections and earlier grades are preserved; this corrects measurement, not forecasting. <a href="data/verified-int-v1/index-v2.json" target="_blank" rel="noopener">Versioned case ledger</a> · <a href="data/verified-int-v1/README.md" target="_blank" rel="noopener">Evidence and coverage</a>.' : ""} This is not a sportsbook-settled profit record.</p>
     <p class="note">Historical picks and results from before this edition was created came from <a href="https://github.com/joshuam0y/joshua-moy-expert-nfl-picks" target="_blank" rel="noopener">Joshua Moy's original project</a>. The forecasting code is retained as the original benchmark; statistical grading is versioned separately. Inherited historical picks are not new prospective forecasts from this edition.</p>
@@ -3731,7 +3948,7 @@ function mountStudyRanks(panel) {
       ${result.duplicates ? " · " + result.duplicates + " duplicate players excluded" : ""}</p>
       <div class="rr-screen"><b>${count} of ${rows.length} hold at a harder line</b>
         <small>Base, half and full must all still clear the lean margin if the line moves ${side==="under"?"down":"up"} one stat unit. Hypothetical only. Shared inputs mean these are related forecasts.</small>
-        <small>Original ranks stay fixed. No replacements. Zero qualified picks.</small></div>
+        <small>Original ranks stay fixed. No replacements. These rankings are research only.</small></div>
       ${shown.map(({row:r,rank}) => `<div class="rr-row"><strong>${rank}</strong><div><b>${esc(r.name)} · ${esc(r.team)}</b>
         <br>${side === "under" ? "Under" : "Over"} ${r.line} ${esc(board.categories[r.key].label)} · ${esc(LINE_FROM[r.book])}
         <small>${esc(r.source)} base · ${r.n} prior results · ${r.peers ?? "?"} peer player-games${r.status ? " · "+esc(r.status) : ""}</small>
@@ -3840,8 +4057,10 @@ function renderResearch() {
   $("#main").innerHTML = `<section id="research-panel">
     <header><strong>SHADOW RESEARCH &nbsp; / &nbsp; NFL 2026</strong>
     <h2>How the methods compare</h2>
-    <p>Fixed review · Dec 28, 2026 · 07:11 UTC. Historical results only. Live Top Picks are unchanged.</p></header>
+    <p>Fixed review · Dec 28, 2026 · 07:11 UTC. Historical results only. Live Top Picks are unchanged. Week 16 was frozen with 15 games final. <a href="#/record">Later Website grades</a> cover their own archived lists and do not revise this snapshot.</p></header>
     ${qualificationSummary()}
+    <button type="button" class="tbtn" data-view-rankings>View projection rankings on Props</button>
+    ${candidateScreen(visibleTopPicks("over"), visibleTopPicks("under"))}
     <details id="price-demo" class="rr-screen">
       <summary>Check a price · calculator</summary>
       <small>Use both American prices from the same book, player, market, half-point line and time. This example stays on your device and never qualifies a pick.</small>
@@ -3997,27 +4216,33 @@ async function setWeek(w) {
   renderScores();
 }
 
+// Past results require every component even on legacy rows with no presence marker.
+function pastOutcome(key, stats, line) {
+  const value = propValue(stats, key);
+  if (!Number.isSafeInteger(value) || !Number.isFinite(line)) return { value: null, status: "unknown" };
+  return { value, status: value > line ? "over" : value < line ? "under" : "push" };
+}
+
 // A finished game's players against DraftKings' closing lines
 function renderPastProps(g, teams) {
   const st = gs(g.id);
   const rows = pastRows(g).filter((r) => r.lines && (!st.team || r.team === st.team) && posMatch(r.pos, st.pos))
     .sort((a, b) => fantasyPts(b.st, b.pos) - fantasyPts(a.st, a.pos));
-  let over = 0, under = 0;
+  const counts = { over: 0, under: 0, push: 0, unknown: 0 };
   const body = rows.map((r) => {
     const cells = Object.entries(r.lines).filter(([k]) => S.data.categories[k]).map(([k, line]) => {
-      const v = statValue(k, r.st);
-      const res = v > line ? "over" : v < line ? "under" : "push";
-      if (res === "over") over++; else if (res === "under") under++;
-      return `<div class="pp-line ${res}"><span>${esc(S.data.categories[k].label)}</span><b class="num">${fmtStat(k, v)}</b><span class="muted">line ${line}</span><span class="pp-res">${res === "push" ? "Push" : res === "over" ? "Over" : "Under"}</span></div>`;
+      const { value, status } = pastOutcome(k, r.st, line);
+      counts[status]++;
+      return `<div class="pp-line ${status}"><span>${esc(S.data.categories[k].label)}</span><b class="num">${value === null ? "—" : fmtStat(k, value)}</b><span class="muted">line ${esc(line)}</span><span class="pp-res">${status[0].toUpperCase() + status.slice(1)}</span></div>`;
     }).join("");
     return `<div class="card pp-card ${isMine(r.id) ? "is-mine" : ""}" ${S.byId[r.id] ? `data-open="${r.id}"` : ""}>
       <div class="pp-who"><span class="pos ${r.pos}">${r.pos}</span> <b>${esc(r.name)}</b> <span class="muted">${r.team}</span>${S.byId[r.id] ? mineTag(r) : ""}<span class="num pp-pts">${fmtPts(fantasyPts(r.st, r.pos))} pts</span></div>
       <div class="pp-lines">${cells}</div></div>`;
   }).join("");
   return `<div class="gtool">${teamSeg(teams, st.team)}${seg("data-gpos", st.pos, withFlex(["ALL", "QB", "RB", "WR", "TE"]).map((x) => [x, x === "ALL" ? "All" : x]), "Position")}</div>
-    ${rows.length ? `<div class="gcount">${rows.length} players \u00b7 overs hit ${over}, unders hit ${under}</div>` : ""}
+    ${rows.length ? `<div class="gcount">${rows.length} players \u00b7 overs hit ${counts.over}, unders hit ${counts.under}, pushes ${counts.push}, unknown ${counts.unknown}</div>` : ""}
     <div class="pp-list">${body || `<div class="empty">No DraftKings player lines for this game.</div>`}</div>
-    <p class="note">DraftKings' closing lines (via ESPN) against what each player actually did. Points in ${esc(scoringName())}.</p>`;
+    <p class="note">DraftKings' closing lines (via ESPN). Missing statistics, including omitted legacy components, are unknown and excluded from both directions. Points in ${esc(scoringName())}.</p>`;
 }
 
 // A finished game's fantasy points, scored with the current settings
@@ -4695,7 +4920,7 @@ function renderGameFantasy(g, teams) {
         return `<tr ${p.props.length ? `data-open="${p.id}"` : ""} class="${p.props.length ? "click" : ""} ${isMine(p.id) ? "is-mine" : ""}">
           <td class="l"><div class="who">${avatar(p)}<div><div><b>${esc(p.name)}</b>${injBadge(p)}${mineTag(p)}</div><div class="pmeta"><span class="pos ${p.pos}">${p.pos}</span> ${p.team}</div></div></div></td>
           <td class="big">${fmtPts(proj)}</td>
-          <td class="big" style="color:var(--cyan)">${started ? (current(p)?.none ? "DNP" : fmtPts(live)) : "-"}</td>
+          <td class="big" style="color:var(--cyan)">${started ? (current(p)?.none ? "Unknown" : fmtPts(live)) : "-"}</td>
           <td class="${diff > 0 ? "up" : diff < 0 ? "down" : ""}">${diff == null ? "-" : (diff > 0 ? "+" : "") + fmtPts(diff)}</td>
         </tr>`;
       }).join("") || `<tr><td class="l" colspan="4">No players match.</td></tr>`}</tbody>
@@ -4897,13 +5122,20 @@ function dayText(iso) {
 }
 
 async function loadNews(force) {
+  if (S.newsLoading || Date.now() < S.newsRetryAt) return;
   if (!force && S.newsAt && Date.now() - S.newsAt < 300000) return;
+  S.newsLoading = true;
   try {
     const d = await getJSON(`${ESPN}/news?limit=100`);
-    S.news = d.articles || [];
+    if (!Array.isArray(d.articles)) throw new Error("Missing news articles");
+    S.news = d.articles;
+    S.newsRetryAt = 0;
     S.newsAt = Date.now();
   } catch (err) {
+    S.newsRetryAt = Date.now() + 300000;
     console.warn("news", err);
+  } finally {
+    S.newsLoading = false;
   }
 }
 
@@ -4933,21 +5165,21 @@ function gameLog(p) {
   const keys = S.data.log_stats?.[p.pos];
   if (!keys) return "";
   const rows = (p.log || []).map((x) => ({ ...x, pts: logPts(p, x) }));
-  // weeks his team played without him show as "Did not play" (0 points), weeks the team was off as "Bye"
+  // A missing log alone establishes neither nonparticipation nor zero points.
   const opps = teamOpps(p.team), playedW = new Set(rows.map((x) => x.w));
   for (let w = 1; w < S.data.week; w++) {
     if (playedW.has(w)) continue;
-    rows.push(opps[w] ? { w, opp: opps[w], dnp: true, pts: 0 } : { w, bye: true });
+    rows.push(opps[w] ? { w, opp: opps[w], unknown: true, pts: null } : { w, bye: true });
   }
   rows.sort((a, b) => a.w - b.w);
   const g = S.games[p.game_id];
   const c = current(p);
-  if (c && c.none && g) rows.push({ w: S.data.week, opp: p.opp, dnp: true, pts: 0, now: true });
+  if (c && c.none && g) rows.push({ w: S.data.week, opp: p.opp, unknown: true, pts: null, now: true });
   else if (c && !c.none) {
     const st = c.stats;
-    rows.push({ w: S.data.week, opp: p.opp, snp: st.off_snp, tsnp: st.tm_off_snp, s: keys.map((k) => st[k] || 0), pts: livePPR(p), now: true });
+    rows.push({ w: S.data.week, opp: p.opp, snp: st.off_snp, tsnp: st.tm_off_snp, s: keys.map((k) => st[k] ?? null), pts: livePPR(p), now: true });
   } else if (g && g.state === "pre" && p.proj) {
-    rows.push({ w: S.data.week, opp: p.opp, s: keys.map((k) => p.proj[k] || 0), pts: projPts(p), proj: true });
+    rows.push({ w: S.data.week, opp: p.opp, s: keys.map((k) => p.proj[k] ?? null), pts: projPts(p), proj: true });
   }
   if (!S.future) loadFuture().then(refreshOpenCards);
   if (S.future) {
@@ -4956,21 +5188,21 @@ function gameLog(p) {
     const last = Math.max(S.data.week, ...fut.map((x) => x.w));
     for (let w = S.data.week + 1; w <= last; w++) {
       const x = fut.find((y) => y.w === w);
-      if (x) rows.push({ w, opp: x.opp, s: keys.map((k) => x.st[k] || 0), pts: x.pts, proj: true });
+      if (x) rows.push({ w, opp: x.opp, s: keys.map((k) => x.st[k] ?? null), pts: x.pts, proj: true });
       else if (byes.has(w)) rows.push({ w, bye: true });
     }
   }
   if (!rows.length) return "";
   const snaps = (r) => (r.snp == null ? "-" : `${r.snp}${r.tsnp ? ` <span class="muted">${Math.round((100 * r.snp) / r.tsnp)}%</span>` : ""}`);
-  const cellv = (v, proj) => (proj ? fmt(v, v < 10 ? 1 : 0) : v);
+  const cellv = (v, proj) => v == null ? "—" : (proj ? fmt(v, v < 10 ? 1 : 0) : v);
   const fut = rows.filter((r) => r.proj);
   const ros = S.future ? rosPts(p) : null;
   return `<div class="glog" style="grid-column:1/-1"><div class="tbl-wrap"><table class="box">
     <thead><tr><th class="l">Game log</th><th>Opp</th><th>Snaps</th>${keys.map((k) => `<th>${LOG_LABELS[k]}</th>`).join("")}<th class="ppr">Pts</th></tr></thead>
     <tbody>${rows.map((r) => r.bye
       ? `<tr class="bye"><td class="l">Week ${r.w}</td><td colspan="${keys.length + 3}">Bye</td></tr>`
-      : r.dnp
-      ? `<tr class="dnp"><td class="l">${r.now ? "Final" : `Week ${r.w}`}</td><td>${r.opp || ""}</td><td colspan="${keys.length + 1}" class="dnp-t">Did not play</td><td class="ppr">${fmtPts(0)}</td></tr>`
+      : r.unknown
+      ? `<tr class="dnp"><td class="l">${r.now ? "Final" : `Week ${r.w}`}</td><td>${r.opp || ""}</td><td colspan="${keys.length + 1}" class="dnp-t">Participation unknown</td><td class="ppr">—</td></tr>`
       : `<tr class="${r.now ? "now" : r.proj ? "proj" : ""}"><td class="l">${r.now ? (g.state === "post" ? "Final" : "Now") : `Week ${r.w}`}${r.proj ? ` <span class="ptag big">proj</span>` : ""}</td><td>${r.opp || ""}</td><td>${r.proj ? "" : snaps(r)}</td>${r.s.map((v) => `<td>${cellv(v, r.proj)}</td>`).join("")}<td class="ppr">${fmtPts(r.pts)}</td></tr>`).join("")}</tbody>
   </table></div>
   <div class="note">${S.future ? `Future weeks are Sleeper's projections, scored in ${esc(scoringName())}. Rest of season: <b>${fmtPts(ros)}</b> over ${rosGames(p)} games${byesLeft(p).length ? `, bye in week ${byesLeft(p).join(", ")}` : ""}.` : "Loading future weeks..."}</div></div>`;
@@ -5048,7 +5280,12 @@ function renderNews() {
   const mine = new Set([...S.favs, ...S.mine.map((m) => m.pid)]);
   const mineOnly = S.newsMine;
   if (!S.news) {
+    if (Date.now() < S.newsRetryAt) {
+      $("#main").innerHTML = head + `<div class="empty">News unavailable. Retry after ${new Date(S.newsRetryAt).toLocaleTimeString()}.</div>`;
+      return;
+    }
     $("#main").innerHTML = head + `<div class="empty">Loading news...</div>`;
+    if (S.newsLoading) return;
     loadNews().then(() => { if (S.tab === "news" && !S.gameView) renderNews(); });
     return;
   }
@@ -5070,7 +5307,7 @@ function renderNews() {
   };
   let lastBucket = null;
   $("#main").innerHTML = head.replace("</div>", ` ${seg("data-newswithin", within, [["3h", "Last 3 hours"], ["today", "Today"], ["72h", "Last 3 days"], ["all", "All"]], "Recency")}
-      <button class="tbtn ${mineOnly ? "on" : ""}" data-newsmine>My players</button> <span class="note">ESPN · newest first · checked ${S.newsAt ? ago(new Date(S.newsAt).toISOString()) : ""}</span></div>`)
+      <button class="tbtn ${mineOnly ? "on" : ""}" data-newsmine>My players</button> <span class="note">${S.newsRetryAt ? "Refresh failed · showing saved headlines · " : ""}ESPN · newest first · checked ${S.newsAt ? ago(new Date(S.newsAt).toISOString()) : ""}</span></div>`)
     + `<div class="news">${items.map(({ a, ids, t }) => {
       const img = a.images?.[0]?.url;
       const b = bucket(t);
@@ -5387,6 +5624,12 @@ function renderCompare() {
   const lo = (xs) => (xs.length ? Math.min(...xs.map((x) => x.v)) : null);
   const hi = (xs) => (xs.length ? Math.max(...xs.map((x) => x.v)) : null);
   const projA = ourProj(a), projB = ourProj(b);
+  const origin = p => {
+    const f = p.props.find(x => x.key === "fpts");
+    if (f && Number.isFinite(pv(p, f).adj)) return "Matchup-adjusted";
+    if (projPts(p) == null) return "Unavailable";
+    return isDefault() ? "Sleeper fallback" : "Provider stats · current scoring";
+  };
   const noGame = { state: "pre", kickoff: "" };
   const ga = S.games[a.game_id] || noGame, gb = S.games[b.game_id] || noGame;
   const live = (p) => (current(p) ? livePPR(p) : null);
@@ -5415,8 +5658,8 @@ function renderCompare() {
     const d = projA - projB;
     const fav = d >= 0 ? a : b;
     verdict = Math.abs(d) < 1
-      ? `<div class="verdict even">Too close to call: our projections are within a point (${fmtPts(projA)} vs ${fmtPts(projB)}).</div>`
-      : `<div class="verdict">We'd start <b>${esc(fav.name)}</b>: projected ${fmtPts(Math.max(projA, projB))} vs ${fmtPts(Math.min(projA, projB))} (+${fmtPts(Math.abs(d))}) in ${esc(scoringName())}.</div>`;
+      ? `<div class="verdict even">Too close to call: projections are within a point (${fmtPts(projA)} vs ${fmtPts(projB)}).</div>`
+      : `<div class="verdict">Higher projection · <b>${esc(fav.name)}</b>: projected ${fmtPts(Math.max(projA, projB))} vs ${fmtPts(Math.min(projA, projB))} (+${fmtPts(Math.abs(d))}) in ${esc(scoringName())}.</div>`;
   }
 
   const keys = [...new Set([...a.props, ...b.props].map((x) => x.key))].filter((k) => k !== "fpts");
@@ -5430,12 +5673,14 @@ function renderCompare() {
   const wk = (xs, w) => xs.find((x) => x.w === w);
 
   $("#main").innerHTML = head + `
+    ${pprCoverage()}
     <div class="cmp-heads">${card(a, ga)}${card(b, gb)}</div>
     ${verdict}
     <div class="tbl-wrap"><table class="cmp">
       <tbody>
         <tr class="sec"><td colspan="3">Fantasy (${esc(scoringName())})</td></tr>
-        ${row("Our projection", projA, projB, "high", fmtPts, "Sleeper's projection adjusted for the matchup, made before kickoff")}
+        ${row("Projection source", origin(a), origin(b), null, esc)}
+        ${row("Pregame projection", projA, projB, "high")}
         ${row("Sleeper projection", projPts(a), projPts(b), "high")}
         ${ga.state !== "pre" || gb.state !== "pre" ? row(ga.state === "post" && gb.state === "post" ? "Final" : "Live", live(a), live(b), "high") : ""}
         ${row("Season average", avg(pa), avg(pb), "high")}
@@ -5456,7 +5701,7 @@ function renderCompare() {
         }).join("")}` : ""}
       </tbody>
     </table></div>
-    <p class="note">Green marks the better number in each row. Our projection is pregame (Sleeper's projection adjusted for how similar players have done against that defense this season).</p>`;
+    <p class="note">Green marks the better number in each row. A provider fallback is used when matchup-adjusted fantasy points are unavailable. It is not an independent estimate.</p>`;
 }
 
 function setCompare(slot, id) {
@@ -5497,20 +5742,34 @@ function persistMine() {
   } catch { /* A storage error must never replace an unreadable old collection. */ }
 }
 
-function minePick(pid, key, dir) {
+// Additive migration. Keep original v1 rows intact. Without an offer binding
+// they remain visible in My Picks, never checked on a newly observed line.
+function minePick(pid, key, dir, line, operator = "custom") {
   const p = S.byId[pid], g = p && S.games[p.game_id];
-  return S.mine.find((m) => m.pid === pid && m.key === key && m.dir === dir && propPickBound(m, p, g));
+  const prop = p?.props?.find(x => x.key === key);
+  const mult = operator === "sleeper" && prop?.sleeper?.line === Number(line) ? prop.sleeper[dir] : null;
+  const product = operator === "sleeper" ? "sleeper_picks" : operator === "dk" ? "dk_player_prop" : "reference";
+  return S.mine.find(m => m.pid === pid && m.key === key && m.dir === dir && propPickBound(m, p, g)
+    && m.product === product && m.price === (Number.isFinite(mult) ? mult : null)
+    && m.price_unit === (Number.isFinite(mult) ? "sleeper_multiplier" : null)
+    && m.offer_version === 2 && m.line === Number(line) && m.venue === operator
+    && m.board_at === (S.data.generated_at ?? null));
 }
 
-function toggleMine(pid, key, dir, line, displayPoint = null) {
-  const have = minePick(pid, key, dir);
+function toggleMine(pid, key, dir, line, displayPoint = null, operator = "custom") {
+  const have = minePick(pid, key, dir, line, operator);
   if (have) S.mine = S.mine.filter((m) => m !== have);
   else {
-    // one side per prop: picking the over replaces an under on the same prop
     const p = S.byId[pid], g = p && S.games[p.game_id];
     if (!p || !g || !["string", "number"].includes(typeof line) || typeof line === "string" && !line.trim() || !Number.isFinite(+line) || !["over", "under"].includes(dir)) return;
-    S.mine = S.mine.filter((m) => !(m.pid === pid && m.key === key && propPickBound(m, p, g)));
+    const prop = p.props?.find(x => x.key === key);
+    if (operator !== "custom" && (prop?.line !== +line || (prop.line_from || "ours") !== operator)) return;
+    const mult = operator === "sleeper" && prop?.sleeper?.line === +line ? prop.sleeper[dir] : null;
     S.mine.push({ pid, key, dir, line: +line, season: S.data.season, week: S.data.week, at: Date.now(),
+      offer_version: 2, revision: 1, board_at: S.data.generated_at ?? null, venue: operator,
+      product: operator === "sleeper" ? "sleeper_picks" : operator === "dk" ? "dk_player_prop" : "reference",
+      price: Number.isFinite(mult) ? mult : null, price_unit: Number.isFinite(mult) ? "sleeper_multiplier" : null,
+      quote_at: null, quote_id: null,
       schema_version: "mypicks-player-game-v1", gid: String(p.game_id), team: p.team, espn_id: p.espn_id ?? null,
       kickoff: g.kickoff, period: "full_game_including_overtime", stat_source: "ESPN_EVENT_BOXSCORE",
       ...(() => {
@@ -5660,7 +5919,7 @@ function renderMine() {
     if (m.schema_version !== "mypicks-player-game-v1" || !propPickBound(m, p, g)) return `<div class="pick mine unresolved"><div class="av" aria-hidden="true"></div><div>
       <b>${esc(p?.name || "Saved player selection unavailable")}</b>
       <div class="what">${esc(m.dir === "over" ? "Over" : m.dir === "under" ? "Under" : "Saved direction unavailable")}
-      <label class="mline">line <input type="number" step="0.5" value="${Number.isFinite(m.line) ? m.line : ""}" data-mline="p" data-mine-index="${index}" aria-label="Your line"></label> ${esc(label)}</div>
+      <label class="mline">line <input type="number" step="0.5" value="${Number.isFinite(m.line) ? m.line : ""}" disabled aria-label="Original line"></label> ${esc(label)}</div>
       <div class="small">Saved player/game/period binding unavailable; stored record retained</div></div>
       <div class="side">${resBadge(st)}<button class="rm" data-rm="p" data-mine-index="${index}" aria-label="Remove">×</button></div></div>`;
     const lineNow = prop?.line;
@@ -5668,7 +5927,8 @@ function renderMine() {
         ${avatar(p)}
         <div>
           <div><b>${esc(p.name)}</b> <span class="pos ${p.pos}">${p.pos}</span>${injBadge(p)} <span class="muted">${oppText(p)}</span></div>
-          <div class="what">${m.dir === "over" ? "Over" : "Under"} <label class="mline"><input type="number" step="0.5" inputmode="decimal" value="${m.line}" data-mline="p" data-mine-index="${index}" aria-label="Your line"></label> ${label}${lineNow != null && lineNow !== m.line ? ` <span class="muted">(DK line ${lineNow})</span>` : ""}</div>
+          <div class="what">${m.dir === "over" ? "Over" : "Under"} <label class="mline"><input type="number" step="0.5" inputmode="decimal" value="${m.line}" data-mline="p" data-mine-index="${index}" aria-label="Your line"></label> ${label}${lineNow != null && lineNow !== m.line ? ` <span class="muted">(board line ${lineNow})</span>` : ""}</div>
+          <div class="small">${esc(m.venue || "Source unknown")} · ${m.price_unit === "sleeper_multiplier" ? esc(m.price) + "× Sleeper multiplier" : "price unknown"} · edit to replace line${m.replacements?.length ? " · previous lines " + esc(m.replacements.map(x => x.line).join(", ")) : ""}</div>
           <div class="small">${esc(gameStatus(g))}${liveLineText(p, m.key, m.line)}</div>
           ${m.key === "fpts" && st?.reason ? `<div class="small">${esc(st.reason)}</div>` : ""}
           ${progress(st, m.line, m.dir, m.key)}
@@ -5710,13 +5970,27 @@ function render() {
 }
 
 // Live ticks update numbers in place, so open cards, focus and scroll position survive
+document.addEventListener("toggle", ev => {
+  if (ev.target.isConnected && ev.target.matches?.("details.rs1")) S.rs1Open = ev.target.open;
+}, true);
+
 function renderLiveParts() {
+  if (!S.gameView && (S.tab === "research" || S.tab === "props")) {
+    const screen = document.querySelector(".rs1");
+    if (screen) {
+      const expanded = screen.open;
+      const rows = side => visibleTopPicks(side).filter(p => S.tab === "research" ||
+        ((!S.f.game || p.game_id === S.f.game) && (!S.f.cat || p.key === S.f.cat)));
+      screen.outerHTML = candidateScreen(rows("over"), rows("under"));
+      document.querySelector(".rs1").open = expanded;
+    }
+  }
   if (!S.gameView && S.tab === "research") return $("#research-builder")?.refreshSavedLines?.();
   if (!S.gameView && S.tab === "mine") { if (!document.activeElement?.matches("input")) { const y = window.scrollY; renderMine(); window.scrollTo(0, y); } return; }
   if (!S.gameView && S.tab === "league") { if ((S.leagueView || "team") === "matchups" && !document.activeElement?.matches("input")) { const y = window.scrollY; renderLeagueTab(); window.scrollTo(0, y); } return; }
   if (!S.gameView && S.tab === "compare") { if (!document.activeElement?.matches("input")) { const y = window.scrollY; renderCompare(); window.scrollTo(0, y); } return; }
   if (!S.gameView && S.tab === "news") {
-    if (Date.now() - S.newsAt > 300000) loadNews().then(() => { if (S.tab === "news" && !S.gameView && (S.newsView || "headlines") === "headlines") { const y = window.scrollY; renderNews(); window.scrollTo(0, y); } });
+    if (!S.newsLoading && !(Date.now() < S.newsRetryAt) && Date.now() - S.newsAt > 300000) loadNews().then(() => { if (S.tab === "news" && !S.gameView && (S.newsView || "headlines") === "headlines") { const y = window.scrollY; renderNews(); window.scrollTo(0, y); } });
     return;
   }
   if (S.gameView) {
@@ -5764,8 +6038,18 @@ document.addEventListener("click", (e) => {
     renderGame();
     return;
   }
+  if (t.closest("[data-view-rankings]")) {
+    S.showSavedRanks = true;
+    S.gameView = null;
+    S.tab = "props";
+    render();
+    syncHash(true);
+    $("#saved-ranks > summary")?.focus();
+    $("#saved-ranks")?.scrollIntoView({block:"start"});
+    return;
+  }
   const go = t.closest("[data-goto]");
-  if (go) { e.preventDefault(); S.tab = go.dataset.goto; render(); window.scrollTo(0, 0); return; }
+  if (go) { e.preventDefault(); S.tab = go.dataset.goto; S.gameView = null; render(); syncHash(true); window.scrollTo(0, 0); return; }
   const nv = t.closest("[data-newsview]");
   if (nv) { S.newsView = nv.dataset.newsview; renderNews(); return; }
   if (t.closest("[data-newsmine]")) { S.newsMine = !S.newsMine; renderNews(); return; }
@@ -5951,13 +6235,13 @@ document.addEventListener("click", (e) => {
     // A Top card saves its recorded selection; only a player detail that
     // actually showed the MAE display receives that separate display snapshot.
     const displayPoint = t.closest(".pick") ? null : maeDisplayForecast(S.byId[pid], key);
-    toggleMine(pid, key, dir, line, displayPoint);
+    toggleMine(pid, key, dir, line, displayPoint, add.dataset.operator);
     if (S.gameView) renderGame();
     else if (S.tab === "props") {
       const card = $(`[data-player="${pid}"]`);
       if (card) card.outerHTML = playerCard(S.byId[pid]);
       document.querySelectorAll(`.pick [data-add^="${pid}|${key}|"]`).forEach((b) => {
-        const on = !!minePick(pid, key, b.dataset.add.split("|")[2]);
+        const on = !!minePick(pid, key, ...b.dataset.add.split("|").slice(2), b.dataset.operator);
         b.classList.toggle("on", on);
         b.textContent = on ? "\u2713" : "+";
       });
@@ -6095,7 +6379,12 @@ document.addEventListener("change", (e) => {
     if (kind === "p") {
       const index = Number(t.dataset.mineIndex), m = S.mine[index];
       if (!Number.isSafeInteger(index) || !m || m.kind === "game" || m.season !== S.data.season || m.week !== S.data.week) return;
-      m.line = v; persistMine(); renderMine(); return;
+      if (m.line === v || !propPickBound(m, S.byId[m.pid], S.games[m.gid])) return;
+      const { replacements = [], ...previous } = m;
+      S.mine[index] = { ...previous, line: v, at: Date.now(), board_at: S.data.generated_at ?? null,
+        venue: "custom", product: "reference", price: null, price_unit: null, quote_at: null, quote_id: null,
+        offer_version: 2, revision: (m.revision || 1) + 1, replacements: [...replacements, previous] };
+      persistMine(); renderMine(); return;
     }
     const m = S.mine.find((x) => (kind === "g" ? x.kind === "game" && x.gid === a && x.market === b && x.side === c : x.kind !== "game" && x.pid === a && x.key === b && x.dir === c) && x.season === S.data.season && x.week === S.data.week);
     if (m) { m.line = v; persistMine(); renderMine(); }
@@ -6118,7 +6407,7 @@ document.addEventListener("change", (e) => {
     if (p) { setCompare(+t.dataset.cmpSlot, p.id); t.blur(); renderCompare(); }
     return;
   }
-  const set = { "f-game": "game", "f-cat": "cat", "f-sort": "sort" }[t.id];
+  const set = { "rank-game": "game", "rank-cat": "cat", "f-game": "game", "f-cat": "cat", "f-sort": "sort" }[t.id];
   if (set) { S.f[set] = t.value; if (set === "cat" && (!t.value || t.value === "fpts") && S.f.sort === "selected_value") S.f.sort = "selected_edge"; S.shown = 40; render(); return; }
   if (t.id === "f-out") { S.f.hideOut = t.checked; renderProps(); return; }
   if (t.id === "f-favs") { S.f.favs = t.checked; renderProps(); }

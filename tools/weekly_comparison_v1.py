@@ -467,6 +467,18 @@ def expected_report(packet, owner_packets=None, proof=None, grading=None):
                 no_missing_delivery_is_a_forecasting_loss=True)
 
 
+def event_performance(report):
+    """Known-case display guard for new and retained grades. Never infer NO from absence."""
+    records = [r for r in report["records"] if r["probability_state"] == "VALID"
+               and r["status"] == "KNOWN_EVENT" and r["participation"] == "played"
+               and r["source_binding_sha256"] and r["actual_event"] in (True, False)]
+    yes = sum(int(r["actual_event"]) for r in records)
+    no = len(records) - yes
+    usable = yes > 0 and no > 0 and len(records) == report["decided"]
+    return dict(yes=yes, no=no, state="KNOWN_CASES_ONLY" if usable else "WITHHELD_NEED_BOTH_LABELS",
+                **{k: report[k] if usable else None for k in ("brier", "log_loss", "actual_event_rate")})
+
+
 def grade_anytime_probability(packet, board, stats, final_games):
     """Grade native YES probabilities using existing source/presence contracts.
 
@@ -532,7 +544,7 @@ def grade_anytime_probability(packet, board, stats, final_games):
     known=[r for r in available if r["actual_event"] is not None]
     dnp=sum(r["status"]=="DNP" for r in available);n=len(known)
     infinite=sum(r["log_loss_state"]=="INFINITE" for r in known)
-    return dict(schema_version="weekly-anytime-td-event-probability-grade-v1",event_contract="rush-or-rec-td-event-presence-v1",
+    report = dict(schema_version="weekly-anytime-td-event-probability-grade-v1",event_contract="rush-or-rec-td-event-presence-v1",
         probability_orientation="P(YES:rushing-or-receiving TD)",calibration="UNCALIBRATED_NATIVE_PROBABILITIES;NO_RELIABILITY_CLAIM",
         evaluation_population="Qualified final-game statistical appearances; DNP excluded, missing/conflicting evidence unknown",
         outcome_missingness="Known-case scores only; partial outcome coverage can be selective and does not establish broad-board calibration or accuracy",
@@ -544,6 +556,10 @@ def grade_anytime_probability(packet, board, stats, final_games):
         log_loss=None if infinite or not n else sum(r["log_loss"]for r in known)/n,
         log_loss_state="INFINITE" if infinite else "FINITE" if n else "UNAVAILABLE",infinite_log_loss_count=infinite,
         records=records,actual_offer_direction_evaluated=False,offered_no_market_invented=False)
+    display = event_performance(report)
+    if display["state"] != "KNOWN_CASES_ONLY":
+        report.update(brier=None, log_loss=None, actual_event_rate=None, log_loss_state=display["state"])
+    return report
 
 
 def grade_reference(packet, board, stats, final_games, *, verified_int=None):

@@ -119,6 +119,28 @@
 .demo-prices {display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
 .demo-prices input {width:100%;box-sizing:border-box;display:block;border-radius:8px;padding:10px;border:1px solid var(--track);background:var(--card);color:inherit;font-size:16px}
 #demo-answer {white-space:pre-line;line-height:1.5}
+.saved-ranks[open] > summary {border-bottom:1px solid var(--line)}
+.saved-ranks .rank-context {font-size:13px;color:var(--text-2);margin:10px 0 14px}
+.saved-ranks .picks {min-width:0}
+.saved-ranks .picks > .small {font-size:12px;color:var(--text-2);margin-bottom:8px}
+.saved-ranks .pick {overflow-wrap:anywhere;grid-template-columns:40px minmax(0,1fr) minmax(36px,auto)}
+.saved-ranks .pick .small {color:var(--text-2)}
+.saved-ranks .pick .side {max-width:88px}
+.rank-more > summary, .rank-method > summary {font-size:13px;color:var(--cyan);min-height:44px;cursor:pointer;padding:12px 0}
+.rank-more:not([open]) .rank-fold,.rank-more[open] .rank-expand {display:none}
+.rank-method > summary {color:var(--text-2);font-size:13px}
+.saved-ranks .rank-method {border-top:1px solid var(--line)}
+@media(max-width:480px) {
+  .saved-ranks {padding:6px 10px}
+  .saved-ranks .pick {grid-template-columns:32px minmax(0,1fr) 58px;gap:7px;padding:10px 8px}
+  .saved-ranks .pick .av {width:32px;height:32px}
+  .saved-ranks .pick .side {min-width:0}
+  .saved-ranks .picks-wrap {gap:8px}
+}
+.rank-controls select {min-width:0;flex:1 1 125px;min-height:44px}
+.rs1 small {font-size:12px;color:var(--text-2)}
+.rs-row {border-top:1px solid var(--line);padding:10px 0;font-size:14px}
+#saved-ranks {scroll-margin-top:140px}
 </style>
 </head>
 <body>
@@ -172,7 +194,7 @@
 <script src="original-side-record.js?v=original-side-record-renderer-v1.1"></script>
 <script src="stat-point-mae-v2.js?v=dab9899fd9467df40c20837c5df2e31e4649a7f2a11787da5c4b4fe4773387c4"></script>
 <script src="displayed-selection-attribution-v1.js?v=d5ce0a20b9973d8d01ca24f56af23f4a05c2e9ae059b6d09a47807deccf45d6f"></script>
-<script src="app.js?v=7c45294dc743e4ce9e3cf6eebbba909a5e707444830d13436c1ce5d591760f14"></script>
+<script src="app.js?v=a2b218dc96df6d958a807e7bd3799f85b0485b7c4a3ce518a7b536ed29279471"></script>
 <script async src="weekly-adaptive-overlay.js?v=3"></script>
 </body>
 </html>

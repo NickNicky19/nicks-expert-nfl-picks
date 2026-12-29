@@ -50,8 +50,12 @@ function fictionalWeek() {
     { ...base, key: 'fpts', proj: 20, adj: 24, line: 20, lean: 'over', adj_h: 1, line_h: .5, proj_h: 1 },
   ];
   week.players = ['FICTIONAL lead and tie control', 'FICTIONAL No Lean control'].map((name, i) => ({
-    ...structuredClone(template), id: 'fictional-' + i, espn_id: null, name, team: 'AAA', opp: 'BBB',
-    game_id: 'fictional-game', actual: null, inj: null, injury: null,
+    ...structuredClone(template), id: 'fictional-' + i, espn_id: 'fictional-espn-' + i, name, team: 'AAA', opp: 'BBB',
+    game_id: 'fictional-game',
+    // Real sparse provider projections cannot support recomputation. Give this
+    // fictional scoring fixture explicit components for both scoring modes.
+    proj: { ...Object.fromEntries(Object.keys(week.scoring).map(k => [k, 0])), idp_fum_rec: 0,
+      _presence: { kind: 'projection' }, rec: 3, rec_yd: 30 }, actual: null, inj: null, injury: null,
     props: props.map(prop => ({ ...structuredClone(prop), ...(i ? { lean: null, line_from: 'ours' } : {}) })),
   }));
   week.picks = { over: [], under: [] };
@@ -75,7 +79,7 @@ async function open(browser, origin, lane, width, hash = 'props') {
   page.on('request', req => { if (!req.url().startsWith(origin + '/') && !mocked.some(x => x.host === new URL(req.url()).hostname)) unexpected.push(req.url()); });
   await page.goto(`${origin}/${lane}/#/${hash}`);
   await page.waitForFunction(tab => S.data && !ticking && (tab === 'record'
-    ? document.querySelector('#main h2')?.textContent.trim().startsWith('Track record')
+    ? [...document.querySelectorAll('#main h2')].some(h => h.textContent.trim().startsWith('Earlier recorded forecasts'))
     : document.querySelector('#f-sort')), hash);
   return { page, context, errors, mocked, unexpected };
 }
@@ -142,7 +146,7 @@ async function controlChecks(browser, origin, lane, width) {
   const expected = lane === 'before' ? normal : sorted;
   try {
     await page.waitForSelector('#f-sort');
-    equal(await page.evaluate(() => [S.f.sort, S.open.size]), ['proj', 0], 'default sort and collapsed state unchanged');
+    equal(await page.evaluate(() => [S.f.sort, S.open.size]), ['selected_edge', 0], 'initial selected forecast gap sort with all cards collapsed');
     const source = await page.evaluate(() => JSON.stringify(S.data));
     await page.evaluate(() => { S.f.q = 'FICTIONAL lead'; S.f.sort = 'edge'; S.f.hideOut = false; render(); });
     equal(await order(page, 'fictional-0'), expected, 'fictional tie order in collapsed chips');
@@ -182,9 +186,15 @@ async function controlChecks(browser, origin, lane, width) {
     }
     const grades = await page.evaluate(() => {
       const p = S.byId['fictional-0']; S.live[p.id] = { gp: 1, rec: 3, rec_yd: 30 };
+      const g = S.games[p.game_id];
+      g.detail = 'Final';
+      S.propEvents = { [g.id]: { season:S.data.season, week:S.data.week, gid:g.id, kickoff:g.kickoff,
+        source:'ESPN_EVENT_BOXSCORE', final:true, players:{ [p.id]:{
+          espn_id:p.espn_id, team:p.team, played:true, stats:S.live[p.id] } } } };
       return [propStatus(p, 'rec_yd', 25, 'over'), propStatus(p, 'rec_yd', S.mine[0].line, 'over'), propStatus(p, 'rec', 3, 'over')];
     });
     equal(grades.slice(0, 2).map(x => x.res), ['hit', 'miss'], 'own saved contract remains distinct from board line');
+    equal(grades[2].res, 'push', 'integer equality is a push');
     const gameOrder = await page.evaluate(() => {
       S.gameView = 'fictional-game'; gs(S.gameView).sort = 'lean';
       const box = document.createElement('div'); box.innerHTML = renderGameProps(S.games[S.gameView], { away: { abbr: 'BBB' }, home: { abbr: 'AAA' } });
@@ -205,7 +215,7 @@ async function controlChecks(browser, origin, lane, width) {
     equal(await page.evaluate(() => JSON.stringify(S.data)), source, 'controls do not mutate original source arrays or forecasts');
     equal(await page.evaluate(() => S.mine), mine, 'controls preserve saved fictional My Picks');
     await page.reload(); await page.waitForFunction(() => S.data && !ticking && document.querySelector('#f-sort'));
-    equal(await page.evaluate(() => [S.f.sort, S.f.q, S.f.cat, S.open.size]), ['proj', '', '', 0], 'full reload preserves existing filter/open reset');
+    equal(await page.evaluate(() => [S.f.sort, S.f.q, S.f.cat, S.open.size]), ['selected_edge', '', '', 0], 'full reload preserves existing filter/open reset');
     equal(await page.evaluate(() => S.mine), mine, 'full reload retains device saved selections');
     equal(await page.evaluate(() => S.lines['fictional-0|rec_yd']), undefined, 'full reload preserves existing temporary-line reset');
     equal(errors, [], 'control browser has no page errors');
