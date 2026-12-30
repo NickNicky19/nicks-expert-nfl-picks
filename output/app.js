@@ -4257,6 +4257,36 @@ function renderResearch() {
   refresh();
 }
 
+function integritySummary(b, now = Date.now()) {
+  const stamp = Date.parse(b.generated_at);
+  const age = now - stamp;
+  const freshness = !Number.isFinite(age) || age < 0 ? "Clock unavailable" :
+    (age >= 36*3600000 ? "Older than 36 hours · " : "") + Math.floor(age/60000)+" min at page open";
+  const logs = b.players.filter(p => ["QB","RB","WR","TE"].includes(p.pos)).flatMap(p => p.log || []);
+  const props = b.players.flatMap(p => p.props || []);
+  const rows = Object.entries(b.categories).filter(([k])=>!["fpts","anytime_td"].includes(k)).map(([k,c])=>{
+    const group = props.filter(t => t.key===k);
+    const ok = group.filter(t => Array.isArray(t.values) && Number.isFinite(t.line) &&
+      t.values.every(v => Number.isFinite(v?.v)) && t.values.length===t.n &&
+      t.values.filter(v => v.v>t.line).length===t.over);
+    const count = fn => ok.filter(fn).length;
+    const values = ok.flatMap(t => t.values);
+    return '<details><summary>'+esc(c.label)+' · '+ok.length+'/'+group.length+' consistent</summary>'+
+      '<p>'+count(t=>["dk","sleeper"].includes(t.line_from))+' external lines · '+
+      count(t=>t.forecast_base_source==="qualified_history_average")+' history-based forecasts</p>'+
+      '<p>'+values.length+' recorded values · '+values.filter(v=>v.v===0).length+' zeros · '+
+      values.filter(v=>v.v<0).length+' negative · '+count(t=>!t.n)+' empty histories</p></details>';
+  });
+  const n = b.history_admission?.admission_states?.SUPPLEMENTAL_KNOWN;
+  return '<section class="card" id="data-integrity"><h2>Data integrity and accuracy</h2>'+
+    '<p>Week '+esc(b.week)+' · '+esc(b.generated_at)+' · '+freshness+'</p>'+
+    '<p>Each check compares recorded sample size and strict Over count with saved values. Missing games and source accuracy remain unverified. A player-game can appear under multiple stats.</p>'+
+    rows.join("")+'<p>'+props.filter(t=>t.key==="anytime_td").length+' anytime touchdown records · event coverage unverified</p>'+
+    '<p>'+logs.filter(x=>Number.isFinite(x.pts)).length+'/'+logs.length+' skill-player log rows with computed fantasy points</p>'+
+    '<p>Supplemental history records · '+(Number.isSafeInteger(n)&&n>=0?n:"unavailable")+'</p>'+
+    '<p>Additional props have separate samples under <a href="#/props">Props</a>. Quote age, probability calibration and profitability remain unverified.</p></section>';
+}
+
 function renderAbout() {
   const sc = S.data.scoring;
   const scoreRows = [
@@ -4266,6 +4296,7 @@ function renderAbout() {
   ];
   const cats = Object.entries(S.data.categories).filter(([k]) => k !== "anytime_td");
   $("#main").innerHTML = `<div class="about">
+    ${integritySummary(S.data)}
     <h2>Reliability foundation · Phase 1</h2>
     <div class="card note"><p><b>Correctness repairs do not establish better forecasting accuracy.</b> The baseline uses Sleeper projections and classic matchup arithmetic, with its actual source and presence-handling version identified below. Original benchmark code, forecasts and reports remain preserved separately. Statistical grading, publication and capture have their own versions; these checks establish neither greater predictive accuracy nor profitability.</p>
     <p>Top picks are projection-gap rankings, not calibrated win probabilities or positive-EV recommendations. DraftKings player-prop prices are not captured. A recent build does not verify the age of each quote.</p>
