@@ -34,8 +34,17 @@ assert.match(render('rec',[{rec:0}],p=>p.log[0].st._presence.original_row.stats.
 for(const admitted of [false,true]){
  const out=render('pass_int',[{pass_int:0,pass_att:25}],(p,b)=>{
   delete p.log[0].st._presence.original_row.stats.pass_int;
-  if(admitted)b.history_admission={admission_states:{SUPPLEMENTAL_KNOWN:1}};
+  b.history_admission={admission_states:{SUPPLEMENTAL_KNOWN:1}};
+  // A positive board-wide count alone grants no authority for this player.
+  if(admitted)display.links={board:b,proofs:new Map([["1/1",{team:"AAA",opp:"BBB",attempts:25}]]),factors:new Map()};
  });
  assert.match(out,admitted?/1\/1 recorded \(1 board only\).*Board-only zeros in W1/:/0\/1 recorded/);
 }
 console.log('History disclosure semantics and immutability passed');
+assert.match(render('anytime_td',[{rec_td:1},{rush_td:0},{rush_td:0,rec_td:0},{rush_td:1,rec_td:0}]),/2 scored \(1 partial totals\) · 1 confirmed no TD · 1 unknown/);
+const link = vm.runInNewContext('('+src.match(/function historyLinks\([^]*?\n}/)[0]+')');
+const hash='f'.repeat(64),cutoff='2026-12-30T00:00:00Z';
+const b={week:17,history_admission:{feature_input:{sha256:hash},factor_bundle:{sha256:hash},forecast_cutoff_utc:cutoff,admission_states:{SUPPLEMENTAL_KNOWN:1}}};
+const doc={schema:1,board:hash,feature:hash,bundle:hash,cutoff,supplements:[['1',1,'AAA','BBB','11',hash,25]],factors:[[hash,6]]};
+assert.equal(link(b,hash,doc).proofs.size,1);
+for(const breakDoc of [{board:'1'.repeat(64)},{feature:''},{bundle:null},{cutoff:'old'},{factors:[...doc.factors,...doc.factors]},{supplements:[]},{supplements:[['1',1,'AAA','BBB','11',hash,0]]}])assert.equal(link(b,hash,{...doc,...breakDoc}),null);
