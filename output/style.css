@@ -961,3 +961,12 @@ tr.is-mine td { background: rgba(0, 225, 224, .07); }
 .ts-res .live { color: var(--amber); }
 .ginj-wrap.one { grid-template-columns: 1fr; }
 .verdict.bad { background: rgba(255, 128, 117, .16); border: 1px solid rgba(255, 128, 117, .45); }
+
+/* A long version label must fit the Record card at phone widths. */
+.gtool[aria-label="Original history filters"] label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+}
+select[data-original-record] { min-width: 0; max-width: 100%; width: 100%; }

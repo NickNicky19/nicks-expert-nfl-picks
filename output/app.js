@@ -747,7 +747,10 @@ function startWeeklyOverlay() {
     S.weeklyOverlayBoardHash = overlay?.boardHash || null;
     if (overlay && S.gameView) renderGame();
     else if (overlay && S.tab === "props") renderProps();
-    if (overlay) startSelectedRankings(board, overlay, api);
+    if (overlay) {
+      startSelectedRankings(board, overlay, api);
+      void loadHistoryLinks(board, overlay.boardHash, api);
+    }
   }).catch(() => { /* Original R0 remains usable even if the helper fails. */ });
 }
 // An independently typed display product. Existing selection and probability
@@ -1277,6 +1280,51 @@ async function startSelectedRankings(board, overlay, api) {
   } catch (_) { /* Explicit R0 Top fallback; selected forecasts remain visible. */ }
 }
 
+// Optional provenance. Never amend data, forecast selection or saved decisions.
+function historyLinks(board, hash, doc) {
+  const m = board.history_admission, hex = /^[a-f0-9]{64}$/;
+  if (!m || !hex.test(hash) || doc?.schema !== 1 || doc.board !== hash ||
+      doc.feature !== m.feature_input?.sha256 || !hex.test(doc.feature) ||
+      doc.bundle !== m.factor_bundle?.sha256 || !hex.test(doc.bundle) ||
+      !Number.isFinite(Date.parse(doc.cutoff)) || doc.cutoff !== m.forecast_cutoff_utc ||
+      !Array.isArray(doc.factors) || !Array.isArray(doc.supplements) ||
+      doc.supplements.length !== (m.admission_states?.SUPPLEMENTAL_KNOWN || 0)) return null;
+  const proofs = new Map(), factors = new Map(), ids = new Set();
+  for (const [pid,w,team,opp,event,id,attempts] of doc.supplements) {
+    const key = pid+"/"+w;
+    if (proofs.has(key) || ids.has(id) || !hex.test(id) || !/^\d+$/.test(event) || !team || !opp ||
+        !Number.isInteger(attempts) || attempts <= 0 || !Number.isInteger(w) || w<1 || w>=board.week) return null;
+    ids.add(id);
+    proofs.set(key, {team,opp,attempts,event});
+  }
+  for (const [key,n] of doc.factors) {
+    if (!hex.test(key) || factors.has(key) || !Number.isInteger(n) || n<0) return null;
+    factors.set(key,n);
+  }
+  return {board,proofs,factors};
+}
+
+async function loadHistoryLinks(board, hash, api) {
+  try {
+    const file = await api.bound("data/history-links-v1.json", 524288, fetch, 3500);
+    if (board !== S.data || hash !== S.weeklyOverlayBoardHash) return;
+    const links = historyLinks(board,hash,file.value);
+    if (!links) return;
+    historyDisclosure.links = links;
+    for (const node of document.querySelectorAll("[data-history-ref]")) {
+      const [id,key] = node.dataset.historyRef.split("/");
+      const p = S.byId[id];
+      if (!p) continue;
+      const template = document.createElement("template");
+      template.innerHTML = historyDisclosure(board,p,key,node.hasAttribute("data-history-count"));
+      const next = template.content.firstElementChild;
+      if (!next) continue;
+      if (node.open) next.open = true;
+      node.replaceWith(next);
+    }
+  } catch (_) { /* Leave absent supplements unknown and linkage unavailable. */ }
+}
+
 // Display only. Conditional on retained same-team logs, never an imputation contract.
 function historyDisclosure(board, player, key, compact = false) {
   if (!Array.isArray(player?.log) || !Number.isInteger(board?.week) || !Number.isInteger(board.season)) return "";
@@ -1284,6 +1332,10 @@ function historyDisclosure(board, player, key, compact = false) {
   const props = (player.props || []).filter(t => t.key === key);
   if (props.length !== 1 || !player.id || !player.team) return "";
   const history = props[0].values || [];
+  const links = historyDisclosure.links?.board === board ? historyDisclosure.links : null;
+  const ref = /^\d+$/.test(player.id) && /^[a-z_]+$/.test(key) ? ' data-history-ref="'+player.id+'/'+key+'"' : "";
+  const prior = [], current = [], unlinked = [];
+  const counts = links?.factors.get(props[0].factor_binding_sha256);
   const weeks = player.log.filter(g => Number.isInteger(g?.w) && g.w > 0 && g.w < board.week);
   const read = (g, k) => {
     const v = g.st[k], meta = g.st._presence;
@@ -1299,8 +1351,23 @@ function historyDisclosure(board, player, key, compact = false) {
       (r.stats.gp === 1 || (Number.isInteger(g.snp) && g.snp > 0 && g.snp === r.stats.off_snp &&
         Number.isInteger(g.tsnp) && g.tsnp === r.stats.tm_off_snp && g.tsnp >= g.snp));
   });
-  if (!games.length) return '<div class="small">No comparable same-team logs on this board.</div>';
+  for (const v of history) {
+    if (v.s!==board.season || !Number.isInteger(v.w) || v.w<1 || v.w>=board.week || !Number.isFinite(v.v)) continue;
+    const matches = weeks.filter(g=>g.w===v.w && g.opp===v.opp && g.st?._presence?.original_row?.player_id===player.id);
+    const team = matches.length===1 ? matches[0].st._presence.original_row.team : null;
+    (team===player.team ? current : team ? prior : unlinked).push("W"+v.w+" ("+v.v+")");
+  }
+  const used = counts === undefined ? (key==="anytime_td" ? "" : "<p>Reference history link unavailable.</p>") :
+    "<p>Baseline matchup input · "+current.length+" current team · "+prior.length+" previous team · "+unlinked.length+" team unknown. "+
+    counts+" distinct opponent games. "+(props[0].forecast_base_source==="provider_projection" ?
+    "The provider supplies the base. Recorded values inform the comparable-player filter." :
+    "Recorded values also supply the average used as the base.")+"</p>"+
+    (current.length?"<p>Current team · "+current.join(", ")+"</p>":"")+
+    (prior.length?"<p>Previous team · "+prior.join(", ")+"</p>":"")+
+    (unlinked.length?"<p>Team unlinked · "+unlinked.join(", ")+"</p>":"");
+  if (!games.length) return '<div class="small"'+ref+'>No comparable same-team logs on this board.'+(compact?"":used)+'</div>';
   const unknown = [], missing = [], extra = [];
+  let partialYes = 0, completeYes = 0, completeNo = 0;
   let zeros = 0, noWork = 0, withWork = 0, dropped = 0;
   const fields = key === "rush_rec_yd" ? ["rush_yd","rec_yd"] : key === "anytime_td" ? ["rush_td","rec_td"] : [key];
   const drivers = fields.length > 1 ? ["rush_att","rec_tgt"] : key.startsWith("pass_") ? ["pass_att"] :
@@ -1308,9 +1375,16 @@ function historyDisclosure(board, player, key, compact = false) {
   for (const g of games) {
     const parts = fields.map(k => read(g,k));
     // A board zero can be a separate historical supplement. Never create one from absence.
-    const boardZero = key === "pass_int" && g.st.pass_int === 0 &&
+    if (key === "anytime_td") {
+      if (parts.includes(null)) { if (parts.some(v=>v>0)) partialYes++; }
+      else if (parts.some(v=>v>0)) completeYes++;
+      else completeNo++;
+    }
+    const proof = links?.proofs.get(player.id+"/"+g.w);
+    const boardZero = proof?.team === player.team && proof.opp === g.opp &&
+      proof.attempts === read(g,"pass_att") && key === "pass_int" && g.st.pass_int === 0 &&
       !Object.hasOwn(g.st._presence.original_row.stats, key) &&
-      !g.st._presence.invalid_fields?.includes(key) && board.history_admission?.admission_states?.SUPPLEMENTAL_KNOWN > 0;
+      !g.st._presence.invalid_fields?.includes(key);
     if (boardZero) parts[0] = 0;
     const count = drivers.map(k => read(g,k));
     const rows = history.filter(r => r.s === board.season && r.w === g.w);
@@ -1332,17 +1406,18 @@ function historyDisclosure(board, player, key, compact = false) {
   }
   const n = games.length, known = n - unknown.length;
   const title = (key === 'anytime_td' ? 'Complete rush + receiving TD totals · ' : 'Same-team logs · ')+known+'/'+n+' recorded'+(extra.length?' ('+extra.length+' board only)':'')+' · '+unknown.length+' unknown';
-  if (compact) return '<div class="small" data-history-count>'+title+'</div>';
+  if (compact) return '<div class="small" data-history-count'+ref+'>'+title+'</div>';
   const unit = drivers.length === 2 ? "carries + targets" : {pass_att:"attempts",rush_att:"carries",rec_tgt:"targets"}[drivers[0]];
   const list = a => a.sort((a,b)=>a-b).map(w=>"W"+w).join(", ");
-  return '<details class="foot-n" data-history-coverage><summary>'+title+'</summary>'+
+  return '<details class="foot-n" data-history-coverage'+ref+'><summary>'+title+'</summary>'+used+
+    (key==="anytime_td"?'<p>Offensive TD events · '+(partialYes+completeYes)+' scored ('+partialYes+' partial totals) · '+completeNo+' confirmed no TD · '+(n-partialYes-completeYes-completeNo)+' unknown. Operator settlement unverified.</p>':'')+
     '<p>'+zeros+' zeros · '+noWork+' with no recorded opportunity · '+withWork+' with opportunity · '+
     (zeros-noWork-withWork)+' with unknown opportunity. Negative results · '+dropped+'.</p>'+
     '<p>Workload ('+unit+') recorded for '+(n-missing.length)+'/'+n+' logs.'+
     (missing.length?' Missing in '+list(missing)+'.':'')+'</p>'+
-    (extra.length?'<p>Board-only zeros in '+list(extra)+'. The saved board and log agree. The original provider field is absent.</p>':'')+
+    (extra.length?'<p>Board-only zeros in '+list(extra)+'. Verified against retained final evidence. The original provider field is absent.</p>':'')+
     (unknown.length?'<p>Missing or conflicting values · '+list(unknown)+'.</p>':'')+
-    '<p>Only earlier same-team logs on this board are counted. Other teams and unlogged games are outside this check. '+
+    '<p>Coverage counts use earlier same-team logs only. The baseline may also use prior-team values. '+
     'A blank cannot establish zero or inactivity. Past counts at this line do not predict a win rate.</p></details>';
 }
 
@@ -1461,7 +1536,7 @@ function catCard(p, raw) {
   const selectedNote = selected ? ` Selected ${selected.label} assumes the player participates; accuracy is still being evaluated. ${selected.binary ? `${ref} probability is shown separately; TD probabilities are sorted separately from numeric gaps.` : `Leans use the selected forecast. Top Picks use saved sportsbook lines; your custom line changes only your displayed lean. On-pace estimates retain ${ref}. A point forecast does not give a bet-win probability.`}` : "";
   const fantasyNote = prop.key === "fpts" ? " Fantasy-point totals use current scoring and stay provisional, even after Final. Saved FPts settlement is unavailable without verified original scoring and complete statistics." : "";
   const note = prop.key === "anytime_td"
-    ? `${vals.length ? `Recorded scoring games · ${vals.filter((x) => x.v > 0).length}. Partial logs cannot establish a scoring rate. ` : ""}${referenceTD == null ? "The baseline TD projection is unavailable, so its probability is unavailable." : `${selected ? `${ref} reference probability comes` : "Chance comes"} from Sleeper's projected TDs; calibration is not established.`}`
+    ? `${vals.length ? `See history for positive events and incomplete totals. Partial logs cannot establish a scoring rate. ` : ""}${referenceTD == null ? "The baseline TD projection is unavailable, so its probability is unavailable." : `${selected ? `${ref} reference probability comes` : "Chance comes"} from Sleeper's projected TDs; calibration is not established.`}`
     : (vals.length ? `Over in <b>${over}</b> of ${gamesText} with recorded results${edited ? ` at your line (the ${LINE_FROM[from]} line is ${prop.line})` : ""}.` : "No recorded results for this statistic yet.")
         + mfText
         + (from === "ours" && prop.key !== "fpts" ? selected ? ` No sportsbook line yet; the editable line is the ${ref} reference estimate.` : " No sportsbook line yet, so this line is our projection." : "")
