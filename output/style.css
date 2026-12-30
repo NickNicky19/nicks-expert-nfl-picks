@@ -970,3 +970,21 @@ tr.is-mine td { background: rgba(0, 225, 224, .07); }
   max-width: 100%;
 }
 select[data-original-record] { min-width: 0; max-width: 100%; width: 100%; }
+
+/* A self-contained optional panel. Keep standard filters and cards intact. */
+.extra-panel{background:var(--card);border:1px solid var(--track);border-radius:14px;margin:10px 0 18px;padding:0 14px 4px;overflow-wrap:anywhere}
+.extra-panel summary{cursor:pointer;color:var(--cyan);font-weight:700;padding:13px 0}
+.extra-panel small{color:var(--text-2);font-weight:400;font-size:.84rem}
+.extra-panel>summary small{display:inline-block;margin-left:5px}
+.extra-panel a{color:var(--cyan)}
+.extra-panel p{margin:8px 0;line-height:1.45}
+.extra-controls{display:grid;grid-template-columns:2fr 1.6fr 1.5fr 1fr;gap:10px;margin:14px 0}
+.extra-controls label{min-width:0;color:var(--text-2);font-size:.85rem}
+.extra-controls select,.extra-controls input{display:block;font:inherit;font-size:16px;border-radius:9px;padding:8px;width:100%;min-width:0;background:var(--bg);color:var(--text);border:1px solid var(--track);min-height:44px;margin-top:5px}
+.extra-panel article{padding:14px 0 4px;border-top:1px solid var(--line)}
+.extra-panel article>div{display:flex;gap:8px;justify-content:space-between;align-items:baseline}
+.extra-panel article strong{font-size:1.25rem;color:var(--cyan);font-variant-numeric:tabular-nums}
+.extra-panel article p,.extra-panel article summary{font-size:.88rem}
+.extra-panel :focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.extra-panel button{margin:8px 0 12px;min-height:44px}
+@media(max-width:740px){.extra-controls{grid-template-columns:1fr 1fr}.extra-controls label:nth-child(-n+2){grid-column:1/-1}}

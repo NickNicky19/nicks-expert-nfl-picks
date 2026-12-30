@@ -666,6 +666,7 @@ let liveTimer = null;
 // Poll the separate feeds, then redraw. Their update times can differ; only successful scoreboard refreshes advance the score clock.
 let ticking = false;
 async function liveTick() {
+  globalThis.AdditionalProps?.refresh();
   clearTimeout(liveTimer);
   if (ticking) return;
   ticking = true;
@@ -884,6 +885,7 @@ function updateSub() {
 // ---------------------------------------------------------------- score strip
 
 function renderScores() {
+  globalThis.AdditionalProps?.refresh();
   const pastWk = S.viewWeek && S.viewWeek < S.data.week && S.weeks[S.viewWeek];
   const futWk = S.viewWeek && S.viewWeek > S.data.week && S.teamsData ? S.viewWeek : null;
   const games = futWk ? Object.values(S.futureGames).filter((g) => g.futureWeek === futWk).sort((a, b) => a.kickoff.localeCompare(b.kickoff) || a.id.localeCompare(b.id))
@@ -1884,6 +1886,11 @@ function renderProps() {
       <select id="rank-game" aria-label="Filter rankings by game"><option value="">All games</option>${gameOpts}</select>
       <select id="rank-cat" aria-label="Filter rankings by prop"><option value="">All props</option>${catOpts}</select>
     </div>
+    <details id="additional-panel" class="extra-panel">
+      <summary>Additional props · Research <small>11 categories</small></summary>
+      <p class="note">Experimental means, sorted by amount. Confidence and financial qualification are unavailable. Estimates require the stated action. Players with missing role or history support are withheld.</p>
+      <p class="note"><a href="https://github.com/NickNicky19/NFL-matchup-context-lab/tree/37e3337e8f754fb9f21d8ce061af467f7a5a1eba/releases/weekly-play-issues/2026/w17">Matchup Lab</a> · <a href="https://nflverse.nflverse.com/">nflverse</a> · Weeks 1–16, 2026</p>
+    </details>
     ${candidateScreen(overs, unders)}
     <details id="saved-ranks" class="saved-ranks"${S.showSavedRanks === false ? "" : " open"}>
       <summary>Projection rankings · ${overs.length} Overs / ${unders.length} Unders</summary>
@@ -1917,6 +1924,7 @@ function renderProps() {
     </div>
     <div class="plist">${list.slice(0, S.shown).map(playerCard).join("") || `<div class="empty">No players match.</div>`}</div>
     ${list.length > S.shown ? `<button class="more" data-more>Show more (${list.length - S.shown})</button>` : ""}`;
+  globalThis.AdditionalProps?.mount($("#additional-panel"), d, S);
   const savedRanks = $("#saved-ranks");
   savedRanks.addEventListener("toggle", () => {
     if (savedRanks.isConnected) S.showSavedRanks = savedRanks.open;
