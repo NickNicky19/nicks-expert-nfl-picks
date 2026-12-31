@@ -26,6 +26,10 @@ const r=astraGroups(players.map((p,i)=>({player_id:p.id,game_id:Math.floor(i/2)}
 assert(Math.max(...r.games.values(),...r.players.values())<=c);
 assert(r.groups.every(g=>new Set(g.map(x=>x.game_id)).size===3));
 }
+const independent=players.map((p,i)=>({player_id:p.id,game_id:Math.floor(i/2)}));
+for (const [p,g] of [[1,5],[5,1],[2,3]]) {const x=astraGroups(independent,2,5,p,g);assert(x.groups.length>=3);assert(Math.max(...x.players.values())<=p);assert(Math.max(...x.games.values())<=g);}
+assert(render(2,1).includes("Group verification"));assert(render(2,1).includes("Method & evidence"));
+const [areas,stats,results]=astraArchive();assert.equal(Object.keys(areas).length,57);assert.equal(stats.length,23);assert.deepEqual(Object.values(results).map(x=>x[0][0]),[16,19,20,21,22]);
 games[0].state="post";assert(render(2,5).includes('11 ranked'))
 players[1].late=true;assert(render(2,5).includes('10 ranked'))
 S.data.generated_at='invalid';assert(render(2,5).includes('stale'))
@@ -36,3 +40,63 @@ require("node:vm").runInNewContext(
   part("compareSelectedRankingItems","validateSelectedRankings")+
   part("researchRound","priorTeamEvidence")+
   part("lineReview","mountStudyRanks")+tests,{require,console});
+
+// Study v1 historical ordering on normalized inputs (offline only).
+// Frozen historical study v1. Only normalized eligible offers with precomputed
+// earlier same-category residuals, never a substitute for the live board.
+function astraReplay(rows,nativeKeys,method,size,count) {
+  if(!Number.isInteger(size)||size<2||size>6||!Number.isInteger(count)||count<1||count>5) return [];
+  const strict=method==='strict'||method==='free', byKey=new Map(rows.map(x=>[x.key,x]));
+  if(byKey.size!==rows.length||!['native','half','full','strict','free'].includes(method)) return [];
+  const seen=new Set();
+  const keyOrder=(a,b)=>a.key<b.key?-1:a.key>b.key?1:0;
+  let seq=strict?rows.filter(x=>x.base<x.line&&x.player)
+    .sort((a,b)=>(a.base-a.line)/a.scale-(b.base-b.line)/b.scale||keyOrder(a,b))
+    .filter(x=>!seen.has(x.player)&&seen.add(x.player)).slice(0,12):nativeKeys.map(k=>byKey.get(k));
+  if(seq.some(x=>!x||!x.player||!x.event||!x.eligible||x.book!=='dk'))return [];
+  if(method!=='native'){
+    const arm=method==='half'?'half':'full';
+    const score=x=>1-x['p'+arm];
+    if(seq.some(x=>!Number.isFinite(x['p'+arm])||score(x)<0||score(x)>1))return [];
+    seq.sort((a,b)=>score(b)-score(a)||keyOrder(a,b));
+  }
+  const groups=[];let stop=false;
+  function walk(i,legs){
+    if(legs.length===size){
+      if(strict&&!legs.every(x=>1-x.pfull>.5&&Math.abs(x.base-x.line)>1)){
+        if(!groups.length)stop=true;
+        return;
+      }
+      groups.push(legs.map(x=>x.key));return;
+    }
+    for(;i<seq.length&&!stop&&groups.length<count;i++){
+      const x=seq[i];
+      if(!legs.some(y=>x.player===y.player||(method!=='free'&&x.event===y.event)))walk(i+1,[...legs,x]);
+    }
+  }
+  walk(0,[]);return groups;
+}
+const check=require("node:assert/strict");
+const terms=[.3,.1,.2].map((p,i)=>({key:String(i),player:String(i),event:i<2?"a":"b",book:"dk",eligible:true,line:10.5,base:7,scale:1,pfull:p,phalf:1-p}));
+const ids=terms.map(x=>x.key);
+check.deepEqual(astraReplay(terms,ids,"full",2,1),[["1","2"]]);
+check.deepEqual(astraReplay(terms,ids,"half",2,1),[["0","2"]]);
+check.deepEqual(astraReplay(terms,ids,"strict",3,1),[]);
+check.deepEqual(astraReplay(terms,ids,"free",3,1),[["1","2","0"]]);
+terms[1].base=9.5;
+check.deepEqual(astraReplay(terms,ids,"strict",2,5),[]);
+
+// Enforce the exact predecessor and permit only the display binding to advance.
+const read=require("node:fs").readFileSync;
+const digest=bytes=>require("node:crypto").createHash("sha256").update(bytes).digest("hex");
+const old=read("config/weekly-derived-selected-policy-v35.json");
+check.equal(digest(old),"aa389f6c555b6cf9195ced57402bafe359be1919919b9360802942926e9a96fc");
+const prev=JSON.parse(old), policy=JSON.parse(read("config/weekly-derived-selected-policy-v37.json"));
+check(Date.parse(policy.registered_at_utc)>Date.parse(prev.registered_at_utc));
+prev.registered_at_utc=policy.registered_at_utc;
+for(const file of ["output/app.js","output/index.html"]) {
+  check.notEqual(policy.website_code_sha256[file],prev.website_code_sha256[file]);
+  prev.website_code_sha256[file]=digest(read(file));
+}
+check.deepEqual(policy,prev);
+check(read("output/index.html","utf8").includes("app.js?v="+digest(source)));

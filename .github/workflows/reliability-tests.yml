@@ -43,6 +43,8 @@ jobs:
       - name: Python syntax
         run: python -m compileall -q pull tools
       - run: node --check output/app.js && node --check output/reliability-ui.js && node --check output/weekly-adaptive-overlay.js && node tests/test-ui.cjs && node tests/test-weekly-overlay.cjs && node tests/test-selected-rankings.cjs && node tests/test-classic-ranking-model.cjs
+      - name: Astra practice and historical contracts
+        run: node tests/test-astra-practice.cjs
       - name: MAE display syntax and DOM regressions
         run: |
           node --check output/stat-point-mae-v2.js

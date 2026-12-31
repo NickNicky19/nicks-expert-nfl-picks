@@ -141,6 +141,16 @@
 .rs1 small {font-size:12px;color:var(--text-2)}
 .rs-row {border-top:1px solid var(--line);padding:10px 0;font-size:14px}
 #saved-ranks {scroll-margin-top:140px}
+.astra-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:5px 8px;background:#0d1927}
+.astra-nav button{border:1px solid #395467;border-radius:9px;min-height:42px;background:#162b40;color:#e5faf6;font-weight:700;cursor:pointer}
+.astra-nav button:hover,.astra-nav button:focus-visible{background:#115e59}
+.astra-proof,#astra-controls details{font-size:13px;line-height:1.55;overflow-wrap:anywhere;padding:8px;border-left:3px solid #259a90;margin:6px 0 12px}
+.astra-proof summary,#research-panel summary{cursor:pointer;font-weight:700}
+#research-builder,#astra-results,#saved-ranks{scroll-margin-top:210px}
+#research-panel select{max-width:100%;min-width:0}
+#research-panel .rb-controls label{min-width:0}
+#research-builder small{display:block}
+@media(max-width:540px){#research-panel .rb-controls{display:grid;grid-template-columns:1fr 1fr}#research-panel .rb-controls select{width:100%}}
 </style>
 </head>
 <body>
@@ -148,7 +158,7 @@
   <div class="brand">
     <span class="logo" aria-hidden="true"></span>
     <div>
-      <h1>Nick&#39;s Expert NFL Picks</h1>
+      <h1>Astra NFL · Nick’s Picks</h1>
       <div class="sub" id="sub">Loading...</div>
     </div>
     <button id="sync-btn" class="sync-btn" title="Sync your Sleeper or ESPN league">Sync league</button>
@@ -170,6 +180,10 @@
     <button role="tab" data-tab="research">Research</button>
     <button role="tab" data-tab="about"><span class="hide-sm">How it works</span><span class="show-sm">About</span></button>
   </nav>
+  <div class="astra-nav" role="navigation" aria-label="Astra NFL">
+    <button data-astra="saved-ranks">Picks</button><button data-astra="research-builder">Builder</button>
+    <button data-astra="players">Players</button><button data-astra="astra-results">Results</button>
+  </div>
 </header>
 
 <div id="banner" class="banner" hidden>
@@ -195,7 +209,7 @@
 <script src="stat-point-mae-v2.js?v=dab9899fd9467df40c20837c5df2e31e4649a7f2a11787da5c4b4fe4773387c4"></script>
 <script src="displayed-selection-attribution-v1.js?v=d5ce0a20b9973d8d01ca24f56af23f4a05c2e9ae059b6d09a47807deccf45d6f"></script>
 <script src="additional-props.js?v=4044dd00c26941842a5a235bc97bb66eb322d100723f6c8193199f45269dc013" integrity="sha256-QETdAMJpQYQqWiNbyXu2brMi0QByP2yBkxmfRSadwBM="></script>
-<script src="app.js?v=d7e7974202ac737a45b2a9d4bd111fd05455271d2177189b3107617b1e57a755"></script>
+<script src="app.js?v=8cd3a5130fd788d29b963d6c8e50daaa0f50a242dffc00aa44bff9a6c06a4687"></script>
 <script async src="weekly-adaptive-overlay.js?v=3"></script>
 </body>
 </html>

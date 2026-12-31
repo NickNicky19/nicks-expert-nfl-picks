@@ -1862,7 +1862,8 @@ function renderProps() {
     const title = side === "over" ? "Overs" : "Unders";
     const preview = 2;
     const source = (S.selectedRankings || d).picks[side];
-    const cards = rows.map(pick => pickCard(pick, source.indexOf(pick) + 1));
+    const cards = rows.map(pick => pickCard(pick, source.indexOf(pick) + 1) +
+      (S.byId?.[pick.player_id] ? astraProof(d,S.byId[pick.player_id],pick,selectedRankingPolicy(d).version,"Published order · historical conditions not independently rechecked") : ""));
     const rest = cards.slice(preview);
     const more = rest.length ? `<details class="rank-more" data-rank-side="${side}"${S.moreRanks?.[side] ? " open" : ""}>
         <summary><span class="rank-expand">Show ${rest.length} more ${title}</span><span class="rank-fold">Show fewer ${title}</span></summary>
@@ -3850,7 +3851,7 @@ function researchComparisonCard(board, r) {
 
 // Snapshot comparison only. Never carries started slots or changes the published ranking.
 // Astra uses the existing research eligibility and public board only.
-function astraGroups(rows, size, count, cap) {
+function astraGroups(rows, size, count, cap, gameCap=cap) {
   const groups = [], players = new Map(), games = new Map();
   const hits = (m,k) => m.get(k) || 0;
   function visit(start, legs) {
@@ -3866,11 +3867,88 @@ function astraGroups(rows, size, count, cap) {
       const r = rows[i];
       if (legs.some(x => x.player_id===r.player_id || x.game_id===r.game_id)) continue;
       const next = [...legs,r];
-      if (next.every(x => hits(players,x.player_id)<cap && hits(games,x.game_id)<cap)) visit(i+1,next);
+      if (next.every(x => hits(players,x.player_id)<cap && hits(games,x.game_id)<gameCap)) visit(i+1,next);
     }
   }
   visit(0,[]);
   return {groups,players,games};
+}
+
+// Astra v1 • public aggregate results only. No live residual pool is inferred.
+function astraArchive() {
+  return [{"C01":"Passing attempts","C02":"Completions","C03":"Passing yards","C04":"Passing touchdowns","C05":"Interceptions","C06":"Completion percentage","C07":"Passer rating","C08":"QB sacks taken","C09":"Longest completion","C10":"Rushing attempts","C11":"Rushing yards","C12":"First rush yards","C13":"First five rush yards","C14":"Longest rush","C15":"Receptions","C16":"Receiving yards","C17":"Rush + receiving yards","C18":"Anytime offensive TD","C19":"Individual punts","C20":"Punts inside 20","C21":"Field goals made","C22":"Kicking points","C23":"Exact-chart PPR","A01":"Historical evidence preservation","A02":"Scientific transparency","A03":"Chronological leakage safeguards","A04":"Historical statistical reconstruction","A05":"Reproducibility infrastructure","A06":"Automated regression testing","A07":"Historical grading accuracy","A08":"Player identity matching","A09":"Game-environment forecasting","A10":"RB workload forecasting","A11":"Receiving workload forecasting","A12":"Opportunity allocation","A13":"Defensive matchup modeling","A14":"Player efficiency forecasting","A15":"Injury and absence intelligence","A16":"News availability and timing","A17":"Weather intelligence","A18":"Offensive-line intelligence","A19":"Coaching and playcalling changes","A20":"Individual statistical distributions","A21":"Exact-threshold probability calibration","A22":"High-confidence Over identification","A23":"High-confidence Under identification","A24":"Identifying strongest three picks","A25":"Identifying strongest six picks","A26":"Failure prediction","A27":"Correlated outcome modeling","A28":"Automatic parlay construction","A29":"PrizePicks-specific integration","A30":"Market price intelligence","A31":"Verified positive expected value","A32":"Verified long-term profitability","A33":"Website and GitHub operations","A34":"Storage and continuity"},[["pass_att","Team volume and passer share","5946","6838","8.727800201816347","8.375638963207184","9.415329092587951","8.758549075709942"],["pass_cmp","Completion conversion","5946","6838","5.955516313488059","5.717288907745503","6.571639778256397","6.028889868852809"],["pass_yd","Passing yard output","5946","6838","70.9282711066263","68.52916259890995","78.40761373754337","72.3148563439425"],["pass_td","Passing touchdowns","5946","6838","0.8857214934409687","0.8933994231168387","0.9805834142517039","0.9184462017095754"],["pass_int","Interceptions thrown","5946","6838","0.6715438950554995","0.7010236387692621","0.7108431931990927","0.679145498932897"],["cmp_pct","Completion percentage","1820","2317","9.44278902163184","9.5001403978739","9.13617752651735","9.390492011083255"],["rating","Passer rating","1555","1959","21.62832797427653","21.040983668959854","21.019834488901914","21.605505018829007"],["sacks","QB sacks taken","1826","2325","1.3696604600219058","1.3658766918957246","1.3755133162886637","1.3752644565234267"],["long_cmp","Longest QB completion","1724","2207","12.29292343387471","12.217263370684242","11.920560053123525","12.391669294005249"],["rush_att","Credited carries","12667","14738","4.049064498302676","3.8953758300892627","5.861075147412472","4.1981042714953745"],["rush_yd","Rushing yard output","18611","21574","18.769383697813122","18.644460724170706","24.181001021583153","19.360334497013298"],["first","First rush yards","5851","8047","3.7276533925824644","3.932224682141825","3.667327073240776","3.745406219978216"],["five","First five rushing yards","2459","3204","9.612037413582756","9.921829224059499","9.410577219769166","9.604954756714966"],["long_rush","Longest rush","5851","8047","6.756280977610665","7.158581297868481","7.230276985588442","6.873368375371379"],["rec","Catches","45474","52528","1.392455029247482","1.3871252701589243","1.7959567942725376","1.44731734297567"],["rec_yd","Receiving yard output","45466","52520","18.099140016715786","18.29375910397012","22.735681296490036","18.837108586599985"],["rush_rec_yd","Combined production","34230","39559","24.8962459830558","24.79030962483727","31.739532916633372","25.8590334379969"],["anytime_td","Offensive rush or receiving TD occurrence","45474","52528","0.16505326833147657","0.1629982396203285","0.16566785277912857","0.16573711618283662"],["punts","Named punts","1704","1950","1.4421948356807512","1.4243684321396894","1.4133237490995987","1.4477831978608926"],["inside20","Punts inside 20","1704","1950","0.9589201877934272","0.9700716109918318","0.9670915769256834","0.9545900670131076"],["fg","Field goals made","1703","1994","1.034351145038168","1.027823002936046","0.9926063831394157","1.0246559905159658"],["kicking_points","Kicking points","1703","1994","3.1732237228420432","3.060585039194248","2.9487818903149963","3.13095318065834"],["fpts","Exact PPR under specified chart","0","0","","","",""]],{"native":[[16,8,0,19,24,8],[[[],[[2,0,0],[1,1,0],[2,0,0],[2,0,0],[2,0,0]],[[1,1,0],[1,1,0],[2,0,0],[2,0,0],[2,0,0]],[[1,1,0],[2,0,0],[1,1,0],[2,0,0],[2,0,0]],[[2,0,0],[2,0,0],[2,0,0],[2,0,0],[2,0,0]],[[1,1,0],[0,2,0],[1,1,0],[0,2,0],[1,1,0]],[[1,1,0],[2,0,0],[2,0,0],[1,1,0],[1,1,0]],[[2,0,0],[1,1,0],[2,0,0],[1,1,0],[2,0,0]],[[2,0,0],[2,0,0],[2,0,0],[2,0,0],[2,0,0]]],[[],[[2,1,0],[3,0,0],[3,0,0],[3,0,0],[3,0,0]],[[1,2,0],[2,1,0],[2,1,0],[2,1,0],[1,2,0]],[[2,1,0],[1,2,0],[2,1,0],[2,1,0],[1,2,0]],[[3,0,0],[3,0,0],[3,0,0],[3,0,0],[3,0,0]],[[1,2,0],[2,1,0],[1,2,0],[2,1,0],[2,1,0]],[[2,1,0],[2,1,0],[1,2,0],[1,2,0],[1,2,0]],[[2,1,0],[3,0,0],[3,0,0],[2,1,0],[3,0,0]],[[3,0,0],[3,0,0],[3,0,0],[3,0,0],[3,0,0]]],[[],[[3,1,0],[3,1,0],[3,1,0],[3,1,0],[3,1,0]],[[2,2,0],[2,2,0],[2,2,0],[1,3,0],[1,2,1]],[[2,2,0],[3,1,0],[3,1,0],[2,2,0],[3,1,0]],[[4,0,0],[4,0,0],[4,0,0],[4,0,0],[4,0,0]],[[2,2,0],[1,3,0],[2,2,0],[2,2,0],[2,2,0]],[[3,1,0],[2,2,0],[2,2,0],[2,2,0],[2,2,0]],[[3,1,0],[3,1,0],[2,2,0],[3,1,0],[2,2,0]],[[4,0,0],[4,0,0],[4,0,0],[4,0,0],[4,0,0]]],[[],[[4,1,0],[4,1,0],[4,1,0],[4,1,0],[4,1,0]],[[3,2,0],[2,3,0],[2,2,1],[2,3,0],[3,2,0]],[[3,2,0],[3,2,0],[2,3,0],[3,2,0],[2,3,0]],[[5,0,0],[5,0,0],[5,0,0],[5,0,0],[5,0,0]],[[2,3,0],[3,2,0],[3,2,0],[2,3,0],[2,3,0]],[[3,2,0],[3,2,0],[3,2,0],[3,2,0],[4,1,0]],[[4,1,0],[4,1,0],[3,2,0],[3,2,0],[4,1,0]],[[5,0,0],[5,0,0],[5,0,0],[5,0,0],[4,1,0]]],[[],[[5,1,0],[5,1,0],[5,1,0],[5,1,0],[5,1,0]],[[3,3,0],[3,2,1],[3,3,0],[4,2,0],[2,3,1]],[[4,2,0],[3,3,0],[4,2,0],[3,3,0],[3,3,0]],[[6,0,0],[6,0,0],[6,0,0],[6,0,0],[6,0,0]],[[3,3,0],[3,3,0],[4,2,0],[3,3,0],[4,2,0]],[[3,3,0],[3,3,0],[3,3,0],[4,2,0],[4,2,0]],[[5,1,0],[4,2,0],[4,2,0],[4,2,0],[3,3,0]],[[6,0,0],[6,0,0],[6,0,0],[5,1,0],[6,0,0]]]]],"rank_half":[[19,5,0,18,24,8],[[[],[[2,0,0],[2,0,0],[2,0,0],[2,0,0],[2,0,0]],[[1,1,0],[1,1,0],[1,1,0],[0,2,0],[1,1,0]],[[2,0,0],[1,1,0],[1,1,0],[1,1,0],[2,0,0]],[[2,0,0],[2,0,0],[2,0,0],[2,0,0],[2,0,0]],[[0,2,0],[1,1,0],[1,1,0],[0,2,0],[0,2,0]],[[2,0,0],[2,0,0],[2,0,0],[1,1,0],[1,1,0]],[[2,0,0],[1,1,0],[2,0,0],[1,1,0],[1,1,0]],[[2,0,0],[2,0,0],[2,0,0],[2,0,0],[2,0,0]]],[[],[[3,0,0],[3,0,0],[3,0,0],[3,0,0],[2,1,0]],[[2,1,0],[2,1,0],[1,2,0],[2,1,0],[1,2,0]],[[2,1,0],[2,1,0],[2,1,0],[3,0,0],[3,0,0]],[[3,0,0],[3,0,0],[3,0,0],[3,0,0],[3,0,0]],[[1,2,0],[1,2,0],[0,3,0],[0,3,0],[1,2,0]],[[3,0,0],[3,0,0],[2,1,0],[2,1,0],[3,0,0]],[[2,1,0],[3,0,0],[2,1,0],[3,0,0],[3,0,0]],[[3,0,0],[3,0,0],[3,0,0],[3,0,0],[2,1,0]]],[[],[[4,0,0],[4,0,0],[4,0,0],[3,1,0],[4,0,0]],[[3,1,0],[2,2,0],[3,1,0],[2,2,0],[2,1,1]],[[2,2,0],[2,2,0],[3,1,0],[3,1,0],[3,1,0]],[[4,0,0],[4,0,0],[4,0,0],[4,0,0],[4,0,0]],[[2,2,0],[1,3,0],[1,3,0],[2,2,0],[2,2,0]],[[4,0,0],[3,1,0],[3,1,0],[4,0,0],[3,1,0]],[[3,1,0],[2,2,0],[3,1,0],[3,1,0],[3,1,0]],[[4,0,0],[4,0,0],[4,0,0],[3,1,0],[4,0,0]]],[[],[[5,0,0],[5,0,0],[5,0,0],[5,0,0],[5,0,0]],[[3,2,0],[3,2,0],[3,1,1],[4,1,0],[3,2,0]],[[2,3,0],[3,2,0],[3,2,0],[2,3,0],[3,2,0]],[[5,0,0],[5,0,0],[5,0,0],[5,0,0],[5,0,0]],[[2,3,0],[2,3,0],[3,2,0],[3,2,0],[2,3,0]],[[4,1,0],[4,1,0],[5,0,0],[4,1,0],[4,1,0]],[[3,2,0],[4,1,0],[4,1,0],[3,2,0],[3,2,0]],[[5,0,0],[5,0,0],[4,1,0],[5,0,0],[5,0,0]]],[[],[[6,0,0],[6,0,0],[6,0,0],[6,0,0],[6,0,0]],[[3,3,0],[3,2,1],[4,2,0],[3,3,0],[3,2,1]],[[3,3,0],[3,3,0],[2,4,0],[3,3,0],[3,3,0]],[[6,0,0],[6,0,0],[6,0,0],[6,0,0],[6,0,0]],[[3,3,0],[3,3,0],[3,3,0],[3,3,0],[4,2,0]],[[4,2,0],[5,1,0],[4,2,0],[4,2,0],[4,2,0]],[[4,2,0],[4,2,0],[5,1,0],[4,2,0],[5,1,0]],[[6,0,0],[5,1,0],[6,0,0],[6,0,0],[5,1,0]]]]],"rank_full":[[20,4,0,19,24,8],[[[],[[2,0,0],[2,0,0],[2,0,0],[2,0,0],[2,0,0]],[[1,1,0],[1,1,0],[1,1,0],[0,2,0],[1,1,0]],[[1,1,0],[2,0,0],[1,1,0],[1,1,0],[2,0,0]],[[2,0,0],[2,0,0],[2,0,0],[2,0,0],[2,0,0]],[[0,2,0],[1,1,0],[0,2,0],[1,1,0],[1,1,0]],[[2,0,0],[2,0,0],[1,1,0],[1,1,0],[1,1,0]],[[2,0,0],[2,0,0],[2,0,0],[1,1,0],[1,1,0]],[[2,0,0],[2,0,0],[2,0,0],[2,0,0],[1,1,0]]],[[],[[3,0,0],[3,0,0],[3,0,0],[3,0,0],[3,0,0]],[[2,1,0],[2,1,0],[1,2,0],[2,1,0],[1,2,0]],[[2,1,0],[1,2,0],[1,2,0],[2,1,0],[2,1,0]],[[3,0,0],[3,0,0],[3,0,0],[3,0,0],[3,0,0]],[[1,2,0],[0,3,0],[1,2,0],[1,2,0],[1,2,0]],[[3,0,0],[2,1,0],[2,1,0],[2,1,0],[3,0,0]],[[3,0,0],[2,1,0],[2,1,0],[3,0,0],[3,0,0]],[[3,0,0],[3,0,0],[3,0,0],[2,1,0],[3,0,0]]],[[],[[4,0,0],[4,0,0],[4,0,0],[4,0,0],[4,0,0]],[[3,1,0],[2,2,0],[2,2,0],[2,1,1],[3,1,0]],[[2,2,0],[2,2,0],[3,1,0],[3,1,0],[3,1,0]],[[4,0,0],[4,0,0],[4,0,0],[4,0,0],[4,0,0]],[[1,3,0],[2,2,0],[2,2,0],[2,2,0],[1,3,0]],[[3,1,0],[3,1,0],[3,1,0],[4,0,0],[4,0,0]],[[3,1,0],[3,1,0],[4,0,0],[4,0,0],[2,2,0]],[[4,0,0],[4,0,0],[3,1,0],[4,0,0],[4,0,0]]],[[],[[5,0,0],[5,0,0],[5,0,0],[5,0,0],[4,1,0]],[[3,2,0],[3,2,0],[3,1,1],[4,1,0],[3,2,0]],[[2,3,0],[3,2,0],[3,2,0],[3,2,0],[2,3,0]],[[5,0,0],[5,0,0],[5,0,0],[5,0,0],[5,0,0]],[[2,3,0],[2,3,0],[2,3,0],[3,2,0],[3,2,0]],[[3,2,0],[3,2,0],[4,1,0],[4,1,0],[3,2,0]],[[3,2,0],[4,1,0],[4,1,0],[4,1,0],[4,1,0]],[[4,1,0],[5,0,0],[5,0,0],[5,0,0],[5,0,0]]],[[],[[6,0,0],[6,0,0],[6,0,0],[6,0,0],[6,0,0]],[[3,3,0],[3,2,1],[4,2,0],[3,3,0],[3,2,1]],[[3,3,0],[3,3,0],[3,3,0],[2,4,0],[4,2,0]],[[6,0,0],[6,0,0],[6,0,0],[6,0,0],[6,0,0]],[[3,3,0],[3,3,0],[3,3,0],[4,2,0],[3,3,0]],[[3,3,0],[4,2,0],[4,2,0],[3,3,0],[4,2,0]],[[4,2,0],[4,2,0],[5,1,0],[5,1,0],[4,2,0]],[[5,1,0],[5,1,0],[5,1,0],[5,1,0],[6,0,0]]]]],"raw_strict":[[21,3,0,19,24,8],[[[[1,1,0],[1,1,0],[1,1,0],[1,1,0],[1,1,0]],[[2,0,0],[2,0,0],[2,0,0],[2,0,0],[1,1,0]],[[1,1,0],[1,1,0],[0,2,0],[0,2,0],[0,1,1]],[[2,0,0],[2,0,0],[1,1,0],[1,1,0],[2,0,0]],[[2,0,0],[2,0,0],[2,0,0],[2,0,0],[2,0,0]],[[1,1,0],[1,1,0],[0,2,0],[1,1,0],[1,1,0]],[[2,0,0],[2,0,0],[2,0,0],[1,1,0],[2,0,0]],[[2,0,0],[1,1,0],[1,1,0],[1,1,0],[2,0,0]],[[2,0,0],[2,0,0],[2,0,0],[2,0,0],[2,0,0]]],[[],[[3,0,0],[3,0,0],[3,0,0],[2,1,0],[3,0,0]],[[2,1,0],[1,2,0],[1,2,0],[1,1,1],[2,1,0]],[[3,0,0],[2,1,0],[2,1,0],[3,0,0],[2,1,0]],[[3,0,0],[3,0,0],[3,0,0],[3,0,0],[3,0,0]],[[2,1,0],[1,2,0],[2,1,0],[2,1,0],[1,2,0]],[[3,0,0],[3,0,0],[2,1,0],[3,0,0],[3,0,0]],[[2,1,0],[2,1,0],[2,1,0],[3,0,0],[2,1,0]],[[3,0,0],[3,0,0],[3,0,0],[3,0,0],[2,1,0]]],[[],[[4,0,0],[4,0,0],[3,1,0],[4,0,0],[3,1,0]],[[2,2,0],[2,2,0],[2,1,1],[3,1,0],[2,2,0]],[[3,1,0],[3,1,0],[4,0,0],[3,1,0],[3,1,0]],[[4,0,0],[4,0,0],[4,0,0],[4,0,0],[3,1,0]],[[2,2,0],[3,1,0],[3,1,0],[2,2,0],[3,1,0]],[[4,0,0],[3,1,0],[4,0,0],[4,0,0],[4,0,0]],[[2,2,0],[2,2,0],[3,1,0],[2,2,0],[3,1,0]],[[4,0,0],[3,1,0],[4,0,0],[4,0,0],[3,1,0]]],[[],[[5,0,0],[5,0,0],[4,1,0],[5,0,0],[5,0,0]],[[2,3,0],[2,2,1],[3,2,0],[2,3,0],[3,2,0]],[],[[5,0,0],[4,1,0],[5,0,0],[5,0,0],[4,1,0]],[[3,2,0],[3,2,0],[2,3,0],[3,2,0],[4,1,0]],[[4,1,0],[5,0,0],[5,0,0],[5,0,0],[5,0,0]],[[2,3,0],[3,2,0],[3,2,0],[2,3,0],[3,2,0]],[[4,1,0],[5,0,0],[4,1,0],[4,1,0],[4,1,0]]],[[],[],[[2,3,1],[3,3,0],[2,4,0],[3,3,0],[3,2,1]],[],[],[],[[5,1,0],[5,1,0],[5,1,0],[4,2,0],[6,0,0]],[[3,3,0],[3,3,0],[2,4,0],[3,3,0],[4,2,0]],[[5,1,0],[4,2,0],[5,1,0],[5,1,0],[4,2,0]]]]],"free":[[22,2,0,19,22,8],[[[[1,1,0],[1,1,0],[2,0,0],[1,1,0],[1,1,0]],[[2,0,0],[2,0,0],[2,0,0],[2,0,0],[1,1,0]],[[1,1,0],[1,1,0],[0,2,0],[0,2,0],[0,1,1]],[[2,0,0],[2,0,0],[1,1,0],[1,1,0],[2,0,0]],[[2,0,0],[2,0,0],[2,0,0],[2,0,0],[2,0,0]],[[1,1,0],[1,1,0],[0,2,0],[1,1,0],[1,1,0]],[[2,0,0],[2,0,0],[2,0,0],[1,1,0],[2,0,0]],[[2,0,0],[2,0,0],[1,1,0],[1,1,0],[1,1,0]],[[2,0,0],[2,0,0],[2,0,0],[2,0,0],[2,0,0]]],[[],[[3,0,0],[3,0,0],[3,0,0],[2,1,0],[3,0,0]],[[2,1,0],[1,2,0],[1,2,0],[1,1,1],[2,1,0]],[[3,0,0],[2,1,0],[2,1,0],[3,0,0],[2,1,0]],[[3,0,0],[3,0,0],[3,0,0],[3,0,0],[3,0,0]],[[2,1,0],[1,2,0],[2,1,0],[2,1,0],[2,1,0]],[[3,0,0],[3,0,0],[2,1,0],[3,0,0],[3,0,0]],[[3,0,0],[2,1,0],[2,1,0],[2,1,0],[3,0,0]],[[3,0,0],[3,0,0],[3,0,0],[3,0,0],[3,0,0]]],[[],[[4,0,0],[4,0,0],[3,1,0],[4,0,0],[3,1,0]],[[2,2,0],[2,2,0],[2,1,1],[3,1,0],[2,2,0]],[[3,1,0],[3,1,0],[4,0,0],[3,1,0],[3,1,0]],[[4,0,0],[4,0,0],[4,0,0],[4,0,0],[4,0,0]],[[2,2,0],[3,1,0],[3,1,0],[3,1,0],[2,2,0]],[[4,0,0],[3,1,0],[4,0,0],[4,0,0],[4,0,0]],[[3,1,0],[3,1,0],[3,1,0],[4,0,0],[3,1,0]],[[4,0,0],[4,0,0],[4,0,0],[4,0,0],[3,1,0]]],[[],[[5,0,0],[4,1,0],[5,0,0],[4,1,0],[5,0,0]],[[2,3,0],[2,2,1],[3,2,0],[2,3,0],[3,2,0]],[],[[5,0,0],[5,0,0],[5,0,0],[5,0,0],[5,0,0]],[[3,2,0],[3,2,0],[3,2,0],[2,3,0],[3,2,0]],[[4,1,0],[5,0,0],[5,0,0],[5,0,0],[5,0,0]],[[3,2,0],[3,2,0],[4,1,0],[3,2,0],[4,1,0]],[[5,0,0],[5,0,0],[5,0,0],[4,1,0],[5,0,0]]],[[],[[5,1,0],[6,0,0],[5,1,0],[6,0,0],[6,0,0]],[[2,3,1],[3,3,0],[2,4,0],[3,3,0],[2,4,0]],[],[[6,0,0],[6,0,0],[6,0,0],[6,0,0],[5,1,0]],[[4,2,0],[4,2,0],[3,3,0],[4,2,0],[4,2,0]],[[5,1,0],[5,1,0],[5,1,0],[5,1,0],[5,1,0]],[[3,3,0],[4,2,0],[3,3,0],[4,2,0],[3,3,0]],[[6,0,0],[6,0,0],[5,1,0],[6,0,0],[6,0,0]]]]]}];
+}
+
+function astraProof(board,p,r,algorithm,condition) {
+  if(!p)return "<small>Missing player identity · withheld</small>";
+  const key=r.category||r.key, side=r.side||r.direction, book=r.book||r.line_from;
+  const props=(p.props||[]).filter(x=>x.key===key && x.line===r.line && x.line_from===book);
+  if(props.length!==1 || !["over","under"].includes(side)) return "<small>Historical binding unavailable · withheld</small>";
+  const x=props[0], sign=side==="over"?1:-1;
+  const lens=researchLens(board,{id:p.id,game:p.game_id,category:key,point:x.adj,side:x.lean,line:x.line,book});
+  const past=(Array.isArray(x.values)?x.values:[]).filter(v=>v && !v.dnp && v.s===board.season && Number.isInteger(v.w) &&
+    v.w>0 && v.w<board.week && v.opp && Number.isFinite(v.v)).sort((a,b)=>a.w-b.w);
+  const complete=Array.isArray(x.values) && x.values.length===x.n && past.length===x.n && new Set(past.map(v=>v.w)).size===past.length &&
+    past.filter(v=>v.v>r.line).length===x.over;
+  const h=complete?astraHistory(past,board.season,board.week,key):null;
+  const tally=l=>[1,-1,0].map(s=>past.filter(v=>Math.sign((v.v-l)*sign)===s).length).join("/");
+  const pts=lens?.points.map(t=>t.value);
+  const warnings=[];
+  if(!complete || past.length<5) warnings.push("Limited or inconsistent history");
+  if(pts && (pts[0]-r.line)*sign<=0) warnings.push("Baseline does not back this side");
+  if(pts && pts.some(t=>(t-r.line)*sign<=1)) warnings.push("At least one strength fails a one-unit stress");
+  if(complete && past.length>=3 && (past.slice(-3).reduce((s,v)=>s+v.v,0)/3-r.line)*sign<0)
+    warnings.push("Last three recorded results lean the other way");
+  const age=Date.now()-Date.parse(board.generated_at);
+  const stamp=age>=0&&age<129600000?"Saved snapshot":"Stale or unknown clock";
+  const status=r.status||p.injury||"No status supplied";
+  const policy=selectedRankingPolicy(board);
+  const rule=policy.categories[key];
+  return `<details class="astra-proof"><summary>Method & evidence · ${warnings.length} flags</summary>
+    <p>${esc(board.categories[key]?.label||key)} · ${esc(side)} ${esc(r.line)} · ${esc(LINE_FROM[book]||book||"Internal")} · ${esc(p.name)}</p>
+    <p>${esc(algorithm)} · ${esc(condition)}<br>${esc(board.execution_model?.model||"Unknown execution")}
+    · ${esc(r.model_version||r.forecast_source||"Board baseline")}</p>
+    <p>Provider ${x.forecast_base_source==="provider_projection"?esc(x.forecast_base):"unavailable"} · ${esc(lens?.source||"Unbound")} base / half / full ${pts?pts.join(" / "):"unavailable"} · display ${esc(r.point??r.adj??"unknown")}</p>
+    <p>Season-only controls · ${h?"median "+h.median.toFixed(2)+" (last "+Math.min(h.n,10)+"), weighted "+h.recent.toFixed(2)+" (n="+h.n+")":"insufficient history"}. Multi-season, position and same-team forecasts require a separate history feed.</p>
+    <p>Past hits / misses / ties at this line · ${complete&&past.length?tally(r.line)+" · 1 player, "+past.length+" weeks, distinct game IDs unverified. At −1: "+tally(r.line-1)+" · +1: "+tally(r.line+1):"unavailable"}. These were not prior selections. Decision accuracy and unique method populations unavailable for this exact pick.</p>
+    <p>Role · ${esc(p.games_this_season??"?")} games · snap share ${esc(p.snap_share??"?")} · ${esc(status)}. Participation unconfirmed.
+    ${rule?`<br>Gap policy · ${esc(policy.version)}. Minimums: ${policy.minimum_games} games, snap share ${policy.minimum_snap_share}, projected PPR ${policy.minimum_projected_ppr[p.pos]}, line ${rule.minimum_line}. Gap must exceed ${rule.lean} and reach ${policy.minimum_score} after dividing by ${rule.scale}. Projection / line within ${policy.projection_line_ratio.join("–")}. Manual drafts need not pass.`:"Gap rule unavailable."}</p>
+    <p>${esc(stamp)} · ${esc(board.generated_at||"undated")} · provider quote clock unavailable.</p>
+    <p>Diagnostics only · ${warnings.join(" · ")||"No tested contradiction"}. No validated veto, live price, prospective confirmation or independent qualification. Specialized membership unverified.</p></details>`;
+}
+
+function astraReview() {
+  const [areas,rows]=astraArchive();
+  return `<details class="rl-card" id="astra-results"><summary>Historical Builder · compare methods</summary>
+  <p>DraftKings Unders · 2026 W8–16 · exposed research. W8 unfilled. Late sources in W13–15 and stale W16 limit interpretation. Overlapping groups share outcomes. Statistical grades only.</p>
+  <div class="rb-controls"><label>Ranking<select id="ar-method"><option value="native">Original Builder</option><option value="rank_half">Half probability</option><option value="rank_full">Full probability</option><option value="raw_strict">Strict · distinct games</option><option value="free">Strict · shared games allowed</option></select></label>
+  ${["Legs","Groups"].map((x,i)=>`<label>${x}<select id="ar-${i}">${[1,2,3,4,5].map(j=>`<option>${i?j:j+1}</option>`).join("")}</select></label>`).join("")}</div>
+  <div id="ar-output" aria-live="polite"></div>
+  <p>Replay v1 · Original uses saved eligible ranks. Half and full reorder that pool by earlier same-stat residual probability on the saved side. For Over use (residuals above line minus forecast + 0.5) / (sample + 1), with comparisons in 1/200 units. Under uses the complement. Ties sort by term key. Strict starts from up to 12 distinct players by absolute scaled raw gap, orders by full probability and withholds if the first compatible group fails support (each above 50% and absolute raw gap above 1). No repeated player per group. Only unrestricted permits shared games. Half matchup changes a point estimate. Probability reordering changes rank. Confidence shrinkage moves probabilities toward 50%. None is activated for current groups.</p></details>
+  <details class="rl-card" id="astra-controls"><summary>23 categories · historical forecast errors</summary>
+  <p>2016–26 chronological development · lower error is better. At least five earlier observations and position support. Matched sample / historical rows. Last ten median, exponential ×0.85 up to 32 appearances, prior position mean and same-team last ten median (position fallback below five). Offensive TD uses means and Brier. Others use absolute error in stat units. These are historical comparisons, with no claim of provider superiority or verified historical publication times.</p>
+  ${rows.map(([k,contract,n,total,...scores],i)=>`<details><summary>${esc(Object.values(areas)[i])} · ${n}/${total}</summary>
+    <p>${esc(contract)} · ${+n?["Typical","Weighted","Position","Same team"].map((t,j)=>t+" "+Number(scores[j]).toFixed(4)).join(" · "):"Unsupported scoring contract"}</p>
+    ${k==="five"?"<p>Probability of reaching five carries unavailable. Yards are conditional on reaching five. Short sequences are not zeros.</p>":""}</details>`).join("")}</details>
+  <details class="rl-card" id="astra-areas"><summary>Qualification · 57 areas</summary><p>Archived master definitions · independent review pending for every area. Financial qualification disabled.</p>
+  ${Object.entries(areas).map(([id,name])=>`<p>${id} · ${esc(name)}</p>`).join("")}</details>`;
+}
+function mountAstraReview() {
+  const el=document.getElementById("astra-results");
+  if(!el)return;
+  function show(){
+    const method=el.querySelector("#ar-method").value, n=+el.querySelector("#ar-0").value, q=+el.querySelector("#ar-1").value;
+    const [[w,l,u,p,g,t],sizes]=astraArchive()[2][method];
+    let any=0,wins=0,count=0,missing=0;
+    const weeks=sizes[n-2].map((xs,i)=>{
+      const a=xs.slice(0,q),hits=a.filter(x=>x[0]===n).length, unknown=a.filter(x=>x[2]).length;
+      any+=Number(hits>0);wins+=hits;count+=a.length;missing+=unknown;
+      return `<p>W${8+i} · ${a.length?hits+"/"+a.length+" complete winners · "+unknown+" incomplete":"No groups"} · ${q-a.length} unfilled</p>`;
+    });
+    el.querySelector("#ar-output").innerHTML=`<p><b>${wins}/${count} complete winners</b> · ${missing} incomplete · winning weeks ${any}/9 calendar weeks</p>
+    <small>Fixed first-triple comparison · ${w} correct, ${l} unsuccessful, ${u} missing · ${p} players, ${g} games, ${t} contributing weeks</small>${weeks.join("")}`;
+  }
+  el.addEventListener("change",show);show();
 }
 
 function astraHistory(values, season, week, key) {
@@ -3884,28 +3962,33 @@ function astraHistory(values, season, week, key) {
   return {recent,median,n:prior.length,method:["pass_td","pass_int","rec_yd"].includes(key) ? "median" : "recent"};
 }
 
-function astraPractice(board, games, now, injury, size, count, cap, book, method, side) {
+function astraPractice(board, games, now, injury, size, count, cap, book, method, side, gameCap=cap) {
   const built = Date.parse(board.generated_at);
   if (!(built<=now && now-built<36*3600000)) return "No groups · missing, future or stale board. A refresh is required.";
-  const rows = studyRanks(board,games,now,injury,book).lists[method].filter(r =>
+  const study=studyRanks(board,games,now,injury,book);
+  const rows = study.lists[method].filter(r =>
     (side==="mixed" || r.side===side) && Number.isInteger(r.line-.5) && r.n>=3 &&
-    board.players.some(p=>p.id===r.player_id && p.game_id===r.game_id && !board.games.find(g=>g.id===p.game_id)?.completed && !p.late && !p.injury && !r.status &&
+    board.players.some(p=>p.id===r.player_id && p.game_id===r.game_id && !board.games.find(g=>g.id===p.game_id)?.completed && !p.late && !p.injury && !r.status && !injury(p)?.news?.inactive &&
       p.props.some(x=>x.key===r.key && x.n===r.n && Array.isArray(x.values) && x.values.length===r.n &&
-        x.values.filter(v=>v.v>x.line).length===x.over)));
+        x.line===r.line && x.line_from===book && x.values.every(v=>v && !v.dnp && Number.isFinite(v.v) &&
+          Number.isInteger(v.w) && v.w>0 && v.opp && (v.s<board.season || (v.s===board.season && v.w<board.week))) &&
+        new Set(x.values.map(v=>v.s+"-"+v.w)).size===x.n && x.values.filter(v=>v.v>x.line).length===x.over)));
   const seen = new Set();
   const pool = rows.filter(r=>!seen.has(r.player_id) && seen.add(r.player_id)).slice(0,12);
-  const {groups,players, games:exposure} = astraGroups(pool,size,count,cap);
-  const summary = `<p>${groups.length}/${count} groups · ${pool.length} ranked players · ${esc(new Date(built).toUTCString())}</p>`;
-  if (!groups.length) return summary+"No compatible group. Try fewer legs or another source.";
+  const {groups,players, games:exposure} = astraGroups(pool,size,count,cap,gameCap);
+  const summary = `<p>${groups.length}/${count} groups · ${pool.length} ranked players · ${esc(new Date(built).toUTCString())}</p>
+    <small>Practice v1 · ${study.games} upcoming games · ${study.unverified} unverified · ${study.duplicates} duplicate identities withheld. Research only. No verified price, entry eligibility or payout.</small>`;
+  if (!groups.length) return summary+"No compatible group. Check kickoff, duplicate identities, role, injury, prior sample and exposure limits. Held selections are never replaced to fill a request.";
   const peak = m => Math.max(...m.values())+"/"+groups.length;
   return summary+`<p>Most repeated player ${peak(players)} · Most repeated game ${peak(exposure)}</p>`+
     groups.map((g,i)=>`<div class="rl-card"><strong>GROUP ${i+1} · ${esc(LINE_FROM[book])}</strong>`+
+      `<details><summary>Group verification</summary><p>Practice v1 · first compatible subset in scaled-gap order · ${size} distinct players and games. Player limit ${cap}, game limit ${gameCap}. Passed current practice checks. Built from ${pool.length} ranked players on ${esc(new Date(built).toUTCString())}. The historical Builder and strict reorders used different selection pools. Cross-group overlap possible. Historical record for this exact membership, prospective confirmation, operator acceptance and payout unavailable. Unqualified.</p></details>`+
       g.map(r=>{
         const p = board.players.find(x=>x.id===r.player_id && x.game_id===r.game_id);
         const h = astraHistory(p.props.find(x=>x.key===r.key).values,board.season,board.week,r.key);
-        return `<p><b>${esc(r.name)}</b> · ${esc(p.team)} vs ${esc(p.opp)}<br>${r.side==="under"?"Under":"Over"} ${r.line} ${esc(board.categories[r.key].label)}
+        return `<div><p><b>${esc(r.name)}</b> · ${esc(p.team)} vs ${esc(p.opp)}<br>${r.side==="under"?"Under":"Over"} ${r.line} ${esc(board.categories[r.key].label)}
           <small>${esc(r.source)} based forecast ${r.point} · Used ${players.get(r.player_id)}/${groups.length} times</small>
-          ${h?`<small>Season comparison · ${h.method==="recent"?"Weighted":"Median"} ${h[h.method].toFixed(2)} · ${h.method==="recent"?h.n:Math.min(10,h.n)} games</small>`:""}</p>`;
+          ${h?`<small>Season comparison · ${h.method==="recent"?"Weighted":"Median"} ${h[h.method].toFixed(2)} · ${h.method==="recent"?h.n:Math.min(10,h.n)} games</small>`:""}</p>${astraProof(board,p,r,"Practice v1 · "+["raw","half","full"][method]+" gap","Practice checks passed · upcoming, half-point line, ≥3 reconciled values, role and injury filters")}</div>`;
       }).join("")+"</div>").join("");
 }
 
@@ -4110,6 +4193,7 @@ function rankEvidence(board, r, strength, opened) {
   return `<details class="rr-proof" data-offer="${esc(id)}"${opened.has(id) ? " open" : ""}>
     <summary>Why this rank? · ${same}/3 strengths lean ${r.side === "over" ? "Over" : "Under"}</summary>
     <div class="rr-evidence">
+      ${astraProof(board,p,r,"Study v1 · "+["raw","half","full"][strength]+" gap","Passed study rank filters only")}
       <small>Forecast minus line <b>${gap > 0 ? "+" : ""}${gap.toFixed(2)}</b> · Scaled gap <b>${Math.abs(r.score).toFixed(2)}</b></small>
       <div class="rl-grid">${v.points.map((t,i) => `<div class="${i === strength ? "rr-focus" : ""}">${esc([v.source,"Half","Full"][i])}<b>${t.value.toFixed(2)}</b>${t.lean}</div>`).join("")}</div>
       <small>${v.n ? `This side cleared in <b>${hits} of ${v.n}</b> prior games with known stats at this threshold.` : "No qualified history for this threshold."} These strengths share one base.</small>
@@ -4200,7 +4284,8 @@ function mountResearchBuilder(panel) {
         <label>Book<select id="rb-book"><option value="dk">DraftKings</option><option value="sleeper">Sleeper Picks</option></select></label>
         <label>Matchup adjustment<select id="rb-adjust"><option value="2">Full</option><option value="1">Half</option><option value="0">None</option></select></label>
         <label>Groups<select id="rb-count-auto">${[1,2,3,4,5].map(n=>`<option>${n}</option>`).join("")}</select></label>
-        <label>Player and game limit<select id="rb-limit"><option value="5">Unrestricted</option><option value="2">Twice each</option><option value="1">No repeats</option></select></label>
+        <label>Player limit<select id="rb-limit">${[5,4,3,2,1].map(n=>`<option>${n}</option>`).join("")}</select></label>
+        <label>Game limit<select id="rb-game-cap">${[5,4,3,2,1].map(n=>`<option>${n}</option>`).join("")}</select></label>
       </div>
       <p>First compatible groups from up to 12 players ranked by scaled projection gap. One player per game in each group. Limits can leave requests unfilled.</p>
       <small>For comparison only, recent games get more weight (×0.85 per game). Passing TDs, interceptions and receiving yards use the last 10 games’ median. Current season only, at least five observations. No validated win probabilities.</small>
@@ -4230,14 +4315,14 @@ function mountResearchBuilder(panel) {
       .filter(r => (review || r.eligible) && (draft.source !== "top" || r.rank));
     const available = new Set(pool.map(r => r.key));
     const { legs, size, mode } = draft;
-    field("auto").innerHTML = review ? "Switch to Upcoming for automatic groups." : astraPractice(board,S.games,Date.now(),injOf,size,+field("count-auto").value,+field("limit").value,field("book").value,+field("adjust").value,mode);
+    field("auto").innerHTML = review ? "Switch to Upcoming for automatic groups." : astraPractice(board,S.games,Date.now(),injOf,size,+field("count-auto").value,+field("limit").value,field("book").value,+field("adjust").value,mode,+field("game-cap").value);
     const report = builderSummary(legs, size, mode, available);
     for (const b of panel.querySelectorAll("[data-rb-size]")) b.setAttribute("aria-pressed", String(+b.dataset.rbSize === size));
     field("summary").innerHTML = `<b>${review ? "Replay" : "Draft"} · ${legs.length}/${size} legs · ${report.games} games${report.complete ? " · Complete" : ""}</b>
       ${report.games < legs.length ? "<div>Shared game exposure</div>" : ""}
       ${review ? "<div>Includes started or finished games. Retrospective only.</div>" : ""}
       ${report.issues.map(t => "<div>" + t + "</div>").join("")}`;
-    field("legs").innerHTML = legs.map((r,i) => `<button type="button" data-rb-remove="${i}">${detail(r)}<span>${available.has(r.key) ? "" : "Held · "}Remove</span></button>`).join("");
+    field("legs").innerHTML = legs.map((r,i) => `<button type="button" data-rb-remove="${i}">${detail(r)}<span>${available.has(r.key) ? "" : "Held · "}Remove</span></button>${astraProof(board,board.players.find(p=>p.id===r.id&&p.game_id===r.game),r,"Manual v1",available.has(r.key)?"Manual pool only":"Held")}`).join("");
     const query = field("search").value.trim().toLowerCase();
     rows = pool.filter(r => (mode === "mixed" || mode === r.side)
       && [label(r), r.team, r.opp, LINE_FROM[r.book]].join(" ").toLowerCase().includes(query));
@@ -4286,6 +4371,7 @@ function mountResearchBuilder(panel) {
 function renderResearch() {
   const options = Object.entries(RESEARCH_WINDOWS).map(([k, [name]]) => `<option value="${k}">${name}</option>`).join("");
   $("#main").innerHTML = `<section id="research-panel">
+    <section id="research-builder" aria-label="Practice parlay builder"></section>
     <header><strong>ASTRA · NFL RESEARCH</strong>
     <h2>How the methods compare</h2>
     <p>Fixed review · Dec 28, 2026 · 07:11 UTC. Historical results only. Live Top Picks are unchanged. Week 16 was frozen with 15 games final. <a href="#/record">Later Website grades</a> cover their own archived lists and do not revise this snapshot.</p></header>
@@ -4312,7 +4398,7 @@ function renderResearch() {
       <label class="rr-toggle"><input type="checkbox" id="rr-stable"> Only show leans that hold at a harder line</label>
       <div id="rr-out" aria-live="polite"></div>
     </details>
-    <section id="research-builder" aria-label="Practice parlay builder"></section>
+    ${astraReview()}
     <h2>Historical results</h2>
     <div class="rs-controls">
     <label>Snapshot<select id="rs-period">${options}</select></label>
@@ -4329,8 +4415,39 @@ function renderResearch() {
     $("#rs-table").innerHTML = researchComparison($("#rs-period").value, $("#rs-side").value, Number($("#rs-size").value));
   };
   mountResearchBuilder($("#research-builder"));
+  mountAstraReview();
   $("#research-panel .rs-controls").addEventListener("change", refresh);
   refresh();
+}
+
+function integritySummary(b, now = Date.now()) {
+  const stamp = Date.parse(b.generated_at);
+  const age = now - stamp;
+  const freshness = !Number.isFinite(age) || age < 0 ? "Clock unavailable" :
+    (age >= 36*3600000 ? "Older than 36 hours · " : "") + Math.floor(age/60000)+" min at page open";
+  const logs = b.players.filter(p => ["QB","RB","WR","TE"].includes(p.pos)).flatMap(p => p.log || []);
+  const props = b.players.flatMap(p => p.props || []);
+  const rows = Object.entries(b.categories).filter(([k])=>!["fpts","anytime_td"].includes(k)).map(([k,c])=>{
+    const group = props.filter(t => t.key===k);
+    const ok = group.filter(t => Array.isArray(t.values) && Number.isFinite(t.line) &&
+      t.values.every(v => Number.isFinite(v?.v)) && t.values.length===t.n &&
+      t.values.filter(v => v.v>t.line).length===t.over);
+    const count = fn => ok.filter(fn).length;
+    const values = ok.flatMap(t => t.values);
+    return '<details><summary>'+esc(c.label)+' · '+ok.length+'/'+group.length+' consistent</summary>'+
+      '<p>'+count(t=>["dk","sleeper"].includes(t.line_from))+' external lines · '+
+      count(t=>t.forecast_base_source==="qualified_history_average")+' history-based forecasts</p>'+
+      '<p>'+values.length+' recorded values · '+values.filter(v=>v.v===0).length+' zeros · '+
+      values.filter(v=>v.v<0).length+' negative · '+count(t=>!t.n)+' empty histories</p></details>';
+  });
+  const n = b.history_admission?.admission_states?.SUPPLEMENTAL_KNOWN;
+  return '<section class="card" id="data-integrity"><h2>Data integrity and accuracy</h2>'+
+    '<p>Week '+esc(b.week)+' · '+esc(b.generated_at)+' · '+freshness+'</p>'+
+    '<p>Each check compares recorded sample size and strict Over count with saved values. Missing games and source accuracy remain unverified. A player-game can appear under multiple stats.</p>'+
+    rows.join("")+'<p>'+props.filter(t=>t.key==="anytime_td").length+' anytime touchdown records · event coverage unverified</p>'+
+    '<p>'+logs.filter(x=>Number.isFinite(x.pts)).length+'/'+logs.length+' skill-player log rows with computed fantasy points</p>'+
+    '<p>Supplemental history records · '+(Number.isSafeInteger(n)&&n>=0?n:"unavailable")+'</p>'+
+    '<p>Additional props have separate samples under <a href="#/props">Props</a>. Quote age, probability calibration and profitability remain unverified.</p></section>';
 }
 
 function renderAbout() {
@@ -4342,6 +4459,7 @@ function renderAbout() {
   ];
   const cats = Object.entries(S.data.categories).filter(([k]) => k !== "anytime_td");
   $("#main").innerHTML = `<div class="about">
+    ${integritySummary(S.data)}
     <h2>Reliability foundation · Phase 1</h2>
     <div class="card note"><p><b>Correctness repairs do not establish better forecasting accuracy.</b> The baseline uses Sleeper projections and classic matchup arithmetic, with its actual source and presence-handling version identified below. Original benchmark code, forecasts and reports remain preserved separately. Statistical grading, publication and capture have their own versions; these checks establish neither greater predictive accuracy nor profitability.</p>
     <p>Top picks are projection-gap rankings, not calibrated win probabilities or positive-EV recommendations. DraftKings player-prop prices are not captured. A recent build does not verify the age of each quote.</p>
@@ -6277,6 +6395,16 @@ document.addEventListener("click", (e) => {
     syncHash(true);
     $("#saved-ranks > summary")?.focus();
     $("#saved-ranks")?.scrollIntoView({block:"start"});
+    return;
+  }
+  const jump=t.closest("[data-astra]");
+  if(jump){
+    const target=jump.dataset.astra;
+    S.tab=target==="saved-ranks"?"props":target==="players"?"compare":"research";
+    S.gameView=null; store("tab",S.tab); render(); syncHash(true);
+    const el=document.getElementById(target);
+    if(el){if(el.tagName==="DETAILS") el.open=true;el.scrollIntoView({block:"start"});}
+    else window.scrollTo(0,0);
     return;
   }
   const go = t.closest("[data-goto]");
