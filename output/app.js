@@ -1705,7 +1705,7 @@ function qualificationSummary() {
     ${historical ? `<p>Last verified evaluation · ${when(report.success)}</p>` : ""}
     ${rows.map(x => `<p><b>${escape(x.name)}</b> · ${escape(x.market)} · ${x.side} ${x.line} · DraftKings @ ${x.price}</p>`).join("")}
     ${state.tab === "research" ? "<p>Explore upcoming projections below. Research rankings are separate.</p>" :
-       `<p><a href="#/research" data-goto="research">Explore research rankings${labels}</a></p>`}
+       `<p><a href="#/research" data-goto="research">Astra · Parlay builder and rankings${labels}</a></p>`}
     <details><summary>What would qualify?</summary>
       <p>We need an exact pregame offer, a reliable workload forecast and an independently tested probability that clears the price even after allowing for uncertainty. The rule must also show an advantage in later games.</p>
       <p>Agreement across matchup strengths shares one underlying projection. A harder line tests sensitivity only.</p>
@@ -3849,7 +3849,67 @@ function researchComparisonCard(board, r) {
 }
 
 // Snapshot comparison only. Never carries started slots or changes the published ranking.
-function studyRanks(board, games, now, injury) {
+// Astra uses the existing research eligibility and public board only.
+function astraGroups(rows, size, count, cap) {
+  const groups = [], players = new Map(), games = new Map();
+  const hits = (m,k) => m.get(k) || 0;
+  function visit(start, legs) {
+    if (legs.length === size) {
+      groups.push(legs);
+      for (const r of legs) {
+        players.set(r.player_id,hits(players,r.player_id)+1);
+        games.set(r.game_id,hits(games,r.game_id)+1);
+      }
+      return;
+    }
+    for (let i=start; i<=rows.length-size+legs.length && groups.length<count; i++) {
+      const r = rows[i];
+      if (legs.some(x => x.player_id===r.player_id || x.game_id===r.game_id)) continue;
+      const next = [...legs,r];
+      if (next.every(x => hits(players,x.player_id)<cap && hits(games,x.game_id)<cap)) visit(i+1,next);
+    }
+  }
+  visit(0,[]);
+  return {groups,players,games};
+}
+
+function astraHistory(values, season, week, key) {
+  const prior = (values || []).filter(v => v.s===season && Number.isInteger(v.w) &&
+    v.w>0 && v.w<week && v.opp && Number.isFinite(v.v)).sort((a,b)=>b.w-a.w).slice(0,32);
+  if (prior.length<5 || new Set(prior.map(v=>v.w)).size!==prior.length) return null;
+  const weights = prior.map((_,i)=>.85**i);
+  const recent = prior.reduce((sum,v,i)=>sum+weights[i]*v.v,0)/weights.reduce((a,b)=>a+b);
+  const m = prior.slice(0,10).map(v=>v.v).sort((a,b)=>a-b);
+  const median = (m[Math.floor(m.length/2)]+m[Math.floor((m.length-1)/2)])/2;
+  return {recent,median,n:prior.length,method:["pass_td","pass_int","rec_yd"].includes(key) ? "median" : "recent"};
+}
+
+function astraPractice(board, games, now, injury, size, count, cap, book, method, side) {
+  const built = Date.parse(board.generated_at);
+  if (!(built<=now && now-built<36*3600000)) return "No groups · missing, future or stale board. A refresh is required.";
+  const rows = studyRanks(board,games,now,injury,book).lists[method].filter(r =>
+    (side==="mixed" || r.side===side) && Number.isInteger(r.line-.5) && r.n>=3 &&
+    board.players.some(p=>p.id===r.player_id && p.game_id===r.game_id && !board.games.find(g=>g.id===p.game_id)?.completed && !p.late && !p.injury && !r.status &&
+      p.props.some(x=>x.key===r.key && x.n===r.n && Array.isArray(x.values) && x.values.length===r.n &&
+        x.values.filter(v=>v.v>x.line).length===x.over)));
+  const seen = new Set();
+  const pool = rows.filter(r=>!seen.has(r.player_id) && seen.add(r.player_id)).slice(0,12);
+  const {groups,players, games:exposure} = astraGroups(pool,size,count,cap);
+  const summary = `<p>${groups.length}/${count} groups · ${pool.length} ranked players · ${esc(new Date(built).toUTCString())}</p>`;
+  if (!groups.length) return summary+"No compatible group. Try fewer legs or another source.";
+  const peak = m => Math.max(...m.values())+"/"+groups.length;
+  return summary+`<p>Most repeated player ${peak(players)} · Most repeated game ${peak(exposure)}</p>`+
+    groups.map((g,i)=>`<div class="rl-card"><strong>GROUP ${i+1} · ${esc(LINE_FROM[book])}</strong>`+
+      g.map(r=>{
+        const p = board.players.find(x=>x.id===r.player_id && x.game_id===r.game_id);
+        const h = astraHistory(p.props.find(x=>x.key===r.key).values,board.season,board.week,r.key);
+        return `<p><b>${esc(r.name)}</b> · ${esc(p.team)} vs ${esc(p.opp)}<br>${r.side==="under"?"Under":"Over"} ${r.line} ${esc(board.categories[r.key].label)}
+          <small>${esc(r.source)} based forecast ${r.point} · Used ${players.get(r.player_id)}/${groups.length} times</small>
+          ${h?`<small>Season comparison · ${h.method==="recent"?"Weighted":"Median"} ${h[h.method].toFixed(2)} · ${h.method==="recent"?h.n:Math.min(10,h.n)} games</small>`:""}</p>`;
+      }).join("")+"</div>").join("");
+}
+
+function studyRanks(board, games, now, injury, onlyBook = null) {
   const policy = selectedRankingPolicy(board), lists = [[],[],[]], skips = new Set();
   const active = new Set(), unverified = new Set();
   let offers = 0, accepted = 0;
@@ -3876,6 +3936,7 @@ function studyRanks(board, games, now, injury) {
         policy.unavailable.includes(status.status) || /^(inactive|injured reserve|out)$/i.test(status.status || "")) continue;
     const best = [{},{},{}];
     for (const x of p.props || []) {
+      if (onlyBook && x.line_from !== onlyBook) continue;
       const cat = policy.categories[x.key];
       if (!cat || !["sleeper","dk"].includes(x.line_from) || !Number.isFinite(x.line) || x.line < cat.minimum_line ||
           !Number.isInteger(x.n) || !Number.isInteger(x.over) || x.over < 0 || x.over > x.n) continue;
@@ -4132,6 +4193,20 @@ function mountResearchBuilder(panel) {
       <label>Source<select id="rb-source"><option value="all">All saved leans</option><option value="top">Projection rankings only</option></select></label>
       <label>Games<select id="rb-scope"><option value="upcoming">Upcoming</option><option value="review">Full week · replay</option></select></label>
     </div>
+    <section class="rl-card" aria-label="Astra automatic practice groups">
+      <strong>ASTRA · AUTOMATIC GROUPS</strong>
+      <p>Uses the leg count and side above. Upcoming games only. The manual source and replay filters apply to the draft below.</p>
+      <div class="rb-controls">
+        <label>Book<select id="rb-book"><option value="dk">DraftKings</option><option value="sleeper">Sleeper Picks</option></select></label>
+        <label>Matchup adjustment<select id="rb-adjust"><option value="2">Full</option><option value="1">Half</option><option value="0">None</option></select></label>
+        <label>Groups<select id="rb-count-auto">${[1,2,3,4,5].map(n=>`<option>${n}</option>`).join("")}</select></label>
+        <label>Player and game limit<select id="rb-limit"><option value="5">Unrestricted</option><option value="2">Twice each</option><option value="1">No repeats</option></select></label>
+      </div>
+      <p>First compatible groups from up to 12 players ranked by scaled projection gap. One player per game in each group. Limits can leave requests unfilled.</p>
+      <small>For comparison only, recent games get more weight (×0.85 per game). Passing TDs, interceptions and receiving yards use the last 10 games’ median. Current season only, at least five observations. No validated win probabilities.</small>
+      <div id="rb-auto" aria-live="polite"></div>
+    </section>
+    <h3>Manual draft</h3>
     <div id="rb-summary" role="status"></div>
     <div id="rb-legs"></div>
     <label>Find a player, team or stat<input id="rb-search" type="search" placeholder="Search saved lines" autocomplete="off"></label>
@@ -4155,6 +4230,7 @@ function mountResearchBuilder(panel) {
       .filter(r => (review || r.eligible) && (draft.source !== "top" || r.rank));
     const available = new Set(pool.map(r => r.key));
     const { legs, size, mode } = draft;
+    field("auto").innerHTML = review ? "Switch to Upcoming for automatic groups." : astraPractice(board,S.games,Date.now(),injOf,size,+field("count-auto").value,+field("limit").value,field("book").value,+field("adjust").value,mode);
     const report = builderSummary(legs, size, mode, available);
     for (const b of panel.querySelectorAll("[data-rb-size]")) b.setAttribute("aria-pressed", String(+b.dataset.rbSize === size));
     field("summary").innerHTML = `<b>${review ? "Replay" : "Draft"} · ${legs.length}/${size} legs · ${report.games} games${report.complete ? " · Complete" : ""}</b>
@@ -4210,7 +4286,7 @@ function mountResearchBuilder(panel) {
 function renderResearch() {
   const options = Object.entries(RESEARCH_WINDOWS).map(([k, [name]]) => `<option value="${k}">${name}</option>`).join("");
   $("#main").innerHTML = `<section id="research-panel">
-    <header><strong>SHADOW RESEARCH &nbsp; / &nbsp; NFL 2026</strong>
+    <header><strong>ASTRA · NFL RESEARCH</strong>
     <h2>How the methods compare</h2>
     <p>Fixed review · Dec 28, 2026 · 07:11 UTC. Historical results only. Live Top Picks are unchanged. Week 16 was frozen with 15 games final. <a href="#/record">Later Website grades</a> cover their own archived lists and do not revise this snapshot.</p></header>
     ${qualificationSummary()}
