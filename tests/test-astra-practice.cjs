@@ -9,7 +9,7 @@ const part = (a,b) => {
 const tests = `
 const esc=String,LINE_FROM={dk:"DraftKings"},injOf=p=>({});
 const games=Array.from({length:12},(_,i)=>({id:String(i+1),state:"pre",kickoff:new Date(Date.now()+5000000).toISOString()}));
-const players=games.map(g=>({id:g.id,game_id:g.id,team:"BUF",opp:"NYJ",name:"Test "+g.id,pos:"QB",snap_share:1,proj_ppr:20,games_this_season:7,props:[{key:"pass_att",line:35.5,line_from:"dk",adj:27,forecast_base:30,mf:.9,forecast_base_source:"provider_projection",lean:"under",n:7,over:0,values:Array.from({length:7},(_,i)=>({s:2026,w:i+1,opp:"KC",v:20+i}))}]}));
+const players=games.map(g=>({id:g.id,game_id:g.id,team:"BUF",opp:"NYJ",name:"Test "+g.id,pos:"QB",snap_share:1,proj_ppr:20,games_this_season:7,props:[{key:"pass_att",line:35.5,line_from:"dk",adj:27,proj:30,forecast_base:30,mf:.9,forecast_base_source:"provider_projection",lean:"under",n:7,over:0,values:Array.from({length:7},(_,i)=>({s:2026,w:i+1,opp:"KC",v:20+i}))}]}));
 const S={games:Object.fromEntries(games.map(g=>[g.id,g])),data:{players,games,generated_at:new Date().toISOString(),season:2026,week:17,execution_model:{model:"sleeper-matchup-classic-verified-history-v3",matchup_strength:1},categories:{pass_att:{label:"Attempts",lean:1}}}};
 const assert=require('node:assert/strict');
 const render=(n,k,c=5,b="dk",a=2,d="mixed")=>astraPractice(S.data,S.games,Date.now(),injOf,n,k,c,b,a,d);
@@ -21,6 +21,7 @@ assert(render(n,k,5,"dk",0).includes('forecast 30'))
 assert(render(n,k,5,"sleeper").startsWith('<p>0/'))
 assert(render(n,k,5,"dk",2,"over").startsWith('<p>0/'))
 }
+for(const p of players) delete p.props[0].proj; assert(render(2,1).startsWith("<p>0/")); for(const p of players) p.props[0].proj=30;
 for(let c of [1,2,5]){
 const r=astraGroups(players.map((p,i)=>({player_id:p.id,game_id:Math.floor(i/2)})),3,5,c);
 assert(Math.max(...r.games.values(),...r.players.values())<=c);
@@ -51,7 +52,7 @@ function astraReplay(rows,nativeKeys,method,size,count) {
   const seen=new Set();
   const keyOrder=(a,b)=>a.key<b.key?-1:a.key>b.key?1:0;
   let seq=strict?rows.filter(x=>x.base<x.line&&x.player)
-    .sort((a,b)=>(a.base-a.line)/a.scale-(b.base-b.line)/b.scale||keyOrder(a,b))
+    .sort((a,b)=>(a.base-a.line)/a.scale-(b.base-b.line)/b.scale)
     .filter(x=>!seen.has(x.player)&&seen.add(x.player)).slice(0,12):nativeKeys.map(k=>byKey.get(k));
   if(seq.some(x=>!x||!x.player||!x.event||!x.eligible||x.book!=='dk'))return [];
   if(method!=='native'){
@@ -86,6 +87,9 @@ check.deepEqual(astraReplay(terms,ids,"free",3,1),[["1","2","0"]]);
 terms[1].base=9.5;
 check.deepEqual(astraReplay(terms,ids,"strict",2,5),[]);
 
+// Strict pre-pool sort uses stable source order for ties, then term key for probability ties.
+const tiedPool=['z','a','b'].map((key,i)=>({key,book:'dk',player:i<2?'P':'Q',event:i<2?'X':'Y',base:3,scale:1,line:6,pfull:0.25,eligible:true}));
+check.deepEqual(astraReplay(tiedPool,[],'strict',2,1),[['b','z']]);
 // Enforce the exact predecessor and permit only the display binding to advance.
 const read=require("node:fs").readFileSync;
 const digest=bytes=>require("node:crypto").createHash("sha256").update(bytes).digest("hex");
@@ -96,7 +100,55 @@ check(Date.parse(policy.registered_at_utc)>Date.parse(prev.registered_at_utc));
 prev.registered_at_utc=policy.registered_at_utc;
 for(const file of ["output/app.js","output/index.html"]) {
   check.notEqual(policy.website_code_sha256[file],prev.website_code_sha256[file]);
-  prev.website_code_sha256[file]=digest(read(file));
+  prev.website_code_sha256[file]=policy.website_code_sha256[file];
 }
 check.deepEqual(policy,prev);
 check(read("output/index.html","utf8").includes("app.js?v="+digest(source)));
+
+check.equal(digest(read("config/weekly-derived-selected-policy-v37.json")),"891a2b09d3fc6a67352a5cddf65bafd817b1e11cc42eb112cffe3df8c56409e3");
+check.equal(digest(read("config/weekly-derived-selected-policy-v38.json")),"2a5653a939c07d5db57566a3f90ef5765cc400c5d95d679e403329955c6cc291");
+const next=JSON.parse(read("config/weekly-derived-selected-policy-v39.json"));
+check(Date.parse(next.registered_at_utc)>Date.parse(JSON.parse(read("config/weekly-derived-selected-policy-v38.json")).registered_at_utc));
+check(Date.parse(next.registered_at_utc)>Date.parse(policy.registered_at_utc));
+policy.registered_at_utc=next.registered_at_utc;
+for(const file of ["output/app.js","output/index.html"]) {
+ check.notEqual(next.website_code_sha256[file],policy.website_code_sha256[file]);
+ policy.website_code_sha256[file]=digest(read(file));
+}
+check.deepEqual(next,policy);
+require("./test-astra-methods.cjs");
+
+// Weekly research must never show a sweep inconsistent with its signed terms.
+{
+  const verify = new Function(part("astraCheckForward","astraForwardSummary")+
+    "\nreturn astraCheckForward")();
+  const assert = require("node:assert/strict");
+  const methods = ["classic","under","half","raw","qualified","workload","consensus"];
+  const players = ["1","2"].map(id=>({id,game_id:id}));
+  const keys = players.map(({id})=>JSON.stringify([id,id,"rec","dk",3.5,"under"]));
+  const requests=[], lists=[];
+  for(const id of methods)for(const side of ["under","mixed","over"]){
+    const all=id==="classic"&&side!=="over"?keys.map(id=>({id})):[];
+    lists.push({id,side,all,rows:all,eligible:all.length,prefixes:[1,2,3,5,6,10,12].map(k=>
+      ({k,keys:all.slice(0,k).map(r=>r.id),unfilled:Math.max(0,k-all.length)}))});
+    for(const book of ["dk","sleeper"])for(let size=2;size<=6;size++){
+      const ordered=all.length&&size===2&&book==="dk"?[keys]:[];
+      requests.push({id,side,size,book,ordered,unfilled:1-ordered.length});
+    }
+  }
+  const hash="a".repeat(64), at="2099-01-01T00:00:00Z";
+  const grade={hash,graded:at,values:{[keys[0]]:[0,"hit"],[keys[1]]:[null,"pending"]},
+    groups:requests.map(r=>r.ordered.map(()=>"incomplete"))};
+  const data={schema:"astra-score-1",weeks:[{season:2099,week:1,state:"research",hash,
+    board_sha256:hash,cutoff:at,computed:at,players,lists,requests,versions:[grade]}]};
+  verify(data,methods);
+  const group=grade.groups.find(g=>g.length);
+  group[0]="all-correct";
+  assert.throws(()=>verify(data,methods));
+  group[0]="incomplete";
+  grade.values[keys[0]]=[0,"miss"];
+  assert.throws(()=>verify(data,methods));
+  grade.values[keys[0]]=[0,"hit"];
+  requests.pop();
+  assert.throws(()=>verify(data,methods));
+}
