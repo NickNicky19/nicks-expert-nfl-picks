@@ -723,7 +723,7 @@ function syncGameFromSummary(id) {
   if (st) Object.assign(g, { state: st.state, detail: st.shortDetail || g.detail });
 }
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && S.data) { refreshMaeDisplayExpiry(); liveTick(); checkMeta(); if (S.tab === "record") renderRecord(); }
+  if (!document.hidden && S.data) { refreshMaeDisplayExpiry(); refreshAstraExpiry(); liveTick(); checkMeta(); if (S.tab === "record") renderRecord(); }
 });
 
 async function checkMeta() {
@@ -1275,6 +1275,8 @@ async function startSelectedRankings(board, overlay, api) {
     const doc = await validateSelectedRankings(saved.value, pointer, board, overlay);
     if (S.data !== board || S.weeklyOverlay !== overlay) return;
     S.selectedRankings = doc; S.selectedRankingsHash = saved.hash;
+    // Side ranks are immutable. Only the research Combined view needs the tie key.
+    if(typeof astraResolveKeys==="function")void astraResolveKeys(doc).catch(()=>{});
     void loadQualification(board, overlay.boardHash, api);
     if (!S.gameView && S.tab === "research") $("#research-builder")?.refreshSavedLines?.();
     if (S.gameView) renderGame(); else if (S.tab === 'props') renderProps();
@@ -1883,6 +1885,7 @@ function renderProps() {
     : "";
   $("#main").innerHTML = promo + `
     ${qualificationSummary()}
+    ${astraCompareBox()}
     <div class="filters rank-controls">
       <select id="rank-game" aria-label="Filter rankings by game"><option value="">All games</option>${gameOpts}</select>
       <select id="rank-cat" aria-label="Filter rankings by prop"><option value="">All props</option>${catOpts}</select>
@@ -1925,6 +1928,7 @@ function renderProps() {
     </div>
     <div class="plist">${list.slice(0, S.shown).map(playerCard).join("") || `<div class="empty">No players match.</div>`}</div>
     ${list.length > S.shown ? `<button class="more" data-more>Show more (${list.length - S.shown})</button>` : ""}`;
+  astraShowComparison($("#a14-picks"));
   globalThis.AdditionalProps?.mount($("#additional-panel"), d, S);
   const savedRanks = $("#saved-ranks");
   savedRanks.addEventListener("toggle", () => {
@@ -3879,16 +3883,48 @@ function astraArchive() {
   return [{"C01":"Passing attempts","C02":"Completions","C03":"Passing yards","C04":"Passing touchdowns","C05":"Interceptions","C06":"Completion percentage","C07":"Passer rating","C08":"QB sacks taken","C09":"Longest completion","C10":"Rushing attempts","C11":"Rushing yards","C12":"First rush yards","C13":"First five rush yards","C14":"Longest rush","C15":"Receptions","C16":"Receiving yards","C17":"Rush + receiving yards","C18":"Anytime offensive TD","C19":"Individual punts","C20":"Punts inside 20","C21":"Field goals made","C22":"Kicking points","C23":"Exact-chart PPR","A01":"Historical evidence preservation","A02":"Scientific transparency","A03":"Chronological leakage safeguards","A04":"Historical statistical reconstruction","A05":"Reproducibility infrastructure","A06":"Automated regression testing","A07":"Historical grading accuracy","A08":"Player identity matching","A09":"Game-environment forecasting","A10":"RB workload forecasting","A11":"Receiving workload forecasting","A12":"Opportunity allocation","A13":"Defensive matchup modeling","A14":"Player efficiency forecasting","A15":"Injury and absence intelligence","A16":"News availability and timing","A17":"Weather intelligence","A18":"Offensive-line intelligence","A19":"Coaching and playcalling changes","A20":"Individual statistical distributions","A21":"Exact-threshold probability calibration","A22":"High-confidence Over identification","A23":"High-confidence Under identification","A24":"Identifying strongest three picks","A25":"Identifying strongest six picks","A26":"Failure prediction","A27":"Correlated outcome modeling","A28":"Automatic parlay construction","A29":"PrizePicks-specific integration","A30":"Market price intelligence","A31":"Verified positive expected value","A32":"Verified long-term profitability","A33":"Website and GitHub operations","A34":"Storage and continuity"},[["pass_att","Team volume and passer share","5946","6838","8.727800201816347","8.375638963207184","9.415329092587951","8.758549075709942"],["pass_cmp","Completion conversion","5946","6838","5.955516313488059","5.717288907745503","6.571639778256397","6.028889868852809"],["pass_yd","Passing yard output","5946","6838","70.9282711066263","68.52916259890995","78.40761373754337","72.3148563439425"],["pass_td","Passing touchdowns","5946","6838","0.8857214934409687","0.8933994231168387","0.9805834142517039","0.9184462017095754"],["pass_int","Interceptions thrown","5946","6838","0.6715438950554995","0.7010236387692621","0.7108431931990927","0.679145498932897"],["cmp_pct","Completion percentage","1820","2317","9.44278902163184","9.5001403978739","9.13617752651735","9.390492011083255"],["rating","Passer rating","1555","1959","21.62832797427653","21.040983668959854","21.019834488901914","21.605505018829007"],["sacks","QB sacks taken","1826","2325","1.3696604600219058","1.3658766918957246","1.3755133162886637","1.3752644565234267"],["long_cmp","Longest QB completion","1724","2207","12.29292343387471","12.217263370684242","11.920560053123525","12.391669294005249"],["rush_att","Credited carries","12667","14738","4.049064498302676","3.8953758300892627","5.861075147412472","4.1981042714953745"],["rush_yd","Rushing yard output","18611","21574","18.769383697813122","18.644460724170706","24.181001021583153","19.360334497013298"],["first","First rush yards","5851","8047","3.7276533925824644","3.932224682141825","3.667327073240776","3.745406219978216"],["five","First five rushing yards","2459","3204","9.612037413582756","9.921829224059499","9.410577219769166","9.604954756714966"],["long_rush","Longest rush","5851","8047","6.756280977610665","7.158581297868481","7.230276985588442","6.873368375371379"],["rec","Catches","45474","52528","1.392455029247482","1.3871252701589243","1.7959567942725376","1.44731734297567"],["rec_yd","Receiving yard output","45466","52520","18.099140016715786","18.29375910397012","22.735681296490036","18.837108586599985"],["rush_rec_yd","Combined production","34230","39559","24.8962459830558","24.79030962483727","31.739532916633372","25.8590334379969"],["anytime_td","Offensive rush or receiving TD occurrence","45474","52528","0.16505326833147657","0.1629982396203285","0.16566785277912857","0.16573711618283662"],["punts","Named punts","1704","1950","1.4421948356807512","1.4243684321396894","1.4133237490995987","1.4477831978608926"],["inside20","Punts inside 20","1704","1950","0.9589201877934272","0.9700716109918318","0.9670915769256834","0.9545900670131076"],["fg","Field goals made","1703","1994","1.034351145038168","1.027823002936046","0.9926063831394157","1.0246559905159658"],["kicking_points","Kicking points","1703","1994","3.1732237228420432","3.060585039194248","2.9487818903149963","3.13095318065834"],["fpts","Exact PPR under specified chart","0","0","","","",""]],{"native":[[16,8,0,19,24,8],[[[],[[2,0,0],[1,1,0],[2,0,0],[2,0,0],[2,0,0]],[[1,1,0],[1,1,0],[2,0,0],[2,0,0],[2,0,0]],[[1,1,0],[2,0,0],[1,1,0],[2,0,0],[2,0,0]],[[2,0,0],[2,0,0],[2,0,0],[2,0,0],[2,0,0]],[[1,1,0],[0,2,0],[1,1,0],[0,2,0],[1,1,0]],[[1,1,0],[2,0,0],[2,0,0],[1,1,0],[1,1,0]],[[2,0,0],[1,1,0],[2,0,0],[1,1,0],[2,0,0]],[[2,0,0],[2,0,0],[2,0,0],[2,0,0],[2,0,0]]],[[],[[2,1,0],[3,0,0],[3,0,0],[3,0,0],[3,0,0]],[[1,2,0],[2,1,0],[2,1,0],[2,1,0],[1,2,0]],[[2,1,0],[1,2,0],[2,1,0],[2,1,0],[1,2,0]],[[3,0,0],[3,0,0],[3,0,0],[3,0,0],[3,0,0]],[[1,2,0],[2,1,0],[1,2,0],[2,1,0],[2,1,0]],[[2,1,0],[2,1,0],[1,2,0],[1,2,0],[1,2,0]],[[2,1,0],[3,0,0],[3,0,0],[2,1,0],[3,0,0]],[[3,0,0],[3,0,0],[3,0,0],[3,0,0],[3,0,0]]],[[],[[3,1,0],[3,1,0],[3,1,0],[3,1,0],[3,1,0]],[[2,2,0],[2,2,0],[2,2,0],[1,3,0],[1,2,1]],[[2,2,0],[3,1,0],[3,1,0],[2,2,0],[3,1,0]],[[4,0,0],[4,0,0],[4,0,0],[4,0,0],[4,0,0]],[[2,2,0],[1,3,0],[2,2,0],[2,2,0],[2,2,0]],[[3,1,0],[2,2,0],[2,2,0],[2,2,0],[2,2,0]],[[3,1,0],[3,1,0],[2,2,0],[3,1,0],[2,2,0]],[[4,0,0],[4,0,0],[4,0,0],[4,0,0],[4,0,0]]],[[],[[4,1,0],[4,1,0],[4,1,0],[4,1,0],[4,1,0]],[[3,2,0],[2,3,0],[2,2,1],[2,3,0],[3,2,0]],[[3,2,0],[3,2,0],[2,3,0],[3,2,0],[2,3,0]],[[5,0,0],[5,0,0],[5,0,0],[5,0,0],[5,0,0]],[[2,3,0],[3,2,0],[3,2,0],[2,3,0],[2,3,0]],[[3,2,0],[3,2,0],[3,2,0],[3,2,0],[4,1,0]],[[4,1,0],[4,1,0],[3,2,0],[3,2,0],[4,1,0]],[[5,0,0],[5,0,0],[5,0,0],[5,0,0],[4,1,0]]],[[],[[5,1,0],[5,1,0],[5,1,0],[5,1,0],[5,1,0]],[[3,3,0],[3,2,1],[3,3,0],[4,2,0],[2,3,1]],[[4,2,0],[3,3,0],[4,2,0],[3,3,0],[3,3,0]],[[6,0,0],[6,0,0],[6,0,0],[6,0,0],[6,0,0]],[[3,3,0],[3,3,0],[4,2,0],[3,3,0],[4,2,0]],[[3,3,0],[3,3,0],[3,3,0],[4,2,0],[4,2,0]],[[5,1,0],[4,2,0],[4,2,0],[4,2,0],[3,3,0]],[[6,0,0],[6,0,0],[6,0,0],[5,1,0],[6,0,0]]]]],"rank_half":[[19,5,0,18,24,8],[[[],[[2,0,0],[2,0,0],[2,0,0],[2,0,0],[2,0,0]],[[1,1,0],[1,1,0],[1,1,0],[0,2,0],[1,1,0]],[[2,0,0],[1,1,0],[1,1,0],[1,1,0],[2,0,0]],[[2,0,0],[2,0,0],[2,0,0],[2,0,0],[2,0,0]],[[0,2,0],[1,1,0],[1,1,0],[0,2,0],[0,2,0]],[[2,0,0],[2,0,0],[2,0,0],[1,1,0],[1,1,0]],[[2,0,0],[1,1,0],[2,0,0],[1,1,0],[1,1,0]],[[2,0,0],[2,0,0],[2,0,0],[2,0,0],[2,0,0]]],[[],[[3,0,0],[3,0,0],[3,0,0],[3,0,0],[2,1,0]],[[2,1,0],[2,1,0],[1,2,0],[2,1,0],[1,2,0]],[[2,1,0],[2,1,0],[2,1,0],[3,0,0],[3,0,0]],[[3,0,0],[3,0,0],[3,0,0],[3,0,0],[3,0,0]],[[1,2,0],[1,2,0],[0,3,0],[0,3,0],[1,2,0]],[[3,0,0],[3,0,0],[2,1,0],[2,1,0],[3,0,0]],[[2,1,0],[3,0,0],[2,1,0],[3,0,0],[3,0,0]],[[3,0,0],[3,0,0],[3,0,0],[3,0,0],[2,1,0]]],[[],[[4,0,0],[4,0,0],[4,0,0],[3,1,0],[4,0,0]],[[3,1,0],[2,2,0],[3,1,0],[2,2,0],[2,1,1]],[[2,2,0],[2,2,0],[3,1,0],[3,1,0],[3,1,0]],[[4,0,0],[4,0,0],[4,0,0],[4,0,0],[4,0,0]],[[2,2,0],[1,3,0],[1,3,0],[2,2,0],[2,2,0]],[[4,0,0],[3,1,0],[3,1,0],[4,0,0],[3,1,0]],[[3,1,0],[2,2,0],[3,1,0],[3,1,0],[3,1,0]],[[4,0,0],[4,0,0],[4,0,0],[3,1,0],[4,0,0]]],[[],[[5,0,0],[5,0,0],[5,0,0],[5,0,0],[5,0,0]],[[3,2,0],[3,2,0],[3,1,1],[4,1,0],[3,2,0]],[[2,3,0],[3,2,0],[3,2,0],[2,3,0],[3,2,0]],[[5,0,0],[5,0,0],[5,0,0],[5,0,0],[5,0,0]],[[2,3,0],[2,3,0],[3,2,0],[3,2,0],[2,3,0]],[[4,1,0],[4,1,0],[5,0,0],[4,1,0],[4,1,0]],[[3,2,0],[4,1,0],[4,1,0],[3,2,0],[3,2,0]],[[5,0,0],[5,0,0],[4,1,0],[5,0,0],[5,0,0]]],[[],[[6,0,0],[6,0,0],[6,0,0],[6,0,0],[6,0,0]],[[3,3,0],[3,2,1],[4,2,0],[3,3,0],[3,2,1]],[[3,3,0],[3,3,0],[2,4,0],[3,3,0],[3,3,0]],[[6,0,0],[6,0,0],[6,0,0],[6,0,0],[6,0,0]],[[3,3,0],[3,3,0],[3,3,0],[3,3,0],[4,2,0]],[[4,2,0],[5,1,0],[4,2,0],[4,2,0],[4,2,0]],[[4,2,0],[4,2,0],[5,1,0],[4,2,0],[5,1,0]],[[6,0,0],[5,1,0],[6,0,0],[6,0,0],[5,1,0]]]]],"rank_full":[[20,4,0,19,24,8],[[[],[[2,0,0],[2,0,0],[2,0,0],[2,0,0],[2,0,0]],[[1,1,0],[1,1,0],[1,1,0],[0,2,0],[1,1,0]],[[1,1,0],[2,0,0],[1,1,0],[1,1,0],[2,0,0]],[[2,0,0],[2,0,0],[2,0,0],[2,0,0],[2,0,0]],[[0,2,0],[1,1,0],[0,2,0],[1,1,0],[1,1,0]],[[2,0,0],[2,0,0],[1,1,0],[1,1,0],[1,1,0]],[[2,0,0],[2,0,0],[2,0,0],[1,1,0],[1,1,0]],[[2,0,0],[2,0,0],[2,0,0],[2,0,0],[1,1,0]]],[[],[[3,0,0],[3,0,0],[3,0,0],[3,0,0],[3,0,0]],[[2,1,0],[2,1,0],[1,2,0],[2,1,0],[1,2,0]],[[2,1,0],[1,2,0],[1,2,0],[2,1,0],[2,1,0]],[[3,0,0],[3,0,0],[3,0,0],[3,0,0],[3,0,0]],[[1,2,0],[0,3,0],[1,2,0],[1,2,0],[1,2,0]],[[3,0,0],[2,1,0],[2,1,0],[2,1,0],[3,0,0]],[[3,0,0],[2,1,0],[2,1,0],[3,0,0],[3,0,0]],[[3,0,0],[3,0,0],[3,0,0],[2,1,0],[3,0,0]]],[[],[[4,0,0],[4,0,0],[4,0,0],[4,0,0],[4,0,0]],[[3,1,0],[2,2,0],[2,2,0],[2,1,1],[3,1,0]],[[2,2,0],[2,2,0],[3,1,0],[3,1,0],[3,1,0]],[[4,0,0],[4,0,0],[4,0,0],[4,0,0],[4,0,0]],[[1,3,0],[2,2,0],[2,2,0],[2,2,0],[1,3,0]],[[3,1,0],[3,1,0],[3,1,0],[4,0,0],[4,0,0]],[[3,1,0],[3,1,0],[4,0,0],[4,0,0],[2,2,0]],[[4,0,0],[4,0,0],[3,1,0],[4,0,0],[4,0,0]]],[[],[[5,0,0],[5,0,0],[5,0,0],[5,0,0],[4,1,0]],[[3,2,0],[3,2,0],[3,1,1],[4,1,0],[3,2,0]],[[2,3,0],[3,2,0],[3,2,0],[3,2,0],[2,3,0]],[[5,0,0],[5,0,0],[5,0,0],[5,0,0],[5,0,0]],[[2,3,0],[2,3,0],[2,3,0],[3,2,0],[3,2,0]],[[3,2,0],[3,2,0],[4,1,0],[4,1,0],[3,2,0]],[[3,2,0],[4,1,0],[4,1,0],[4,1,0],[4,1,0]],[[4,1,0],[5,0,0],[5,0,0],[5,0,0],[5,0,0]]],[[],[[6,0,0],[6,0,0],[6,0,0],[6,0,0],[6,0,0]],[[3,3,0],[3,2,1],[4,2,0],[3,3,0],[3,2,1]],[[3,3,0],[3,3,0],[3,3,0],[2,4,0],[4,2,0]],[[6,0,0],[6,0,0],[6,0,0],[6,0,0],[6,0,0]],[[3,3,0],[3,3,0],[3,3,0],[4,2,0],[3,3,0]],[[3,3,0],[4,2,0],[4,2,0],[3,3,0],[4,2,0]],[[4,2,0],[4,2,0],[5,1,0],[5,1,0],[4,2,0]],[[5,1,0],[5,1,0],[5,1,0],[5,1,0],[6,0,0]]]]],"raw_strict":[[21,3,0,19,24,8],[[[[1,1,0],[1,1,0],[1,1,0],[1,1,0],[1,1,0]],[[2,0,0],[2,0,0],[2,0,0],[2,0,0],[1,1,0]],[[1,1,0],[1,1,0],[0,2,0],[0,2,0],[0,1,1]],[[2,0,0],[2,0,0],[1,1,0],[1,1,0],[2,0,0]],[[2,0,0],[2,0,0],[2,0,0],[2,0,0],[2,0,0]],[[1,1,0],[1,1,0],[0,2,0],[1,1,0],[1,1,0]],[[2,0,0],[2,0,0],[2,0,0],[1,1,0],[2,0,0]],[[2,0,0],[1,1,0],[1,1,0],[1,1,0],[2,0,0]],[[2,0,0],[2,0,0],[2,0,0],[2,0,0],[2,0,0]]],[[],[[3,0,0],[3,0,0],[3,0,0],[2,1,0],[3,0,0]],[[2,1,0],[1,2,0],[1,2,0],[1,1,1],[2,1,0]],[[3,0,0],[2,1,0],[2,1,0],[3,0,0],[2,1,0]],[[3,0,0],[3,0,0],[3,0,0],[3,0,0],[3,0,0]],[[2,1,0],[1,2,0],[2,1,0],[2,1,0],[1,2,0]],[[3,0,0],[3,0,0],[2,1,0],[3,0,0],[3,0,0]],[[2,1,0],[2,1,0],[2,1,0],[3,0,0],[2,1,0]],[[3,0,0],[3,0,0],[3,0,0],[3,0,0],[2,1,0]]],[[],[[4,0,0],[4,0,0],[3,1,0],[4,0,0],[3,1,0]],[[2,2,0],[2,2,0],[2,1,1],[3,1,0],[2,2,0]],[[3,1,0],[3,1,0],[4,0,0],[3,1,0],[3,1,0]],[[4,0,0],[4,0,0],[4,0,0],[4,0,0],[3,1,0]],[[2,2,0],[3,1,0],[3,1,0],[2,2,0],[3,1,0]],[[4,0,0],[3,1,0],[4,0,0],[4,0,0],[4,0,0]],[[2,2,0],[2,2,0],[3,1,0],[2,2,0],[3,1,0]],[[4,0,0],[3,1,0],[4,0,0],[4,0,0],[3,1,0]]],[[],[[5,0,0],[5,0,0],[4,1,0],[5,0,0],[5,0,0]],[[2,3,0],[2,2,1],[3,2,0],[2,3,0],[3,2,0]],[],[[5,0,0],[4,1,0],[5,0,0],[5,0,0],[4,1,0]],[[3,2,0],[3,2,0],[2,3,0],[3,2,0],[4,1,0]],[[4,1,0],[5,0,0],[5,0,0],[5,0,0],[5,0,0]],[[2,3,0],[3,2,0],[3,2,0],[2,3,0],[3,2,0]],[[4,1,0],[5,0,0],[4,1,0],[4,1,0],[4,1,0]]],[[],[],[[2,3,1],[3,3,0],[2,4,0],[3,3,0],[3,2,1]],[],[],[],[[5,1,0],[5,1,0],[5,1,0],[4,2,0],[6,0,0]],[[3,3,0],[3,3,0],[2,4,0],[3,3,0],[4,2,0]],[[5,1,0],[4,2,0],[5,1,0],[5,1,0],[4,2,0]]]]],"free":[[22,2,0,19,22,8],[[[[1,1,0],[1,1,0],[2,0,0],[1,1,0],[1,1,0]],[[2,0,0],[2,0,0],[2,0,0],[2,0,0],[1,1,0]],[[1,1,0],[1,1,0],[0,2,0],[0,2,0],[0,1,1]],[[2,0,0],[2,0,0],[1,1,0],[1,1,0],[2,0,0]],[[2,0,0],[2,0,0],[2,0,0],[2,0,0],[2,0,0]],[[1,1,0],[1,1,0],[0,2,0],[1,1,0],[1,1,0]],[[2,0,0],[2,0,0],[2,0,0],[1,1,0],[2,0,0]],[[2,0,0],[2,0,0],[1,1,0],[1,1,0],[1,1,0]],[[2,0,0],[2,0,0],[2,0,0],[2,0,0],[2,0,0]]],[[],[[3,0,0],[3,0,0],[3,0,0],[2,1,0],[3,0,0]],[[2,1,0],[1,2,0],[1,2,0],[1,1,1],[2,1,0]],[[3,0,0],[2,1,0],[2,1,0],[3,0,0],[2,1,0]],[[3,0,0],[3,0,0],[3,0,0],[3,0,0],[3,0,0]],[[2,1,0],[1,2,0],[2,1,0],[2,1,0],[2,1,0]],[[3,0,0],[3,0,0],[2,1,0],[3,0,0],[3,0,0]],[[3,0,0],[2,1,0],[2,1,0],[2,1,0],[3,0,0]],[[3,0,0],[3,0,0],[3,0,0],[3,0,0],[3,0,0]]],[[],[[4,0,0],[4,0,0],[3,1,0],[4,0,0],[3,1,0]],[[2,2,0],[2,2,0],[2,1,1],[3,1,0],[2,2,0]],[[3,1,0],[3,1,0],[4,0,0],[3,1,0],[3,1,0]],[[4,0,0],[4,0,0],[4,0,0],[4,0,0],[4,0,0]],[[2,2,0],[3,1,0],[3,1,0],[3,1,0],[2,2,0]],[[4,0,0],[3,1,0],[4,0,0],[4,0,0],[4,0,0]],[[3,1,0],[3,1,0],[3,1,0],[4,0,0],[3,1,0]],[[4,0,0],[4,0,0],[4,0,0],[4,0,0],[3,1,0]]],[[],[[5,0,0],[4,1,0],[5,0,0],[4,1,0],[5,0,0]],[[2,3,0],[2,2,1],[3,2,0],[2,3,0],[3,2,0]],[],[[5,0,0],[5,0,0],[5,0,0],[5,0,0],[5,0,0]],[[3,2,0],[3,2,0],[3,2,0],[2,3,0],[3,2,0]],[[4,1,0],[5,0,0],[5,0,0],[5,0,0],[5,0,0]],[[3,2,0],[3,2,0],[4,1,0],[3,2,0],[4,1,0]],[[5,0,0],[5,0,0],[5,0,0],[4,1,0],[5,0,0]]],[[],[[5,1,0],[6,0,0],[5,1,0],[6,0,0],[6,0,0]],[[2,3,1],[3,3,0],[2,4,0],[3,3,0],[2,4,0]],[],[[6,0,0],[6,0,0],[6,0,0],[6,0,0],[5,1,0]],[[4,2,0],[4,2,0],[3,3,0],[4,2,0],[4,2,0]],[[5,1,0],[5,1,0],[5,1,0],[5,1,0],[5,1,0]],[[3,3,0],[4,2,0],[3,3,0],[4,2,0],[3,3,0]],[[6,0,0],[6,0,0],[5,1,0],[6,0,0],[6,0,0]]]]]}];
 }
 
+function astraEvidenceValid(board, prop) {
+  const counts = ["pass_att","pass_cmp","pass_td","pass_int","rush_att","rec"];
+  if (!Number.isInteger(board?.week) || board.week<1 || board.week>18 || !Number.isInteger(board.season) || !Array.isArray(prop?.values) || !prop.n || prop.values.length !== prop.n) return false;
+  const weeks = new Set();
+  let over = 0;
+  for (const v of prop.values) {
+    if (!v || v.dnp || v.s !== board.season || !Number.isInteger(v.w) ||
+        v.w < 1 || v.w >= board.week || !v.opp || !Number.isFinite(v.v) ||
+        weeks.has(v.w) || (["rush_yd","pass_yd","rec_yd","rush_rec_yd"].includes(prop.key) && !Number.isInteger(v.v)) || (counts.includes(prop.key) && (!Number.isInteger(v.v) || v.v < 0))) return false;
+    weeks.add(v.w);
+    if (v.v > prop.line) over++;
+  }
+  return !Number.isFinite(prop.line) || over === prop.over;
+}
+
+// Display scope only. Legacy RS1 and saved manual comparisons still use researchLens directly.
+function astraDisplayLens(board,row) {
+  const matches = board.players.filter(p => p.id===row.id && p.game_id===row.game);
+  if (matches.length!==1 || !Array.isArray(matches[0].props)) return null;
+  const player = matches[0];
+  const driver = ({pass_cmp:"pass_att", pass_yd:"pass_att", rush_yd:"rush_att", rec_yd:"rec"})[row.category];
+  const props = player.props.map(x => {
+    if (!x || (x.key!==row.category && x.key!==driver)) return x;
+    // Legacy arithmetic-only rows have no count metadata. Do not use them as workload samples.
+    if (!astraEvidenceValid(board,x)) return {...x,values:[]};
+    return x;
+  });
+  if (props.some(x=>!x)) return null;
+  return researchLens({...board,players:[{...player,props}]},row);
+}
+
 function astraProof(board,p,r,algorithm,condition) {
   if(!p)return "<small>Missing player identity · withheld</small>";
   const key=r.category||r.key, side=r.side||r.direction, book=r.book||r.line_from;
   const props=(p.props||[]).filter(x=>x.key===key && x.line===r.line && x.line_from===book);
   if(props.length!==1 || !["over","under"].includes(side)) return "<small>Historical binding unavailable · withheld</small>";
   const x=props[0], sign=side==="over"?1:-1;
-  const lens=researchLens(board,{id:p.id,game:p.game_id,category:key,point:x.adj,side:x.lean,line:x.line,book});
+  if (!astraSourceCheck(board,p,x)) return "<small>Conflicting or unavailable projection, role or direction · withheld</small>";
+  const lens=astraDisplayLens(board,{id:p.id,game:p.game_id,category:key,point:x.adj,side:x.lean,line:x.line,book});
   const past=(Array.isArray(x.values)?x.values:[]).filter(v=>v && !v.dnp && v.s===board.season && Number.isInteger(v.w) &&
     v.w>0 && v.w<board.week && v.opp && Number.isFinite(v.v)).sort((a,b)=>a.w-b.w);
-  const complete=Array.isArray(x.values) && x.values.length===x.n && past.length===x.n && new Set(past.map(v=>v.w)).size===past.length &&
+  const complete=astraEvidenceValid(board,x) && x.values.length===x.n && past.length===x.n && new Set(past.map(v=>v.w)).size===past.length &&
     past.filter(v=>v.v>r.line).length===x.over;
   const h=complete?astraHistory(past,board.season,board.week,key):null;
   const tally=l=>[1,-1,0].map(s=>past.filter(v=>Math.sign((v.v-l)*sign)===s).length).join("/");
@@ -3917,18 +3953,47 @@ function astraProof(board,p,r,algorithm,condition) {
     <p>Diagnostics only · ${warnings.join(" · ")||"No tested contradiction"}. No validated veto, live price, prospective confirmation or independent qualification. Specialized membership unverified.</p></details>`;
 }
 
+function astraBenchmarks(key) {
+  const record = {"rec":[833,809,156,131,1.6788381,1.7126082,1.6768232,1.6788381],"rec_yd":[758,734,146,131,25.7860763,25.4673025,25.4132698,25.4673025],"pass_yd":[232,231,44,130,59.2686147,58.0411255,58.1267316,60.3655844],"pass_td":[232,231,44,130,0.9741991,1.0194805,0.9880519,0.9741991],"pass_cmp":[231,230,44,130,4.7233043,4.6652174,4.6593043,4.6652174],"pass_att":[231,230,44,130,6.5276087,6.4695652,6.4594565,6.4695652],"pass_int":[212,212,44,122,0.7311792,0.75,0.7350236,0.7311792],"rush_yd":[278,274,54,125,24.4739051,22.8978102,23.4565511,22.8978102],"rush_att":[193,190,34,119,4.4201579,4.0736842,4.1454474,4.0736842],"rush_rec_yd":[189,185,40,111,31.5756216,30.7756757,30.9842432,30.7756757]}[key];
+  if (!record) return "";
+  const [listed, graded, players, games, provider, line, midpoint, earlier] = record;
+  const values = [["Provider",provider],["Archived line",line],["Midpoint",midpoint],["Earlier leader",earlier]];
+  return `<div class="astra-line-check"><strong>At archived lines · 2026 W8–16</strong>
+    <p>${graded} of ${listed} eligible graded, ${listed-graded} unresolved · ${players} players, ${games} games.</p>
+    <p>Mean absolute error in stat units. Lower is better.</p>
+    <dl>${values.map(([name,value])=>`<dt>${name}</dt><dd>${value.toFixed(3)}</dd>`).join("")}</dl>
+    <small>The earlier leader uses the lower cumulative error through the previous week, starting with W5. Ties use the midpoint. Matching the line gives no direction. No weekly selection rule cleared the comparison tests. Source timing is unverified. Historical research only.</small></div>`;
+}
+
+function astraSourceCheck(board,p,x) {
+  if (!p || !x || !Number.isInteger(board.season) || !Number.isInteger(board.week) ||
+      board.week<1 || board.week>18 || !Number.isFinite(p.snap_share) || p.snap_share<0 || p.snap_share>1) return false;
+  const margin=board.categories?.[x.key]?.lean;
+  if (!Number.isFinite(margin) || margin<0 || !Number.isFinite(x.adj) || !Number.isFinite(x.line)) return false;
+  const diff=x.adj-x.line;
+  if (x.lean !== (diff>margin ? "over" : diff < -margin ? "under" : null)) return false;
+  if (x.forecast_base_source==="provider_projection") {
+    return Number.isFinite(x.proj) && x.proj===x.forecast_base;
+  }
+  return x.forecast_base_source==="qualified_history_average" && x.proj===null &&
+    astraEvidenceValid(board,x) && x.n>=2 &&
+    Math.abs(x.values.reduce((sum,v)=>sum+v.v,0)/x.n - x.forecast_base)<1e-9;
+}
+
 function astraReview() {
   const [areas,rows]=astraArchive();
   return `<details class="rl-card" id="astra-results"><summary>Historical Builder · compare methods</summary>
-  <p>DraftKings Unders · 2026 W8–16 · exposed research. W8 unfilled. Late sources in W13–15 and stale W16 limit interpretation. Overlapping groups share outcomes. Statistical grades only.</p>
+  <p>DraftKings Unders · 2026 W8–16 · exposed research. W8 coverage varies by method and size. The matched window is W9–16. Late sources in W13–15 and stale W16 limit interpretation. Overlapping groups share outcomes. Statistical grades only.</p>
   <div class="rb-controls"><label>Ranking<select id="ar-method"><option value="native">Original Builder</option><option value="rank_half">Half probability</option><option value="rank_full">Full probability</option><option value="raw_strict">Strict · distinct games</option><option value="free">Strict · shared games allowed</option></select></label>
   ${["Legs","Groups"].map((x,i)=>`<label>${x}<select id="ar-${i}">${[1,2,3,4,5].map(j=>`<option>${i?j:j+1}</option>`).join("")}</select></label>`).join("")}</div>
   <div id="ar-output" aria-live="polite"></div>
-  <p>Replay v1 · Original uses saved eligible ranks. Half and full reorder that pool by earlier same-stat residual probability on the saved side. For Over use (residuals above line minus forecast + 0.5) / (sample + 1), with comparisons in 1/200 units. Under uses the complement. Ties sort by term key. Strict starts from up to 12 distinct players by absolute scaled raw gap, orders by full probability and withholds if the first compatible group fails support (each above 50% and absolute raw gap above 1). No repeated player per group. Only unrestricted permits shared games. Half matchup changes a point estimate. Probability reordering changes rank. Confidence shrinkage moves probabilities toward 50%. None is activated for current groups.</p></details>
+  <p>Replay v1 · Original uses saved eligible ranks. Half and full reorder that pool by earlier same-stat residual probability on the saved side. Use known same-stat outcomes from W5 through the prior week across both books, including excluded rows. In 1/200 units, count residuals strictly above (line − forecast). Over probability = (count + 0.5) / (sample + 1). Under uses the complement. Strict starts below the line with up to 12 distinct players by absolute scaled raw gap, keeping input order on ties. It orders by full probability, breaking ties by term key. It skips unsupported later groups and withholds if the first compatible group fails support (each above 50% and absolute raw gap above 1). No repeated player per group. Only unrestricted permits shared games. Half matchup changes a point estimate. Probability reordering changes rank. Confidence shrinkage moves probabilities toward 50%. None is activated for current groups.</p></details>
   <details class="rl-card" id="astra-controls"><summary>23 categories · historical forecast errors</summary>
-  <p>2016–26 chronological development · lower error is better. At least five earlier observations and position support. Matched sample / historical rows. Last ten median, exponential ×0.85 up to 32 appearances, prior position mean and same-team last ten median (position fallback below five). Offensive TD uses means and Brier. Others use absolute error in stat units. These are historical comparisons, with no claim of provider superiority or verified historical publication times.</p>
+  <p>2016–26 chronological development · play and special teams extensions have shorter histories starting in 2023. Lower error is better. At least five earlier observations and position support. Matched sample / historical rows. Last ten median, last five mean, exponential ×0.85 up to 32 appearances, prior position mean and same-team last ten median (position fallback below five). Offensive TD uses means and Brier. Others use absolute error in stat units. These are historical comparisons, with no claim of provider superiority or verified historical publication times.</p>
   ${rows.map(([k,contract,n,total,...scores],i)=>`<details><summary>${esc(Object.values(areas)[i])} · ${n}/${total}</summary>
     <p>${esc(contract)} · ${+n?["Typical","Weighted","Position","Same team"].map((t,j)=>t+" "+Number(scores[j]).toFixed(4)).join(" · "):"Unsupported scoring contract"}</p>
+    ${+n ? "<p>Mean of last five · "+({"pass_yd":70.32885974,"rush_att":3.95841162,"pass_cmp":5.87349479,"anytime_td":0.17811673,"rush_yd":19.10391704,"pass_att":8.58886646,"rec":1.42351673,"five":10.3298902,"rating":22.00810289,"long_cmp":12.69617169,"kicking_points":3.22207868,"pass_int":0.71490077,"punts":1.47535211,"cmp_pct":9.93682585,"fg":1.07386964,"first":4.12148351,"sacks":1.41336254,"rush_rec_yd":25.49336255,"pass_td":0.91913892,"inside20":1.00809859,"long_rush":7.4124765,"rec_yd":18.83892579})[k].toFixed(4)+"</p>" : ""}
+    ${astraBenchmarks(k)}
     ${k==="five"?"<p>Probability of reaching five carries unavailable. Yards are conditional on reaching five. Short sequences are not zeros.</p>":""}</details>`).join("")}</details>
   <details class="rl-card" id="astra-areas"><summary>Qualification · 57 areas</summary><p>Archived master definitions · independent review pending for every area. Financial qualification disabled.</p>
   ${Object.entries(areas).map(([id,name])=>`<p>${id} · ${esc(name)}</p>`).join("")}</details>`;
@@ -3939,14 +4004,16 @@ function mountAstraReview() {
   function show(){
     const method=el.querySelector("#ar-method").value, n=+el.querySelector("#ar-0").value, q=+el.querySelector("#ar-1").value;
     const [[w,l,u,p,g,t],sizes]=astraArchive()[2][method];
-    let any=0,wins=0,count=0,missing=0;
+    let any=0,wins=0,count=0,missing=0,first=0,firstWins=0;
     const weeks=sizes[n-2].map((xs,i)=>{
       const a=xs.slice(0,q),hits=a.filter(x=>x[0]===n).length, unknown=a.filter(x=>x[2]).length;
+      if (i===0) {first=a.length;firstWins=hits;}
       any+=Number(hits>0);wins+=hits;count+=a.length;missing+=unknown;
       return `<p>W${8+i} · ${a.length?hits+"/"+a.length+" complete winners · "+unknown+" incomplete":"No groups"} · ${q-a.length} unfilled</p>`;
     });
-    el.querySelector("#ar-output").innerHTML=`<p><b>${wins}/${count} complete winners</b> · ${missing} incomplete · winning weeks ${any}/9 calendar weeks</p>
-    <small>Fixed first-triple comparison · ${w} correct, ${l} unsuccessful, ${u} missing · ${p} players, ${g} games, ${t} contributing weeks</small>${weeks.join("")}`;
+    el.querySelector("#ar-output").innerHTML=`<p><b>W9–16 · ${count>first ? (wins-firstWins)+"/"+(count-first)+" complete winners" : "No groups"}</b> · ${any-Number(firstWins>0)}/8 weeks with a winner</p>
+    <p>W8 · ${first ? firstWins+"/"+first+" complete winners" : "No groups"}. All nine weeks · ${count ? wins+"/"+count+" complete winners" : "No groups"} · ${missing} incomplete · ${9*q-count} unfilled requests.</p>
+    <small>Separate first-triple comparison (fixed regardless of filters) · ${w} correct, ${l} unsuccessful, ${u} missing · ${p} players, ${g} games, ${t} contributing weeks</small>${weeks.join("")}`;
   }
   el.addEventListener("change",show);show();
 }
@@ -3965,7 +4032,7 @@ function astraHistory(values, season, week, key) {
 function astraPractice(board, games, now, injury, size, count, cap, book, method, side, gameCap=cap) {
   const built = Date.parse(board.generated_at);
   if (!(built<=now && now-built<36*3600000)) return "No groups · missing, future or stale board. A refresh is required.";
-  const study=studyRanks(board,games,now,injury,book);
+  const study=studyRanks(board,games,now,injury,book,true);
   const rows = study.lists[method].filter(r =>
     (side==="mixed" || r.side===side) && Number.isInteger(r.line-.5) && r.n>=3 &&
     board.players.some(p=>p.id===r.player_id && p.game_id===r.game_id && !board.games.find(g=>g.id===p.game_id)?.completed && !p.late && !p.injury && !r.status && !injury(p)?.news?.inactive &&
@@ -3980,7 +4047,8 @@ function astraPractice(board, games, now, injury, size, count, cap, book, method
     <small>Practice v1 · ${study.games} upcoming games · ${study.unverified} unverified · ${study.duplicates} duplicate identities withheld. Research only. No verified price, entry eligibility or payout.</small>`;
   if (!groups.length) return summary+"No compatible group. Check kickoff, duplicate identities, role, injury, prior sample and exposure limits. Held selections are never replaced to fill a request.";
   const peak = m => Math.max(...m.values())+"/"+groups.length;
-  return summary+`<p>Most repeated player ${peak(players)} · Most repeated game ${peak(exposure)}</p>`+
+  const shared=groups.length>1 && [...exposure.values()].includes(groups.length);
+  return summary+`<p>Most repeated player ${peak(players)} · Most repeated game ${peak(exposure)}</p>${shared?"<p role=\"status\">Every group depends on the same game. A shared disruption could affect all groups.</p>":""}`+
     groups.map((g,i)=>`<div class="rl-card"><strong>GROUP ${i+1} · ${esc(LINE_FROM[book])}</strong>`+
       `<details><summary>Group verification</summary><p>Practice v1 · first compatible subset in scaled-gap order · ${size} distinct players and games. Player limit ${cap}, game limit ${gameCap}. Passed current practice checks. Built from ${pool.length} ranked players on ${esc(new Date(built).toUTCString())}. The historical Builder and strict reorders used different selection pools. Cross-group overlap possible. Historical record for this exact membership, prospective confirmation, operator acceptance and payout unavailable. Unqualified.</p></details>`+
       g.map(r=>{
@@ -3992,11 +4060,13 @@ function astraPractice(board, games, now, injury, size, count, cap, book, method
       }).join("")+"</div>").join("");
 }
 
-function studyRanks(board, games, now, injury, onlyBook = null) {
+function studyRanks(board, games, now, injury, onlyBook = null, requireSamples = false, observer = null) {
   const policy = selectedRankingPolicy(board), lists = [[],[],[]], skips = new Set();
   const active = new Set(), unverified = new Set();
   let offers = 0, accepted = 0;
   const built = Date.parse(board.generated_at);
+  if (!(built <= now && now - built < 36*3600000))
+    return {lists, games:0, offers, accepted, unverified:0, duplicates:0, stale:true};
   for (const g of board.games) {
     const live = games[g.id], kickoff = Date.parse(g.kickoff);
     if (g.state !== "pre" || g.completed || kickoff <= now) continue;
@@ -4020,14 +4090,21 @@ function studyRanks(board, games, now, injury, onlyBook = null) {
     const best = [{},{},{}];
     for (const x of p.props || []) {
       if (onlyBook && x.line_from !== onlyBook) continue;
+      // The C10 event adapter receives separately bound 4.5-carry offers only.
+      // Never relax the minimum line for gap-ranked points.
+      if (observer?.carry && p.pos==="RB" && x.key==="rush_att" && x.line===4.5 &&
+          ["dk","sleeper"].includes(x.line_from) && astraEvidenceValid(board,x) &&
+          p.props.filter(q=>q.key==="rush_att").length===1) observer.carry(p,x,status);
       const cat = policy.categories[x.key];
       if (!cat || !["sleeper","dk"].includes(x.line_from) || !Number.isFinite(x.line) || x.line < cat.minimum_line ||
           !Number.isInteger(x.n) || !Number.isInteger(x.over) || x.over < 0 || x.over > x.n) continue;
       offers++;
-      const v = researchLens(board,{id:p.id,game:p.game_id,category:x.key,point:x.adj,
+      if ((requireSamples || x.values !== undefined) && (!astraEvidenceValid(board,x) || !astraSourceCheck(board,p,x))) continue;
+      const v = astraDisplayLens(board,{id:p.id,game:p.game_id,category:x.key,point:x.adj,
         side:x.lean,line:x.line,book:x.line_from});
       if (!v || v.points[2].value !== x.adj || board.categories[x.key]?.lean !== cat.lean) continue;
       accepted++;
+      observer?.(p,x,v,status);
       v.points.forEach(({value},a) => {
         const gap = value - x.line, score = gap / cat.scale, ratio = value / x.line;
         if (ratio < policy.projection_line_ratio[0] || ratio > policy.projection_line_ratio[1] ||
@@ -4047,10 +4124,11 @@ function studyRanks(board, games, now, injury, onlyBook = null) {
 
 // Descriptive only. Compare today's thresholds in common, earlier team games.
 function priorTeamEvidence(board,p) {
-  const prior = (p.log || []).filter(g => Number.isInteger(g.w) &&
+  const prior = (Array.isArray(p.log) ? p.log : []).filter(g => Number.isInteger(g?.w) &&
     g.w > 0 && g.w < board.week);
   const actual = (a, g) => {
-    const rows = (a.values || []).filter(v => v.s === board.season && v.w === g.w);
+    const rows = (Array.isArray(a.values) ? a.values : []).filter(v => v?.s === board.season && v.w === g.w);
+    if (rows[0]?.dnp || (["pass_att","pass_cmp","pass_td","pass_int","rush_att","rec"].includes(a.key) && rows[0]?.v < 0)) return null;
     if (rows.length !== 1 || rows[0].opp !== g.opp || !Number.isInteger(rows[0].v)) return null;
     const keys = a.key === "rush_rec_yd" ? ["rush_yd","rec_yd"] : [a.key];
     if (!keys.every(k => Number.isInteger(g.st[k]))) return null;
@@ -4159,10 +4237,14 @@ function linkedEvidence(board, p, x, side, strength) {
   const props = p.props || [];
   const pairs = [];
   const {games,actual,hit} = priorTeamEvidence(board,p);
+  const usable = prop => prop && Array.isArray(prop.values) &&
+    ((prop.n === undefined && prop.over === undefined) || astraEvidenceValid(board,prop));
+  if (!usable(x)) return pairs;
   for (const a of props) {
+    if (!usable(a)) continue;
     if (a.key === x.key || a.line_from !== x.line_from || !["dk","sleeper"].includes(a.line_from) ||
         !Number.isFinite(a.line) || a.line % 1 !== .5 || x.line % 1 !== .5) continue;
-    const view = researchLens(board,{id:p.id,game:p.game_id,category:a.key,point:a.adj,
+    const view = astraDisplayLens(board,{id:p.id,game:p.game_id,category:a.key,point:a.adj,
       side:a.lean,line:a.line,book:a.line_from});
     const other = view?.points[strength]?.lean.toLowerCase();
     if (!["under","over"].includes(other)) continue;
@@ -4182,7 +4264,7 @@ function rankEvidence(board, r, strength, opened) {
   const p = board.players.find(p => p.id === r.player_id && p.game_id === r.game_id);
   const x = p?.props.find(a => a.key === r.key);
   if (!x) return "";
-  const v = researchLens(board,{id:p.id,game:p.game_id,category:x.key,point:x.adj,
+  const v = astraDisplayLens(board,{id:p.id,game:p.game_id,category:x.key,point:x.adj,
     side:x.lean,line:x.line,book:x.line_from});
   if (!v || v.points[strength].value !== r.point) return "";
   const pairs = linkedEvidence(board,p,x,r.side,strength);
@@ -4228,12 +4310,122 @@ function reviewDepth(rows, cap, only) {
   return {shown:only ? stable : original, count:stable.length};
 }
 
+function astraRegistry() {
+  return {classic:"Classic V3",raw:"Raw Provider",half:"Half Adjustment",under:"Astra Under Research",
+    workload:"Astra Workload",consensus:"Astra Consensus",qualified:"Astra Qualified"};
+}
+function astraTerm(r) {
+  return JSON.stringify([r.player_id,r.game_id,r.key,r.book,r.line]);
+}
+function astraMethods(board,games,now,injury,options={}) {
+  const {sealed=null,book=null,side="mixed",builder=false,size=2,count=1,cap=5,gameCap=5,workload=null,termKeys={}}=options;
+  const policy=selectedRankingPolicy(board), result={}, terms=[], originals=new Map();
+  const all=Object.keys(astraRegistry());
+  for(const id of all) result[id]={version:id==="classic"?"classic-v3":id+"-v1",state:"unavailable",reason:"No verified source",pool:[],groups:[],players:new Map(),games:new Map()};
+  const hold=(id,state,reason)=>Object.assign(result[id],{state,reason});
+  hold("qualified","disabled","No authorized allowlist. Independent, price, probability, timing and settlement gates pending.");
+  hold("workload","unavailable","Verified same-board Lab feature release required");
+  const reject=(state,why)=>{
+    for(const id of all) if(id!=="qualified")hold(id,state,why);
+    return result;
+  };
+  if(!Number.isFinite(now)||!Number.isFinite(Date.parse(board.generated_at)))return reject("unavailable","Unknown board clock");
+  if(!["over","under","mixed"].includes(side)||(book!==null&&!["dk","sleeper"].includes(book))||
+    builder&&(!book||![size,count,cap,gameCap].every(Number.isInteger)||size<2||size>6||[count,cap,gameCap].some(n=>n<1||n>5)))
+    return reject("failed","Invalid request");
+  const observe=(p,x,v,status)=>{
+    terms.push({player_id:p.id,game_id:p.game_id,key:x.key,name:p.name,team:p.team,
+      book:x.line_from,line:x.line,source:v.source,peers:v.peers,n:v.n,status:status.status,
+      held:!!(p.late||p.injury||status.status),original:x.adj,raw:v.source==="Provider"?v.points[0].value:null,
+      half:v.points[1].value,kickoff:games[p.game_id].kickoff});
+  };
+  const events=[];
+  if(workload)observe.carry=(p,x,status)=>{
+    const r={player_id:p.id,game_id:p.game_id,key:x.key,name:p.name,team:p.team,book:x.line_from,line:x.line,
+      source:"Lab C10",n:x.n,status:status.status,held:!!(p.late||p.injury||status.status),
+      original:null,raw:null,kickoff:games[p.game_id].kickoff};
+    const key=termKeys[astraTerm(r)], w=workload[key],q=w?.probability;
+    if(!key||!w||w.version!=="forecast-cp42-1"||w.point!==null||!["4.5",4.5].includes(w.line)||
+      w.book!==r.book||Date.parse(w.cutoff)!==now||!Number.isFinite(q)||q<0||q>1||q===.5||
+      w.side!==(q>.5?"over":"under")||w.uncertainty==null)return;
+    events.push({...r,point:null,side:w.side,score:q-.5,probability:q,algorithm:w.version,uncertainty:w.uncertainty});
+  };
+  const study=studyRanks(board,games,now,injury,null,true,observe);
+  if(study.stale)return reject("stale","Future or stale board");
+  if(board.execution_model?.model!=="sleeper-matchup-classic-verified-history-v3"||board.execution_model.matchup_strength!==1)
+    return reject("unsupported","Classic V3 required");
+  const sealedOK=Array.isArray(sealed)&&sealed.every(r=>r&&["under","over"].includes(r.side)&&Number.isInteger(r.rank)&&r.rank>0&&r.rank<=12&&
+    Number.isFinite(r.line)&&Number.isFinite(r.point)&&r.player_id&&r.game_id&&r.key&&["dk","sleeper"].includes(r.book))&&
+    new Set(sealed.map(r=>r.side+r.rank)).size===sealed.length&&new Set(sealed.map(astraTerm)).size===sealed.length;
+  if(sealedOK)for(const r of sealed)originals.set(astraTerm(r),r);
+  const lanes={classic:[],raw:[],half:[],consensus:[],under:[],workload:events};
+  const asPoint=(r,point)=>{
+    const cat=policy.categories[r.key],gap=point-r.line,score=gap/cat.scale;
+    if(!Number.isFinite(point)||Math.abs(gap)<=cat.lean||Math.abs(score)<policy.minimum_score||
+      point/r.line<policy.projection_line_ratio[0]||point/r.line>policy.projection_line_ratio[1])return null;
+    return {...r,point,score,side:score>0?"over":"under"};
+  };
+  let conflict=0;
+  for(const r of terms){
+    const k=astraTerm(r), old=originals.get(k);
+    if(old)r.originalRank=old.rank;
+    const raw=asPoint(r,r.raw), half=asPoint(r,r.half), full=asPoint(r,r.original);
+    if(raw)lanes.raw.push(raw);
+    if(half)lanes.half.push(half);
+    if(full)lanes.classic.push(full);
+    if(full&&half&&raw&&full.side===half.side&&full.side===raw.side)
+      lanes.consensus.push({...full,score:Math.sign(full.score)*Math.min(...[full,half,raw].map(x=>Math.abs(x.score)))});
+    if(old?.side==="under"&&["rec","pass_att"].includes(r.key)){
+      if(old.point===r.original&&full?.side==="under")
+        lanes.under.push({...full,rawAgreement:raw?.side==="under"});
+      else conflict++;
+    }
+  }
+  for(const id of Object.keys(lanes)){
+    if(id==="workload"&&!lanes.workload.length)continue;
+    if(id==="under"){
+      if(side==="over"){hold(id,"unsupported","Under-only filter");continue}
+      if(!sealedOK){hold(id,sealed===null?"unavailable":"conflicting","Original sealed Classic Top 12 required");continue}
+    }
+    const seen=new Set(), unique=new Set();
+    const byRank=(a,b)=>id==="under"?a.originalRank-b.originalRank:compareSelectedRankingItems(a,b);
+    let pool=lanes[id].filter(r=>(!book||r.book===book)&&(side==="mixed"||side===r.side))
+      .sort(byRank).filter(r=>{
+        const key=JSON.stringify([r.side,r.player_id]);
+        if(seen.has(key))return false;
+        seen.add(key);return true;
+      });
+    if(id==="classic"&&!builder&&sealedOK)pool=pool.filter(r=>{
+      const old=originals.get(astraTerm(r));
+      if(!old)return false;
+      if(old.point!==r.point||old.side!==r.side){conflict++;return false}
+      return true;
+    }).sort((a,b)=>side==="mixed"?byRank(a,b):a.originalRank-b.originalRank);
+    if(builder)pool=pool.filter(r=>{
+      if(r.held||!Number.isInteger(r.line-.5)||r.n<3||unique.has(r.player_id))return false;
+      unique.add(r.player_id);return true;
+    }).slice(0,12);
+    pool=pool.map((r,i)=>({...r,methodRank:id==="under"||id==="classic"&&!builder&&side!=="mixed"&&sealedOK?r.originalRank:i+1}));
+    const partial=(id==="under"||id==="classic"&&!builder)&&conflict>0;
+    const state=partial?(pool.length?"partial":"conflicting"):pool.length?"evaluated-with-output":"evaluated-empty";
+    const reason=partial?"Original selection differs from verified Classic":id==="classic"?builder?"Practice full gap · additional filters":sealedOK?"Original Classic ranks · upcoming only":"Reconstructed full gap · original ranks unavailable":
+      id==="raw"?"Provider only · history fallback excluded":id==="under"?"Original Top 12 Unders · receptions and pass attempts":
+      id==="consensus"?"Three eligible same-side points · weakest standardized gap · Classic point shown":id==="workload"?"RB 4.5 carries · P(5+ | recorded appearance) · no yardage forecast":"Half defensive adjustment";
+    Object.assign(result[id],{pool,state,reason},builder?astraGroups(pool,size,count,cap,gameCap):{});
+  }
+  return result;
+}
+
 function mountStudyRanks(panel) {
   const board = S.data, field = id => panel.querySelector("#rr-" + id);
   function draw() {
     if (!panel.open) return;
     const opened = new Set([...panel.querySelectorAll(".rr-proof[open]")].map(el => el.dataset.offer));
-    const result = studyRanks(board,S.games,Date.now(),injOf);
+    const result = studyRanks(board,S.games,Date.now(),injOf,null,true);
+    if (result.stale) {
+      field("out").textContent = "Research rankings withheld. The saved board is stale or its timestamp is invalid. Refresh to check for a current board.";
+      return;
+    }
     const side = field("side").value, cap = Number(field("size").value);
     const lists = result.lists.map(rows => rows.filter(r => r.side === side).slice(0,cap));
     const rows = lists[Number(field("method").value)];
@@ -4263,6 +4455,267 @@ function mountStudyRanks(panel) {
   return draw;
 }
 
+let astraExpiryTimer;
+function refreshAstraExpiry() {
+  if (!S.gameView && S.tab === "research") $("#research-builder")?.refreshSavedLines?.();
+}
+globalThis.addEventListener?.("pageshow", refreshAstraExpiry);
+function armAstraExpiry(panel,board) {
+  clearTimeout(astraExpiryTimer);
+  const now=Date.now(), deadline=Date.parse(board.generated_at)+36*3600000;
+  if (!(deadline>now && deadline-now<=36*3600000)) return;
+  const next=Math.min(deadline,...board.games.map(g=>Date.parse(g.kickoff)).filter(t=>t>now));
+  astraExpiryTimer=setTimeout(()=>{
+    if (panel.isConnected && board===S.data) refreshAstraExpiry();
+  },next-now);
+}
+
+function astraForwardSummary(weeks,opt){
+  const rows=[],groups=[],coverage=[],stats={hit:0,miss:0,pending:0,push:0,void:0,dnp:0,unknown:0};
+  let eligible=0,short=0,gained=0,spoiled=0,shared=0,added=0,removed=0,err=0,n=0;
+  for(const w of weeks){
+    if(w.season!==opt.season||w.week<opt.start||w.week>opt.end)continue;
+    if(w.state!=="research"){coverage.push([w.week,w.state]);continue}
+    const grade=opt.original?w.versions[0]:w.versions.at(-1);
+    const at=id=>w.lists.find(x=>x.id===id&&x.side===opt.side);
+    const list=at(opt.method),classic=at("classic");
+    if(!list||!classic)throw Error("incomplete method matrix");
+    coverage.push([w.week,list.version,list.state,list.reason,w.cutoff,grade?.graded||"pending",w.versions.length]);
+    function subset(x){
+      return x.rows.slice(opt.lo-1,opt.k).filter(r=>{
+        const a=JSON.parse(r.id);return (!opt.stat||opt.stat===a[2])&&(!opt.book||a[3]===opt.book);
+      });
+    }
+    const key=r=>JSON.stringify(JSON.parse(r.id).slice(0,-1)),ref=new Map(subset(classic).map(r=>[key(r),r]));
+    const comparable=[list,classic].every(x=>["evaluated-with-output","evaluated-empty","partial"].includes(x.state));
+    eligible+=list.eligible;
+    if(["evaluated-with-output","evaluated-empty","partial"].includes(list.state))short+=Math.max(0,opt.k-list.rows.length);
+    for(const r of subset(list)){
+      const [game,id,cat,book,line,side]=JSON.parse(r.id);
+      const actor=w.players.find(p=>p.id===id&&p.game_id===game);
+      const [v,s]=grade?grade.values[r.id]:[null,"pending"];
+      if(!Object.hasOwn(stats,s))throw Error("unknown status");
+      stats[s]++;
+      const other=ref.get(key(r)),prior=other&&grade?.values[other.id]?.[1];
+      if(comparable){
+        if(other){shared++;ref.delete(key(r))}else added++;
+        gained+=+(prior==="miss"&&s==="hit");spoiled+=+(prior==="hit"&&s==="miss");
+      }
+      if(Number.isFinite(r.point)&&Number.isFinite(v)){err+=Math.abs(r.point-v);n++}
+      rows.push([w.week,r.rank,id,actor.team,actor.opp,cat,book,line,side,r.point??"—",v??"—",s,comparable?(other?prior||"pending":"added"):"unavailable"]);
+    }
+    if(comparable)removed+=ref.size;
+    for(const [i,q]of w.requests.entries())if(q.id===opt.method&&q.side===opt.side&&q.size===opt.size&&(!opt.book||q.book===opt.book)){
+      groups.push([w.week,q.book,q.state,q.unfilled?"unfilled":grade?grade.groups[i][0]:"pending",q.ordered.flat().join(" / ")]);
+    }
+  }
+  return {rows,coverage,groups,stats,eligible,short,gained,spoiled,shared,added,removed,mae:n?err/n:null,n};
+}
+async function astraForwardMount(){
+ const el=document.getElementById("a14-forward");
+ if(!el)return;
+ try{
+  const res=await fetch("data/astra-weekly-v1/index.json",{cache:"no-store"});
+  if(!res.ok)throw Error("missing");
+  const d=await res.json(),w=d.weeks;
+  if(d.schema!=="astra-score-1"||!w.length||w.some(x=>x.season<=2026)||new Set(w.map(x=>x.season+"-"+x.week)).size!==w.length)throw Error("scope");
+  const options=(key,items)=>'<label>'+key+' <select data-filter="'+key+'">'+items.map(x=>'<option>'+esc(x)+'</option>').join("")+'</select></label>';
+  const markets=new Set(w.flatMap(x=>x.lists?.flatMap(l=>l.rows.map(r=>r.id).map(r=>JSON.parse(r)[2]))||[]));
+  const weeks=Array.from({length:18},(_,i)=>i+1);
+  el.innerHTML='<summary>Weekly research issues · full game</summary><p>Statistical results only. Witness and settlement unverified. Mixed permits either side. Market and rank filters apply to singles after ranking. Groups keep original settings.</p>'+
+    options("season",[...new Set(w.map(x=>x.season))].sort().reverse())+
+    options("start",weeks)+options("end",weeks.slice().reverse())+
+    options("method",Object.keys(astraRegistry()))+options("side",["mixed","under","over"])+
+    options("book",["all","dk","sleeper"])+options("stat",["all",...markets])+
+    options("lo",weeks.slice(0,12))+options("k",[12,10,6,5,3,2,1])+
+    options("size",[2,3,4,5,6])+options("edition",["latest","first"])+'<div aria-live="polite"></div>';
+  function draw(){
+   const out=el.querySelector("div");
+   try{
+    const o=Object.fromEntries(Array.from(el.querySelectorAll("select"),s=>[s.dataset.filter,s.value==="all"?null:s.value]));
+    for(const k of ["start","end","season","lo","k","size"])o[k]=Number(o[k]);
+    if(o.start>o.end||o.lo>o.k){out.textContent="Choose an ascending range.";return}
+    const a=astraForwardSummary(w,{...o,original:o.edition==="first"}),s=a.stats,n=s.hit+s.miss;
+    const list=(title,items)=>'<details><summary>'+title+'</summary>'+items.map(row=>'<p>'+row.map(esc).join(" · ")+'</p>').join("")+'</details>';
+    out.innerHTML='<p>'+Object.entries(s).map(([k,v])=>k+' '+v).join(" · ")+'</p><p>Accuracy '+(n?(100*s.hit/n).toFixed(1)+'%':'undefined')+
+      ' · MAE '+(o.stat&&a.n?a.mae.toFixed(2)+' ('+a.n+')':'select a single supported market')+
+      '</p><p>Before post-filters · eligible '+a.eligible+' · short slots '+a.short+'</p><p>Compared with available Classic lists · shared '+a.shared+' · added '+a.added+' · removed '+a.removed+' · corrected '+a.gained+' · spoiled '+a.spoiled+'</p>'+
+      list("Issues, cutoffs and grade editions",a.coverage)+list("Week · rank · player ID · team · opponent · stat · book · line · side · point · actual · grade · Classic",a.rows)+
+      list("Weekly groups · research only",a.groups);
+   }catch{out.textContent="Inconsistent weekly data. Results withheld."}
+  }
+  el.addEventListener("change",draw);draw();
+ }catch{el.textContent="Forward comparisons unavailable. No verified weekly feed loaded."}
+}
+
+function astraScoreboard() {
+  const select=(id,label,values)=>`<label>${label}<select id="a14-${id}" style="max-width:100%">${values.map(x=>`<option>${x}</option>`).join("")}</select></label>`;
+  return `<details id="a14-history" style="overflow-wrap:anywhere"><summary>Historical replay · Top Picks & groups</summary>
+    <p>2026, weeks 4–16 · Website simulations only. Original Classic lists include earlier models through Week 12. Weeks 6–12 use a historical compatibility calculation. Week 4 has two partial snapshots but no complete pregame origin. Week 5 was old, 13–15 were late and 16 was stale. Missing weeks cannot count as successful weeks.</p>
+    <div class="rr-fields">${select("side","Side",["Combined","Overs","Unders"])}${select("k","Top Picks",[1,2,3,5,6,10,12])}
+    ${select("size","Group legs",[2,3,4,5,6])}${select("book","Groups only",["DraftKings","Sleeper"])}
+    ${select("from","First week",Array.from({length:13},(_,i)=>i+4))}${select("to","Last week",Array.from({length:13},(_,i)=>16-i))}</div>
+    <p>Combined takes K total. Original side ranks interleave by rank then stable identifier. Under Research Combined repeats its Under list. Singles use the saved board across books. Groups request one per week, player and game limits five, distinct players and games per group. No simultaneous book availability or settlement assumed.</p>
+    <div id="a14-issued"></div>
+    <div id="a14-scores" aria-live="polite"></div>
+    <small>Hit rate uses wins and losses only. All 105 primary rules and 42 supplementary rules are exposed historical comparisons. Small, overlapping samples cannot verify future accuracy. Individual replay bindings are withheld for private audit.</small>
+  </details>`;
+}
+function astraMountScores() {
+  const [states,grades,data]=[["disabled","evaluated-empty","evaluated-with-output","missing-origin","stale","unavailable","unsupported"],["all-correct","incomplete","incomplete-loss","miss","unfilled"],{"classic":[[[[[3,0,0,0,0,0,0],[2,1,1,0,0,0,1],[2,1,1,0,0,0,0],[2,1,0,1,0,0,1],[2,1,0,1,0,0,0],[2,1,1,0,0,0,1],[2,1,1,0,0,0,0],[2,1,1,0,0,0,0],[2,1,1,0,0,0,0],[2,1,0,1,0,0,0],[2,1,1,0,0,0,0],[2,1,0,1,0,0,1],[2,1,0,1,0,0,1]],[[3,0,0,0,0,0,0],[2,2,1,1,0,0,1],[2,2,1,1,0,0,1],[2,2,1,1,0,0,1],[2,2,0,2,0,0,1],[2,2,2,0,0,0,1],[2,2,1,1,0,0,1],[2,2,1,1,0,0,1],[2,2,2,0,0,0,1],[2,2,1,1,0,0,1],[2,2,1,1,0,0,1],[2,2,1,1,0,0,1],[2,2,1,1,0,0,1]],[[3,0,0,0,0,0,0],[2,3,1,2,0,0,2],[2,3,1,2,0,0,2],[2,3,2,1,0,0,2],[2,3,0,3,0,0,2],[2,3,3,0,0,0,1],[2,3,2,1,0,0,1],[2,3,2,1,0,0,2],[2,3,2,1,0,0,2],[2,3,1,2,0,0,2],[2,3,1,2,0,0,1],[2,3,1,2,0,0,2],[2,3,2,1,0,0,2]],[[3,0,0,0,0,0,0],[2,5,3,2,0,0,3],[2,5,3,2,0,0,3],[2,5,2,3,0,0,2],[2,5,2,3,0,0,3],[2,5,4,1,0,0,2],[2,5,2,3,0,0,2],[2,5,3,2,0,0,3],[2,5,4,1,0,0,3],[2,5,2,3,0,0,3],[2,5,3,2,0,0,3],[2,5,3,2,0,0,3],[2,5,4,1,0,0,3]],[[3,0,0,0,0,0,0],[2,6,3,3,0,0,3],[2,6,3,3,0,0,3],[2,6,3,3,0,0,3],[2,6,3,3,0,0,3],[2,6,4,2,0,0,3],[2,6,3,3,0,0,3],[2,6,4,2,0,0,3],[2,6,5,1,0,0,3],[2,6,2,4,0,0,3],[2,6,4,2,0,0,3],[2,6,3,3,0,0,3],[2,6,5,1,0,0,3]],[[3,0,0,0,0,0,0],[2,10,5,5,0,0,5],[2,10,4,6,0,0,5],[2,10,5,4,0,1,5],[2,10,4,6,0,0,5],[2,10,5,4,0,1,5],[2,10,5,5,0,0,5],[2,10,6,4,0,0,5],[2,10,8,2,0,0,5],[2,10,5,5,0,0,5],[2,10,7,3,0,0,5],[2,10,6,4,0,0,5],[2,10,7,3,0,0,5]],[[3,0,0,0,0,0,0],[2,12,6,6,0,0,6],[2,12,6,6,0,0,6],[2,12,6,5,0,1,6],[2,12,5,7,0,0,6],[2,12,7,4,0,1,6],[2,12,6,6,0,0,6],[2,12,8,4,0,0,6],[2,12,9,3,0,0,6],[2,12,5,7,0,0,6],[2,12,7,5,0,0,6],[2,12,8,4,0,0,6],[2,12,8,4,0,0,6]]],[[[3,0,0,0,0,0,0],[2,1,1,0,0,0,1],[2,1,0,1,0,0,1],[2,1,0,1,0,0,1],[2,1,0,1,0,0,1],[2,1,1,0,0,0,1],[2,1,0,1,0,0,1],[2,1,0,1,0,0,1],[2,1,1,0,0,0,1],[2,1,1,0,0,0,1],[2,1,0,1,0,0,1],[2,1,0,1,0,0,1],[2,1,0,1,0,0,1]],[[3,0,0,0,0,0,0],[2,2,1,1,0,0,2],[2,2,0,2,0,0,2],[2,2,1,1,0,0,2],[2,2,0,2,0,0,2],[2,2,1,1,0,0,2],[2,2,0,2,0,0,2],[2,2,1,1,0,0,2],[2,2,1,1,0,0,2],[2,2,1,1,0,0,2],[2,2,1,1,0,0,2],[2,2,0,2,0,0,2],[2,2,1,1,0,0,2]],[[3,0,0,0,0,0,0],[2,3,2,1,0,0,3],[2,3,1,2,0,0,3],[2,3,2,1,0,0,3],[2,3,1,2,0,0,3],[2,3,1,2,0,0,3],[2,3,1,2,0,0,3],[2,3,2,1,0,0,3],[2,3,2,1,0,0,3],[2,3,1,2,0,0,3],[2,3,2,1,0,0,3],[2,3,1,2,0,0,3],[2,3,2,1,0,0,3]],[[3,0,0,0,0,0,0],[2,5,3,2,0,0,5],[2,5,1,4,0,0,5],[2,5,4,1,0,0,5],[2,5,1,4,0,0,5],[2,5,1,3,0,1,5],[2,5,2,3,0,0,5],[2,5,3,2,0,0,5],[2,5,3,2,0,0,5],[2,5,2,3,0,0,5],[2,5,4,1,0,0,5],[2,5,3,2,0,0,5],[2,5,2,3,0,0,5]],[[3,0,0,0,0,0,0],[2,6,3,3,0,0,6],[2,6,2,4,0,0,6],[2,6,4,2,0,0,6],[2,6,1,5,0,0,6],[2,6,2,3,0,1,6],[2,6,2,4,0,0,6],[2,6,4,2,0,0,6],[2,6,3,3,0,0,6],[2,6,2,4,0,0,6],[2,6,4,2,0,0,6],[2,6,4,2,0,0,6],[2,6,2,4,0,0,6]],[[3,0,0,0,0,0,0],[2,10,7,3,0,0,10],[2,10,3,7,0,0,10],[2,10,7,3,0,0,10],[2,10,3,7,0,0,10],[2,10,4,5,0,1,10],[2,10,5,5,0,0,10],[2,10,5,5,0,0,10],[2,10,4,5,0,1,10],[2,10,3,6,0,1,10],[2,10,6,4,0,0,10],[2,10,6,4,0,0,10],[2,10,4,6,0,0,10]],[[3,0,0,0,0,0,0],[2,12,9,3,0,0,12],[2,12,4,8,0,0,12],[2,12,7,5,0,0,12],[2,12,4,8,0,0,12],[2,12,5,6,0,1,12],[2,12,7,5,0,0,12],[2,12,6,6,0,0,12],[2,12,5,5,0,2,12],[2,12,4,7,0,1,12],[2,12,7,5,0,0,12],[2,12,7,5,0,0,12],[2,12,4,8,0,0,12]]],[[[3,0,0,0,0,0,0],[2,1,0,1,0,0,0],[2,1,1,0,0,0,0],[2,1,1,0,0,0,0],[2,1,0,1,0,0,0],[2,1,1,0,0,0,0],[2,1,1,0,0,0,0],[2,1,1,0,0,0,0],[2,1,1,0,0,0,0],[2,1,0,1,0,0,0],[2,1,1,0,0,0,0],[2,1,1,0,0,0,0],[2,1,1,0,0,0,0]],[[3,0,0,0,0,0,0],[2,2,1,1,0,0,0],[2,2,2,0,0,0,0],[2,2,1,1,0,0,0],[2,2,1,1,0,0,0],[2,2,2,0,0,0,0],[2,2,2,0,0,0,0],[2,2,1,1,0,0,0],[2,2,2,0,0,0,0],[2,2,1,1,0,0,0],[2,2,1,1,0,0,0],[2,2,2,0,0,0,0],[2,2,2,0,0,0,0]],[[3,0,0,0,0,0,0],[2,3,1,2,0,0,0],[2,3,2,1,0,0,0],[2,3,1,2,0,0,0],[2,3,2,1,0,0,0],[2,3,3,0,0,0,0],[2,3,2,1,0,0,0],[2,3,2,1,0,0,0],[2,3,3,0,0,0,0],[2,3,1,2,0,0,0],[2,3,2,1,0,0,0],[2,3,2,1,0,0,0],[2,3,3,0,0,0,0]],[[3,0,0,0,0,0,0],[2,5,2,3,0,0,0],[2,5,3,2,0,0,0],[2,5,1,3,0,1,0],[2,5,3,2,0,0,0],[2,5,4,1,0,0,0],[2,5,3,2,0,0,0],[2,5,3,2,0,0,0],[2,5,5,0,0,0,0],[2,5,3,2,0,0,0],[2,5,3,2,0,0,0],[2,5,3,2,0,0,0],[2,5,5,0,0,0,0]],[[3,0,0,0,0,0,0],[2,6,3,3,0,0,0],[2,6,4,2,0,0,0],[2,6,2,3,0,1,0],[2,6,4,2,0,0,0],[2,6,5,1,0,0,0],[2,6,4,2,0,0,0],[2,6,4,2,0,0,0],[2,6,6,0,0,0,0],[2,6,3,3,0,0,0],[2,6,3,3,0,0,0],[2,6,4,2,0,0,0],[2,6,6,0,0,0,0]],[[3,0,0,0,0,0,0],[2,10,5,5,0,0,0],[2,10,7,3,0,0,0],[2,10,5,4,0,1,0],[2,10,5,5,0,0,0],[2,10,9,1,0,0,0],[2,10,6,3,0,1,0],[2,10,7,3,0,0,0],[2,10,9,0,0,1,0],[2,10,7,3,0,0,0],[2,10,5,5,0,0,0],[2,10,6,4,0,0,0],[2,10,10,0,0,0,0]],[[3,0,0,0,0,0,0],[2,12,5,7,0,0,0],[2,12,8,4,0,0,0],[2,12,6,5,0,1,0],[2,12,6,6,0,0,0],[2,12,11,1,0,0,0],[2,12,7,4,0,1,0],[2,12,8,4,0,0,0],[2,12,11,0,0,1,0],[2,12,8,4,0,0,0],[2,12,7,5,0,0,0],[2,12,7,5,0,0,0],[2,12,11,1,0,0,0]]]],[[[[[3,4,0],[4,4,0],[2,3,0],[2,0,2],[2,3,0],[2,3,1],[2,3,0],[2,3,1],[2,3,1],[2,3,1],[2,3,1],[2,3,1],[2,3,1]],[[3,4,0],[4,4,0],[2,3,1],[2,0,3],[2,3,1],[2,3,2],[2,3,1],[2,3,2],[2,3,2],[2,3,1],[2,3,2],[2,3,2],[2,3,2]],[[3,4,0],[4,4,0],[2,3,2],[2,0,4],[2,3,1],[2,2,2],[2,3,1],[2,3,2],[2,3,3],[2,3,1],[2,3,3],[2,3,2],[2,3,3]],[[3,4,0],[4,4,0],[2,3,2],[2,0,5],[2,3,1],[2,2,3],[2,3,1],[2,3,3],[2,3,3],[2,3,2],[2,3,4],[2,3,3],[2,3,4]],[[3,4,0],[4,4,0],[2,3,2],[2,3,5],[2,3,1],[2,2,3],[2,3,2],[2,3,3],[2,3,4],[2,3,2],[2,3,4],[2,3,4],[2,3,4]]],[[[3,4,0],[4,4,0],[2,3,0],[2,3,1],[2,3,1],[2,3,1],[2,3,1],[1,4,0],[2,3,1],[1,4,0],[1,4,0],[2,0,2],[1,4,0]],[[3,4,0],[4,4,0],[2,2,0],[1,4,0],[2,3,1],[2,3,1],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[2,3,2],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]]]],[[[[3,4,0],[4,4,0],[2,3,0],[2,0,2],[2,3,0],[2,2,0],[2,3,0],[2,3,1],[2,3,1],[2,3,1],[2,3,1],[2,3,1],[2,3,1]],[[3,4,0],[4,4,0],[2,3,1],[2,0,3],[2,3,1],[2,2,0],[2,3,0],[2,3,2],[2,3,2],[2,3,1],[2,3,2],[2,3,2],[2,3,2]],[[3,4,0],[4,4,0],[2,3,1],[2,0,4],[2,3,1],[2,2,1],[2,3,0],[2,3,2],[2,3,2],[2,3,2],[2,3,3],[2,3,2],[2,3,2]],[[3,4,0],[4,4,0],[2,3,2],[2,0,5],[2,3,1],[2,2,1],[2,3,1],[2,3,3],[2,3,2],[2,3,2],[2,3,3],[2,3,3],[2,3,3]],[[3,4,0],[4,4,0],[2,3,2],[2,3,5],[2,3,2],[2,2,1],[2,3,2],[2,3,3],[2,3,3],[2,3,2],[2,3,4],[2,3,4],[2,3,4]]],[[[3,4,0],[4,4,0],[1,4,0],[2,3,1],[2,3,1],[2,3,1],[2,3,1],[1,4,0],[2,3,1],[1,4,0],[1,4,0],[2,0,2],[1,4,0]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[2,3,1],[2,3,1],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[2,3,2],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]]]],[[[[3,4,0],[4,4,0],[2,0,2],[2,3,1],[2,3,1],[2,0,2],[2,3,1],[2,3,1],[2,0,2],[2,3,1],[2,3,1],[2,0,2],[2,0,2]],[[3,4,0],[4,4,0],[2,3,2],[2,3,1],[2,3,2],[2,3,2],[2,3,1],[2,3,2],[2,0,3],[2,3,1],[2,3,2],[2,3,2],[2,0,3]],[[3,4,0],[4,4,0],[2,3,3],[2,3,1],[2,3,3],[2,3,3],[2,3,2],[2,3,2],[2,0,4],[2,3,2],[2,3,3],[2,3,3],[2,0,4]],[[3,4,0],[4,4,0],[2,3,3],[2,2,1],[2,3,3],[2,3,4],[2,3,3],[2,3,3],[2,0,5],[2,3,2],[2,3,3],[2,3,4],[2,0,5]],[[3,4,0],[4,4,0],[2,3,4],[2,2,2],[2,3,4],[2,3,5],[2,3,3],[2,3,4],[2,0,6],[2,3,3],[2,3,3],[2,3,5],[2,0,6]]],[[[3,4,0],[4,4,0],[2,3,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]],[[3,4,0],[4,4,0],[2,2,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]]]]]],"raw":[[[[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,1,0,1,0,0,1],[2,1,1,0,0,0,1],[2,1,0,1,0,0,1],[2,1,0,1,0,0,1],[2,1,1,0,0,0,0],[2,1,1,0,0,0,0],[2,1,1,0,0,0,1],[2,1,0,1,0,0,1],[2,1,1,0,0,0,1],[2,1,1,0,0,0,1],[2,1,1,0,0,0,1]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,2,0,2,0,0,2],[2,2,2,0,0,0,2],[2,2,1,1,0,0,2],[2,2,1,1,0,0,2],[2,2,2,0,0,0,1],[2,2,1,1,0,0,1],[2,2,2,0,0,0,1],[2,2,0,1,0,1,2],[2,2,1,1,0,0,2],[2,2,2,0,0,0,2],[2,2,2,0,0,0,1]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,3,0,3,0,0,3],[2,3,2,1,0,0,2],[2,3,1,2,0,0,3],[2,3,1,2,0,0,3],[2,3,2,1,0,0,2],[2,3,1,2,0,0,1],[2,3,3,0,0,0,2],[2,3,1,1,0,1,3],[2,3,1,2,0,0,2],[2,3,2,1,0,0,3],[2,3,2,1,0,0,2]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,5,1,4,0,0,4],[2,5,3,1,0,1,3],[2,5,1,3,0,1,4],[2,5,1,4,0,0,5],[2,5,4,1,0,0,4],[2,5,3,2,0,0,2],[2,5,4,1,0,0,4],[2,5,2,2,0,1,4],[2,5,2,3,0,0,4],[2,5,3,2,0,0,4],[2,5,3,2,0,0,4]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,6,2,4,0,0,4],[2,6,4,1,0,1,4],[2,6,1,3,0,2,5],[2,6,2,4,0,0,6],[2,6,5,1,0,0,5],[2,6,3,3,0,0,3],[2,6,4,2,0,0,5],[2,6,3,2,0,1,5],[2,6,2,4,0,0,5],[2,6,4,2,0,0,4],[2,6,3,3,0,0,5]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,10,3,6,0,1,8],[2,10,8,1,0,1,7],[2,10,3,5,0,2,7],[2,10,5,5,0,0,8],[2,10,8,2,0,0,9],[2,10,4,6,0,0,7],[2,10,7,2,0,1,8],[2,10,5,4,0,1,6],[2,10,4,6,0,0,9],[2,10,8,2,0,0,7],[2,10,7,3,0,0,7]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,12,3,8,0,1,8],[2,12,10,1,0,1,8],[2,12,5,5,0,2,9],[2,12,7,5,0,0,10],[2,12,9,3,0,0,11],[2,12,4,8,0,0,9],[2,12,9,2,0,1,9],[2,12,6,5,0,1,8],[2,12,4,8,0,0,11],[2,12,9,3,0,0,9],[2,12,9,3,0,0,9]]],[[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,1,0,1,0,0,1],[2,1,1,0,0,0,1],[2,1,0,1,0,0,1],[2,1,0,1,0,0,1],[2,1,1,0,0,0,1],[2,1,0,1,0,0,1],[2,1,1,0,0,0,1],[2,1,0,1,0,0,1],[2,1,1,0,0,0,1],[2,1,1,0,0,0,1],[2,1,1,0,0,0,1]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,2,0,2,0,0,2],[2,2,2,0,0,0,2],[2,2,1,1,0,0,2],[2,2,1,1,0,0,2],[2,2,1,1,0,0,2],[2,2,1,1,0,0,2],[2,2,2,0,0,0,2],[2,2,0,1,0,1,2],[2,2,1,1,0,0,2],[2,2,2,0,0,0,2],[2,2,1,1,0,0,2]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,3,0,3,0,0,3],[2,3,3,0,0,0,3],[2,3,1,2,0,0,3],[2,3,1,2,0,0,3],[2,3,2,1,0,0,3],[2,3,1,2,0,0,3],[2,3,3,0,0,0,3],[2,3,1,1,0,1,3],[2,3,1,2,0,0,3],[2,3,2,1,0,0,3],[2,3,2,1,0,0,3]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,5,1,4,0,0,5],[2,5,5,0,0,0,5],[2,5,1,2,0,2,5],[2,5,1,4,0,0,5],[2,5,4,1,0,0,5],[2,5,2,3,0,0,5],[2,5,3,2,0,0,5],[2,5,3,1,0,1,5],[2,5,2,3,0,0,5],[2,5,4,1,0,0,5],[2,5,2,3,0,0,5]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,6,1,4,0,1,6],[2,6,6,0,0,0,6],[2,6,1,3,0,2,6],[2,6,2,4,0,0,6],[2,6,4,2,0,0,6],[2,6,2,4,0,0,6],[2,6,4,2,0,0,6],[2,6,3,2,0,1,6],[2,6,3,3,0,0,6],[2,6,5,1,0,0,6],[2,6,3,3,0,0,6]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,10,3,6,0,1,10],[2,10,8,2,0,0,10],[2,10,4,4,0,2,10],[2,10,5,5,0,0,10],[2,10,8,2,0,0,10],[2,10,2,8,0,0,10],[2,10,7,2,0,1,10],[2,10,4,5,0,1,10],[2,10,4,6,0,0,10],[2,10,8,2,0,0,10],[2,10,6,4,0,0,10]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,12,4,7,0,1,12],[2,12,10,2,0,0,12],[2,12,4,6,0,2,12],[2,12,6,6,0,0,12],[2,12,8,4,0,0,12],[2,12,4,8,0,0,12],[2,12,9,2,0,1,12],[2,12,4,7,0,1,12],[2,12,5,7,0,0,12],[2,12,9,3,0,0,12],[2,12,7,5,0,0,12]]],[[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,1,0,1,0,0,0],[2,1,0,1,0,0,0],[2,1,0,1,0,0,0],[2,1,1,0,0,0,0],[2,1,1,0,0,0,0],[2,1,1,0,0,0,0],[2,1,1,0,0,0,0],[2,1,0,1,0,0,0],[2,1,0,1,0,0,0],[2,1,0,1,0,0,0],[2,1,1,0,0,0,0]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,2,1,1,0,0,0],[2,2,0,1,0,1,0],[2,2,1,1,0,0,0],[2,2,2,0,0,0,0],[2,2,1,1,0,0,0],[2,2,1,1,0,0,0],[2,2,2,0,0,0,0],[2,2,0,2,0,0,0],[2,2,1,1,0,0,0],[2,2,1,1,0,0,0],[2,2,2,0,0,0,0]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,3,1,2,0,0,0],[2,3,1,1,0,1,0],[2,3,1,2,0,0,0],[2,3,3,0,0,0,0],[2,3,1,2,0,0,0],[2,3,2,1,0,0,0],[2,3,3,0,0,0,0],[2,3,1,2,0,0,0],[2,3,2,1,0,0,0],[2,3,2,1,0,0,0],[2,3,3,0,0,0,0]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,5,2,3,0,0,0],[2,5,2,2,0,1,0],[2,5,2,3,0,0,0],[2,5,5,0,0,0,0],[2,5,3,2,0,0,0],[2,5,3,2,0,0,0],[2,5,5,0,0,0,0],[2,5,3,2,0,0,0],[2,5,4,1,0,0,0],[2,5,4,1,0,0,0],[2,5,5,0,0,0,0]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,6,3,3,0,0,0],[2,6,3,2,0,1,0],[2,6,3,3,0,0,0],[2,6,5,1,0,0,0],[2,6,3,3,0,0,0],[2,6,4,2,0,0,0],[2,6,6,0,0,0,0],[2,6,4,2,0,0,0],[2,6,5,1,0,0,0],[2,6,5,1,0,0,0],[2,6,6,0,0,0,0]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,10,7,3,0,0,0],[2,10,6,3,0,1,0],[2,10,4,6,0,0,0],[2,10,8,2,0,0,0],[2,10,5,4,0,1,0],[2,10,6,4,0,0,0],[2,10,9,1,0,0,0],[2,10,7,3,0,0,0],[2,10,9,1,0,0,0],[2,10,6,4,0,0,0],[2,10,7,3,0,0,0]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,12,8,4,0,0,0],[2,12,8,3,0,1,0],[2,12,4,8,0,0,0],[2,12,10,2,0,0,0],[2,12,6,5,0,1,0],[2,12,6,6,0,0,0],[2,12,11,1,0,0,0],[2,12,8,4,0,0,0],[2,12,10,2,0,0,0],[2,12,7,5,0,0,0],[2,12,9,3,0,0,0]]]],[[[[[3,4,0],[4,4,0],[2,3,0],[2,3,1],[2,3,1],[2,3,0],[2,3,1],[2,3,1],[2,0,2],[2,2,0],[2,3,1],[2,3,1],[2,0,2]],[[3,4,0],[4,4,0],[2,3,1],[2,3,2],[2,3,1],[2,3,0],[2,3,2],[2,3,1],[2,0,3],[2,2,1],[2,3,1],[2,3,2],[2,3,2]],[[3,4,0],[4,4,0],[2,3,1],[2,2,2],[2,3,2],[2,3,1],[2,3,3],[2,3,2],[2,3,3],[2,2,2],[2,3,2],[2,3,2],[2,3,3]],[[3,4,0],[4,4,0],[2,3,2],[2,2,3],[2,3,2],[2,3,2],[2,3,4],[2,3,2],[2,3,3],[2,2,2],[2,3,3],[2,3,3],[2,3,3]],[[3,4,0],[4,4,0],[2,3,2],[2,2,4],[2,3,3],[2,3,2],[2,3,4],[2,3,2],[2,3,4],[2,2,3],[2,3,3],[2,3,4],[2,3,3]]],[[[3,4,0],[4,4,0],[2,3,1],[2,3,1],[2,3,1],[2,3,1],[2,3,1],[1,4,0],[2,3,1],[1,4,0],[1,4,0],[1,4,0],[1,4,0]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[2,3,1],[2,3,1],[1,4,0],[1,4,0],[2,3,1],[1,4,0],[1,4,0],[1,4,0],[1,4,0]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[2,3,2],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]]]],[[[[3,4,0],[4,4,0],[2,3,0],[2,0,2],[2,3,1],[2,3,0],[2,3,1],[2,3,1],[2,0,2],[2,2,0],[2,3,1],[2,3,1],[2,3,1]],[[3,4,0],[4,4,0],[2,3,1],[2,0,3],[2,3,1],[2,3,0],[2,3,2],[2,3,1],[2,0,3],[2,2,1],[2,3,2],[2,3,2],[2,3,2]],[[3,4,0],[4,4,0],[2,3,1],[2,0,4],[2,3,1],[2,3,1],[2,3,3],[2,3,1],[2,3,3],[2,2,2],[2,3,3],[2,3,3],[2,3,2]],[[3,4,0],[4,4,0],[2,3,2],[2,0,5],[2,3,2],[2,3,1],[2,3,4],[2,3,2],[2,3,3],[2,2,3],[2,3,3],[2,3,4],[2,3,2]],[[3,4,0],[4,4,0],[2,3,2],[2,0,6],[2,3,3],[2,3,1],[2,3,4],[2,3,2],[2,3,4],[2,2,4],[2,3,3],[2,3,5],[2,3,3]]],[[[3,4,0],[4,4,0],[1,4,0],[2,3,1],[2,3,1],[2,3,1],[2,3,1],[1,4,0],[2,3,1],[1,4,0],[1,4,0],[1,4,0],[1,4,0]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[2,3,1],[2,3,1],[1,4,0],[1,4,0],[2,3,1],[1,4,0],[1,4,0],[1,4,0],[1,4,0]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[2,3,2],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]]]],[[[[3,4,0],[4,4,0],[2,3,1],[2,2,0],[2,3,1],[2,0,2],[2,3,0],[2,3,1],[2,0,2],[2,3,0],[2,3,1],[2,3,1],[2,0,2]],[[3,4,0],[4,4,0],[2,3,1],[2,2,1],[2,3,1],[2,0,3],[2,3,1],[2,3,2],[2,0,3],[2,3,1],[2,3,2],[2,3,2],[2,0,3]],[[3,4,0],[4,4,0],[2,3,2],[2,2,1],[2,3,2],[2,0,4],[2,3,2],[2,3,2],[2,0,4],[2,3,2],[2,3,3],[2,3,3],[2,3,3]],[[3,4,0],[4,4,0],[2,3,3],[2,2,2],[2,3,3],[2,3,4],[2,3,2],[2,3,2],[2,0,5],[2,3,3],[2,3,4],[2,3,4],[2,3,3]],[[3,4,0],[4,4,0],[2,3,4],[2,2,3],[2,3,3],[2,3,5],[2,3,3],[2,3,3],[1,4,0],[2,3,3],[2,3,5],[2,3,4],[2,3,4]]],[[[3,4,0],[4,4,0],[2,3,1],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]]]]]],"half":[[[[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,1,0,1,0,0,1],[2,1,1,0,0,0,1],[2,1,0,1,0,0,1],[2,1,1,0,0,0,1],[2,1,1,0,0,0,0],[2,1,1,0,0,0,0],[2,1,1,0,0,0,1],[2,1,0,1,0,0,1],[2,1,0,1,0,0,1],[2,1,1,0,0,0,1],[2,1,1,0,0,0,1]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,2,1,1,0,0,1],[2,2,2,0,0,0,2],[2,2,0,2,0,0,2],[2,2,1,1,0,0,2],[2,2,1,1,0,0,1],[2,2,1,1,0,0,1],[2,2,2,0,0,0,2],[2,2,0,2,0,0,1],[2,2,1,1,0,0,2],[2,2,2,0,0,0,1],[2,2,1,1,0,0,2]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,3,1,2,0,0,2],[2,3,3,0,0,0,2],[2,3,0,3,0,0,2],[2,3,1,2,0,0,3],[2,3,2,1,0,0,2],[2,3,1,2,0,0,2],[2,3,2,1,0,0,3],[2,3,1,2,0,0,1],[2,3,2,1,0,0,3],[2,3,2,1,0,0,1],[2,3,2,1,0,0,3]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,5,1,4,0,0,3],[2,5,4,1,0,0,3],[2,5,2,3,0,0,3],[2,5,2,3,0,0,4],[2,5,2,3,0,0,4],[2,5,2,3,0,0,3],[2,5,3,2,0,0,4],[2,5,1,3,0,1,3],[2,5,3,2,0,0,4],[2,5,3,2,0,0,2],[2,5,3,2,0,0,4]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,6,1,5,0,0,4],[2,6,5,1,0,0,4],[2,6,3,3,0,0,4],[2,6,3,3,0,0,4],[2,6,3,3,0,0,5],[2,6,3,3,0,0,4],[2,6,3,2,0,1,5],[2,6,2,3,0,1,4],[2,6,4,2,0,0,5],[2,6,4,2,0,0,3],[2,6,4,2,0,0,4]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,10,2,8,0,0,6],[2,10,7,2,0,1,7],[2,10,5,4,0,1,8],[2,10,6,3,0,1,7],[2,10,6,4,0,0,8],[2,10,5,5,0,0,8],[2,10,6,3,0,1,7],[2,10,4,5,0,1,7],[2,10,4,6,0,0,9],[2,10,7,3,0,0,7],[2,10,6,4,0,0,7]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,12,4,8,0,0,7],[2,12,9,2,0,1,8],[2,12,5,5,0,2,9],[2,12,7,4,0,1,8],[2,12,7,5,0,0,9],[2,12,7,5,0,0,9],[2,12,6,5,0,1,9],[2,12,5,6,0,1,9],[2,12,6,6,0,0,9],[2,12,8,4,0,0,9],[2,12,7,5,0,0,9]]],[[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,1,0,1,0,0,1],[2,1,1,0,0,0,1],[2,1,0,1,0,0,1],[2,1,1,0,0,0,1],[2,1,0,1,0,0,1],[2,1,0,1,0,0,1],[2,1,1,0,0,0,1],[2,1,0,1,0,0,1],[2,1,0,1,0,0,1],[2,1,1,0,0,0,1],[2,1,1,0,0,0,1]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,2,0,2,0,0,2],[2,2,2,0,0,0,2],[2,2,0,2,0,0,2],[2,2,1,1,0,0,2],[2,2,1,1,0,0,2],[2,2,0,2,0,0,2],[2,2,2,0,0,0,2],[2,2,0,1,0,1,2],[2,2,1,1,0,0,2],[2,2,1,1,0,0,2],[2,2,1,1,0,0,2]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,3,0,3,0,0,3],[2,3,3,0,0,0,3],[2,3,1,2,0,0,3],[2,3,1,2,0,0,3],[2,3,1,2,0,0,3],[2,3,1,2,0,0,3],[2,3,2,1,0,0,3],[2,3,0,2,0,1,3],[2,3,2,1,0,0,3],[2,3,2,1,0,0,3],[2,3,2,1,0,0,3]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,5,0,5,0,0,5],[2,5,4,1,0,0,5],[2,5,2,3,0,0,5],[2,5,2,3,0,0,5],[2,5,2,3,0,0,5],[2,5,3,2,0,0,5],[2,5,2,2,0,1,5],[2,5,2,2,0,1,5],[2,5,4,1,0,0,5],[2,5,3,2,0,0,5],[2,5,2,3,0,0,5]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,6,0,6,0,0,6],[2,6,5,1,0,0,6],[2,6,3,3,0,0,6],[2,6,3,3,0,0,6],[2,6,2,4,0,0,6],[2,6,4,2,0,0,6],[2,6,3,2,0,1,6],[2,6,2,3,0,1,6],[2,6,4,2,0,0,6],[2,6,4,2,0,0,6],[2,6,3,3,0,0,6]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,10,3,7,0,0,10],[2,10,8,2,0,0,10],[2,10,4,4,0,2,10],[2,10,5,4,0,1,10],[2,10,5,5,0,0,10],[2,10,5,5,0,0,10],[2,10,4,5,0,1,10],[2,10,4,5,0,1,10],[2,10,5,5,0,0,10],[2,10,7,3,0,0,10],[2,10,4,6,0,0,10]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,12,5,7,0,0,12],[2,12,9,3,0,0,12],[2,12,4,6,0,2,12],[2,12,5,6,0,1,12],[2,12,7,5,0,0,12],[2,12,5,7,0,0,12],[2,12,6,5,0,1,12],[2,12,5,6,0,1,12],[2,12,7,5,0,0,12],[2,12,9,3,0,0,12],[2,12,5,7,0,0,12]]],[[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,1,1,0,0,0,0],[2,1,1,0,0,0,0],[2,1,0,1,0,0,0],[2,1,1,0,0,0,0],[2,1,1,0,0,0,0],[2,1,1,0,0,0,0],[2,1,1,0,0,0,0],[2,1,0,1,0,0,0],[2,1,0,1,0,0,0],[2,1,1,0,0,0,0],[2,1,1,0,0,0,0]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,2,1,1,0,0,0],[2,2,1,1,0,0,0],[2,2,1,1,0,0,0],[2,2,2,0,0,0,0],[2,2,2,0,0,0,0],[2,2,1,1,0,0,0],[2,2,2,0,0,0,0],[2,2,1,1,0,0,0],[2,2,1,1,0,0,0],[2,2,1,1,0,0,0],[2,2,2,0,0,0,0]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,3,2,1,0,0,0],[2,3,1,1,0,1,0],[2,3,1,2,0,0,0],[2,3,3,0,0,0,0],[2,3,2,1,0,0,0],[2,3,2,1,0,0,0],[2,3,3,0,0,0,0],[2,3,2,1,0,0,0],[2,3,2,1,0,0,0],[2,3,2,1,0,0,0],[2,3,3,0,0,0,0]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,5,3,2,0,0,0],[2,5,3,1,0,1,0],[2,5,2,3,0,0,0],[2,5,4,1,0,0,0],[2,5,3,2,0,0,0],[2,5,4,1,0,0,0],[2,5,5,0,0,0,0],[2,5,3,2,0,0,0],[2,5,4,1,0,0,0],[2,5,4,1,0,0,0],[2,5,5,0,0,0,0]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,6,4,2,0,0,0],[2,6,3,2,0,1,0],[2,6,3,3,0,0,0],[2,6,5,1,0,0,0],[2,6,4,2,0,0,0],[2,6,4,2,0,0,0],[2,6,6,0,0,0,0],[2,6,3,3,0,0,0],[2,6,5,1,0,0,0],[2,6,4,2,0,0,0],[2,6,6,0,0,0,0]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,10,7,3,0,0,0],[2,10,5,4,0,1,0],[2,10,4,6,0,0,0],[2,10,8,2,0,0,0],[2,10,6,3,0,1,0],[2,10,5,5,0,0,0],[2,10,10,0,0,0,0],[2,10,7,3,0,0,0],[2,10,8,2,0,0,0],[2,10,6,4,0,0,0],[2,10,9,1,0,0,0]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,12,7,5,0,0,0],[2,12,6,5,0,1,0],[2,12,5,7,0,0,0],[2,12,10,2,0,0,0],[2,12,8,3,0,1,0],[2,12,6,6,0,0,0],[2,12,12,0,0,0,0],[2,12,9,3,0,0,0],[2,12,8,4,0,0,0],[2,12,7,5,0,0,0],[2,12,9,3,0,0,0]]]],[[[[[3,4,0],[4,4,0],[2,3,0],[2,0,2],[2,3,0],[2,3,0],[2,3,1],[2,3,1],[2,0,2],[2,3,0],[2,3,1],[2,3,1],[2,3,1]],[[3,4,0],[4,4,0],[2,3,0],[2,3,2],[2,3,1],[2,3,1],[2,3,1],[2,3,1],[2,3,2],[2,3,1],[2,3,2],[2,3,2],[2,3,2]],[[3,4,0],[4,4,0],[2,3,0],[2,3,3],[2,3,2],[2,3,2],[2,3,2],[2,3,2],[2,3,3],[2,2,1],[2,3,2],[2,3,2],[2,3,3]],[[3,4,0],[4,4,0],[2,3,1],[2,3,4],[2,3,3],[2,3,3],[2,3,3],[2,3,3],[2,3,3],[2,2,2],[2,3,3],[2,3,3],[2,3,4]],[[3,4,0],[4,4,0],[2,3,2],[2,3,5],[2,3,3],[2,2,3],[2,3,4],[2,3,3],[2,3,3],[2,2,2],[2,3,4],[2,3,4],[2,3,5]]],[[[3,4,0],[4,4,0],[2,3,0],[2,3,1],[2,3,0],[2,3,1],[2,3,1],[1,4,0],[2,3,1],[1,4,0],[1,4,0],[1,4,0],[1,4,0]],[[3,4,0],[4,4,0],[2,2,0],[1,4,0],[2,3,1],[2,3,1],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[2,3,2],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]]]],[[[[3,4,0],[4,4,0],[2,3,0],[2,0,2],[2,3,0],[2,3,0],[2,3,1],[2,3,0],[2,0,2],[2,2,0],[2,3,1],[2,3,1],[2,3,1]],[[3,4,0],[4,4,0],[2,3,0],[2,0,3],[2,3,1],[2,3,1],[2,3,1],[2,3,1],[2,3,2],[2,2,0],[2,3,2],[2,3,2],[2,3,2]],[[3,4,0],[4,4,0],[2,3,0],[2,0,4],[2,3,2],[2,2,1],[2,3,2],[2,3,2],[2,3,2],[2,2,1],[2,3,3],[2,3,3],[2,3,3]],[[3,4,0],[4,4,0],[2,3,0],[2,0,5],[2,3,2],[2,2,2],[2,3,3],[2,3,3],[2,3,2],[2,2,2],[2,3,4],[2,3,3],[2,3,3]],[[3,4,0],[4,4,0],[2,3,0],[2,0,6],[2,3,3],[2,2,2],[2,3,4],[2,3,3],[2,3,3],[2,2,2],[2,3,5],[2,3,4],[2,3,4]]],[[[3,4,0],[4,4,0],[1,4,0],[2,3,1],[2,3,0],[2,3,1],[2,3,1],[1,4,0],[2,3,1],[1,4,0],[1,4,0],[1,4,0],[1,4,0]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[2,3,1],[2,3,1],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[2,3,2],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]]]],[[[[3,4,0],[4,4,0],[2,3,1],[2,3,1],[2,3,1],[2,0,2],[2,3,1],[2,3,1],[2,0,2],[2,3,1],[2,3,1],[2,3,1],[2,0,2]],[[3,4,0],[4,4,0],[2,3,2],[2,2,1],[2,3,1],[2,0,3],[2,3,1],[2,3,2],[2,0,3],[2,3,1],[2,3,2],[2,3,2],[2,0,3]],[[3,4,0],[4,4,0],[2,3,3],[2,2,2],[2,3,2],[2,3,3],[2,3,2],[2,3,2],[2,0,4],[2,3,1],[2,3,3],[2,3,3],[2,0,4]],[[3,4,0],[4,4,0],[2,3,4],[2,2,2],[2,3,3],[2,3,4],[2,3,3],[2,3,2],[2,0,5],[2,3,2],[2,3,4],[2,3,3],[2,0,5]],[[3,4,0],[4,4,0],[2,3,4],[2,2,2],[2,3,3],[2,3,5],[2,3,3],[2,3,2],[2,0,6],[2,3,3],[2,3,5],[2,3,4],[2,3,5]]],[[[3,4,0],[4,4,0],[2,3,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]],[[3,4,0],[4,4,0],[2,2,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]]]]]],"under":[[[[[3,0,0,0,0,0,0],[2,1,0,1,0,0,0],[2,1,0,1,0,0,0],[2,1,1,0,0,0,0],[2,1,1,0,0,0,0],[2,1,1,0,0,0,0],[2,1,1,0,0,0,0],[2,1,1,0,0,0,0],[2,1,1,0,0,0,0],[2,1,0,1,0,0,0],[2,1,1,0,0,0,0],[2,1,1,0,0,0,0],[2,1,1,0,0,0,0]],[[3,0,0,0,0,0,0],[2,2,1,1,0,0,0],[2,2,1,1,0,0,0],[2,2,1,0,0,1,0],[2,2,1,1,0,0,0],[2,2,2,0,0,0,0],[2,2,2,0,0,0,0],[2,2,2,0,0,0,0],[2,2,2,0,0,0,0],[2,2,0,2,0,0,0],[2,2,1,1,0,0,0],[2,2,1,1,0,0,0],[2,2,2,0,0,0,0]],[[3,0,0,0,0,0,0],[2,3,1,2,0,0,0],[2,3,1,2,0,0,0],[2,3,2,0,0,1,0],[2,3,2,1,0,0,0],[2,3,3,0,0,0,0],[2,3,2,1,0,0,0],[2,3,2,1,0,0,0],[2,3,3,0,0,0,0],[2,3,1,2,0,0,0],[2,3,2,1,0,0,0],[2,3,2,1,0,0,0],[2,3,3,0,0,0,0]],[[3,0,0,0,0,0,0],[2,4,1,3,0,0,0],[2,3,1,2,0,0,0],[2,4,3,0,0,1,0],[2,5,4,1,0,0,0],[2,5,5,0,0,0,0],[2,3,2,1,0,0,0],[2,5,4,1,0,0,0],[2,5,5,0,0,0,0],[2,5,3,2,0,0,0],[2,4,3,1,0,0,0],[2,5,4,1,0,0,0],[2,5,5,0,0,0,0]],[[3,0,0,0,0,0,0],[2,4,1,3,0,0,0],[2,3,1,2,0,0,0],[2,4,3,0,0,1,0],[2,5,4,1,0,0,0],[2,5,5,0,0,0,0],[2,3,2,1,0,0,0],[2,6,5,1,0,0,0],[2,6,6,0,0,0,0],[2,5,3,2,0,0,0],[2,4,3,1,0,0,0],[2,6,5,1,0,0,0],[2,6,6,0,0,0,0]],[[3,0,0,0,0,0,0],[2,4,1,3,0,0,0],[2,3,1,2,0,0,0],[2,4,3,0,0,1,0],[2,5,4,1,0,0,0],[2,5,5,0,0,0,0],[2,3,2,1,0,0,0],[2,7,5,2,0,0,0],[2,6,6,0,0,0,0],[2,5,3,2,0,0,0],[2,4,3,1,0,0,0],[2,7,6,1,0,0,0],[2,7,6,1,0,0,0]],[[3,0,0,0,0,0,0],[2,4,1,3,0,0,0],[2,3,1,2,0,0,0],[2,4,3,0,0,1,0],[2,5,4,1,0,0,0],[2,5,5,0,0,0,0],[2,3,2,1,0,0,0],[2,7,5,2,0,0,0],[2,6,6,0,0,0,0],[2,5,3,2,0,0,0],[2,4,3,1,0,0,0],[2,7,6,1,0,0,0],[2,7,6,1,0,0,0]]],[[[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0]],[[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0]],[[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0]],[[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0]],[[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0]],[[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0]],[[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0],[6,0,0,0,0,0,0]]],[[[3,0,0,0,0,0,0],[2,1,0,1,0,0,0],[2,1,0,1,0,0,0],[2,1,1,0,0,0,0],[2,1,1,0,0,0,0],[2,1,1,0,0,0,0],[2,1,1,0,0,0,0],[2,1,1,0,0,0,0],[2,1,1,0,0,0,0],[2,1,0,1,0,0,0],[2,1,1,0,0,0,0],[2,1,1,0,0,0,0],[2,1,1,0,0,0,0]],[[3,0,0,0,0,0,0],[2,2,1,1,0,0,0],[2,2,1,1,0,0,0],[2,2,1,0,0,1,0],[2,2,1,1,0,0,0],[2,2,2,0,0,0,0],[2,2,2,0,0,0,0],[2,2,2,0,0,0,0],[2,2,2,0,0,0,0],[2,2,0,2,0,0,0],[2,2,1,1,0,0,0],[2,2,1,1,0,0,0],[2,2,2,0,0,0,0]],[[3,0,0,0,0,0,0],[2,3,1,2,0,0,0],[2,3,1,2,0,0,0],[2,3,2,0,0,1,0],[2,3,2,1,0,0,0],[2,3,3,0,0,0,0],[2,3,2,1,0,0,0],[2,3,2,1,0,0,0],[2,3,3,0,0,0,0],[2,3,1,2,0,0,0],[2,3,2,1,0,0,0],[2,3,2,1,0,0,0],[2,3,3,0,0,0,0]],[[3,0,0,0,0,0,0],[2,4,1,3,0,0,0],[2,3,1,2,0,0,0],[2,4,3,0,0,1,0],[2,5,4,1,0,0,0],[2,5,5,0,0,0,0],[2,3,2,1,0,0,0],[2,5,4,1,0,0,0],[2,5,5,0,0,0,0],[2,5,3,2,0,0,0],[2,4,3,1,0,0,0],[2,5,4,1,0,0,0],[2,5,5,0,0,0,0]],[[3,0,0,0,0,0,0],[2,4,1,3,0,0,0],[2,3,1,2,0,0,0],[2,4,3,0,0,1,0],[2,5,4,1,0,0,0],[2,5,5,0,0,0,0],[2,3,2,1,0,0,0],[2,6,5,1,0,0,0],[2,6,6,0,0,0,0],[2,5,3,2,0,0,0],[2,4,3,1,0,0,0],[2,6,5,1,0,0,0],[2,6,6,0,0,0,0]],[[3,0,0,0,0,0,0],[2,4,1,3,0,0,0],[2,3,1,2,0,0,0],[2,4,3,0,0,1,0],[2,5,4,1,0,0,0],[2,5,5,0,0,0,0],[2,3,2,1,0,0,0],[2,7,5,2,0,0,0],[2,6,6,0,0,0,0],[2,5,3,2,0,0,0],[2,4,3,1,0,0,0],[2,7,6,1,0,0,0],[2,7,6,1,0,0,0]],[[3,0,0,0,0,0,0],[2,4,1,3,0,0,0],[2,3,1,2,0,0,0],[2,4,3,0,0,1,0],[2,5,4,1,0,0,0],[2,5,5,0,0,0,0],[2,3,2,1,0,0,0],[2,7,5,2,0,0,0],[2,6,6,0,0,0,0],[2,5,3,2,0,0,0],[2,4,3,1,0,0,0],[2,7,6,1,0,0,0],[2,7,6,1,0,0,0]]]],[[[[[3,4,0],[4,4,0],[2,3,1],[2,1,1],[2,0,2],[2,0,2],[2,3,1],[2,0,2],[2,0,2],[2,3,0],[2,3,1],[2,3,1],[2,0,2]],[[3,4,0],[4,4,0],[2,3,1],[1,4,0],[2,0,3],[2,0,3],[1,4,0],[2,3,2],[2,0,3],[2,3,1],[2,3,2],[2,3,2],[2,0,3]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[1,4,0],[2,0,4],[1,4,0],[2,3,3],[2,0,4],[1,4,0],[1,4,0],[2,3,3],[2,0,4]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[2,3,4],[2,0,5],[1,4,0],[1,4,0],[2,3,4],[2,3,4]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[2,3,4],[1,4,0],[1,4,0],[1,4,0],[2,3,5],[1,4,0]]],[[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]]]],[[[[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0]],[[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0]],[[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0]],[[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0]],[[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0]]],[[[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0]],[[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0]],[[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0]],[[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0]],[[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0],[6,4,0]]]],[[[[3,4,0],[4,4,0],[2,3,1],[2,1,1],[2,0,2],[2,0,2],[2,3,1],[2,0,2],[2,0,2],[2,3,0],[2,3,1],[2,3,1],[2,0,2]],[[3,4,0],[4,4,0],[2,3,1],[1,4,0],[2,0,3],[2,0,3],[1,4,0],[2,3,2],[2,0,3],[2,3,1],[2,3,2],[2,3,2],[2,0,3]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[1,4,0],[2,0,4],[1,4,0],[2,3,3],[2,0,4],[1,4,0],[1,4,0],[2,3,3],[2,0,4]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[2,3,4],[2,0,5],[1,4,0],[1,4,0],[2,3,4],[2,3,4]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[2,3,4],[1,4,0],[1,4,0],[1,4,0],[2,3,5],[1,4,0]]],[[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]]]]]],"workload":[[[[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0]]],[[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0]]],[[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0],[5,0,0,0,0,0,0]]]],[[[[[3,4,0],[4,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0]],[[3,4,0],[4,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0]],[[3,4,0],[4,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0]],[[3,4,0],[4,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0]],[[3,4,0],[4,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0]]],[[[3,4,0],[4,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0]],[[3,4,0],[4,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0]],[[3,4,0],[4,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0]],[[3,4,0],[4,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0]],[[3,4,0],[4,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0]]]],[[[[3,4,0],[4,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0]],[[3,4,0],[4,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0]],[[3,4,0],[4,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0]],[[3,4,0],[4,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0]],[[3,4,0],[4,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0]]],[[[3,4,0],[4,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0]],[[3,4,0],[4,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0]],[[3,4,0],[4,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0]],[[3,4,0],[4,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0]],[[3,4,0],[4,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0]]]],[[[[3,4,0],[4,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0]],[[3,4,0],[4,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0]],[[3,4,0],[4,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0]],[[3,4,0],[4,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0]],[[3,4,0],[4,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0]]],[[[3,4,0],[4,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0]],[[3,4,0],[4,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0]],[[3,4,0],[4,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0]],[[3,4,0],[4,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0]],[[3,4,0],[4,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0],[5,4,0]]]]]],"consensus":[[[[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,1,0,1,0,0,1],[2,1,1,0,0,0,1],[2,1,0,1,0,0,1],[2,1,1,0,0,0,1],[2,1,1,0,0,0,0],[2,1,1,0,0,0,0],[2,1,1,0,0,0,0],[2,1,0,1,0,0,1],[2,1,0,1,0,0,0],[2,1,1,0,0,0,1],[2,1,1,0,0,0,1]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,2,0,2,0,0,2],[2,2,2,0,0,0,2],[2,2,1,1,0,0,1],[2,2,1,1,0,0,2],[2,2,1,1,0,0,1],[2,2,1,1,0,0,1],[2,2,2,0,0,0,1],[2,2,0,1,0,1,2],[2,2,1,1,0,0,1],[2,2,1,1,0,0,1],[2,2,2,0,0,0,1]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,3,0,3,0,0,2],[2,3,2,1,0,0,2],[2,3,1,2,0,0,1],[2,3,1,2,0,0,3],[2,3,2,1,0,0,2],[2,3,1,2,0,0,1],[2,3,3,0,0,0,2],[2,3,0,2,0,1,2],[2,3,1,2,0,0,2],[2,3,2,1,0,0,1],[2,3,2,1,0,0,2]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,5,1,4,0,0,3],[2,5,3,1,0,1,3],[2,5,2,3,0,0,3],[2,5,3,2,0,0,4],[2,5,3,2,0,0,4],[2,5,2,3,0,0,3],[2,5,3,2,0,0,4],[2,5,2,2,0,1,4],[2,5,2,3,0,0,4],[2,5,4,1,0,0,3],[2,5,3,2,0,0,3]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,6,1,5,0,0,4],[2,6,4,1,0,1,3],[2,6,3,3,0,0,4],[2,6,4,2,0,0,4],[2,6,4,2,0,0,5],[2,6,3,3,0,0,4],[2,6,3,2,0,1,5],[2,6,2,3,0,1,5],[2,6,2,4,0,0,5],[2,6,5,1,0,0,3],[2,6,4,2,0,0,4]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,10,2,8,0,0,6],[2,10,7,2,0,1,5],[2,10,5,5,0,0,7],[2,10,6,4,0,0,7],[2,10,7,3,0,0,9],[2,10,5,5,0,0,7],[2,10,6,3,0,1,8],[2,10,4,5,0,1,7],[2,10,4,6,0,0,9],[2,10,6,4,0,0,7],[2,10,7,3,0,0,7]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,12,4,8,0,0,6],[2,12,9,2,0,1,6],[2,12,5,7,0,0,9],[2,12,8,4,0,0,8],[2,12,8,4,0,0,11],[2,12,7,5,0,0,9],[2,12,7,4,0,1,10],[2,12,5,6,0,1,8],[2,12,6,6,0,0,9],[2,12,8,4,0,0,9],[2,12,8,4,0,0,9]]],[[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,1,0,1,0,0,1],[2,1,1,0,0,0,1],[2,1,0,1,0,0,1],[2,1,1,0,0,0,1],[2,1,0,1,0,0,1],[2,1,0,1,0,0,1],[2,1,1,0,0,0,1],[2,1,0,1,0,0,1],[2,1,1,0,0,0,1],[2,1,1,0,0,0,1],[2,1,1,0,0,0,1]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,2,0,2,0,0,2],[2,2,2,0,0,0,2],[2,2,1,1,0,0,2],[2,2,1,1,0,0,2],[2,2,1,1,0,0,2],[2,2,1,1,0,0,2],[2,2,2,0,0,0,2],[2,2,0,1,0,1,2],[2,2,1,1,0,0,2],[2,2,2,0,0,0,2],[2,2,1,1,0,0,2]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,3,0,3,0,0,3],[2,3,3,0,0,0,3],[2,3,1,2,0,0,3],[2,3,1,2,0,0,3],[2,3,2,1,0,0,3],[2,3,1,2,0,0,3],[2,3,2,1,0,0,3],[2,3,1,1,0,1,3],[2,3,1,2,0,0,3],[2,3,3,0,0,0,3],[2,3,1,2,0,0,3]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,5,0,5,0,0,5],[2,5,5,0,0,0,5],[2,5,3,2,0,0,5],[2,5,3,2,0,0,5],[2,5,3,2,0,0,5],[2,5,2,3,0,0,5],[2,5,2,2,0,1,5],[2,5,2,2,0,1,5],[2,5,2,3,0,0,5],[2,5,4,1,0,0,5],[2,5,3,2,0,0,5]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,6,0,6,0,0,6],[2,6,6,0,0,0,6],[2,6,4,2,0,0,6],[2,6,3,3,0,0,6],[2,6,4,2,0,0,6],[2,6,2,4,0,0,6],[2,6,3,2,0,1,6],[2,6,3,2,0,1,6],[2,6,3,3,0,0,6],[2,6,4,2,0,0,6],[2,6,4,2,0,0,6]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,10,2,8,0,0,10],[2,10,8,2,0,0,10],[2,10,4,6,0,0,10],[2,10,5,4,0,1,10],[2,10,7,3,0,0,10],[2,10,5,5,0,0,10],[2,10,5,4,0,1,10],[2,10,3,6,0,1,10],[2,10,4,6,0,0,10],[2,10,6,4,0,0,10],[2,10,6,4,0,0,10]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,12,3,9,0,0,12],[2,12,9,3,0,0,12],[2,12,4,7,0,1,12],[2,12,6,5,0,1,12],[2,12,8,4,0,0,12],[2,12,6,6,0,0,12],[2,12,7,4,0,1,12],[2,12,4,7,0,1,12],[2,12,5,7,0,0,12],[2,12,6,6,0,0,12],[2,12,6,6,0,0,12]]],[[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,1,0,1,0,0,0],[2,1,0,1,0,0,0],[2,1,1,0,0,0,0],[2,1,1,0,0,0,0],[2,1,1,0,0,0,0],[2,1,1,0,0,0,0],[2,1,1,0,0,0,0],[2,1,0,1,0,0,0],[2,1,0,1,0,0,0],[2,1,0,1,0,0,0],[2,1,1,0,0,0,0]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,2,1,1,0,0,0],[2,2,0,1,0,1,0],[2,2,1,1,0,0,0],[2,2,2,0,0,0,0],[2,2,1,1,0,0,0],[2,2,1,1,0,0,0],[2,2,2,0,0,0,0],[2,2,0,2,0,0,0],[2,2,1,1,0,0,0],[2,2,1,1,0,0,0],[2,2,2,0,0,0,0]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,3,1,2,0,0,0],[2,3,1,1,0,1,0],[2,3,1,2,0,0,0],[2,3,3,0,0,0,0],[2,3,1,2,0,0,0],[2,3,2,1,0,0,0],[2,3,3,0,0,0,0],[2,3,1,2,0,0,0],[2,3,2,1,0,0,0],[2,3,2,1,0,0,0],[2,3,3,0,0,0,0]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,5,3,2,0,0,0],[2,5,2,2,0,1,0],[2,5,3,2,0,0,0],[2,5,5,0,0,0,0],[2,5,2,3,0,0,0],[2,5,4,1,0,0,0],[2,5,5,0,0,0,0],[2,5,3,2,0,0,0],[2,5,4,1,0,0,0],[2,5,3,2,0,0,0],[2,5,5,0,0,0,0]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,6,4,2,0,0,0],[2,6,3,2,0,1,0],[2,6,4,2,0,0,0],[2,6,5,1,0,0,0],[2,6,3,3,0,0,0],[2,6,4,2,0,0,0],[2,6,6,0,0,0,0],[2,6,4,2,0,0,0],[2,6,5,1,0,0,0],[2,6,3,3,0,0,0],[2,6,6,0,0,0,0]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,10,6,4,0,0,0],[2,10,6,3,0,1,0],[2,10,5,5,0,0,0],[2,10,8,2,0,0,0],[2,10,5,4,0,1,0],[2,10,5,5,0,0,0],[2,10,9,1,0,0,0],[2,10,8,2,0,0,0],[2,10,9,1,0,0,0],[2,10,5,5,0,0,0],[2,10,9,1,0,0,0]],[[3,0,0,0,0,0,0],[4,0,0,0,0,0,0],[2,12,8,4,0,0,0],[2,12,8,3,0,1,0],[2,12,5,7,0,0,0],[2,12,9,3,0,0,0],[2,12,7,4,0,1,0],[2,12,6,6,0,0,0],[2,12,11,1,0,0,0],[2,12,9,3,0,0,0],[2,12,9,3,0,0,0],[2,12,7,5,0,0,0],[2,12,10,2,0,0,0]]]],[[[[[3,4,0],[4,4,0],[2,3,0],[2,3,1],[2,3,1],[2,3,1],[2,3,1],[2,3,1],[2,0,2],[2,2,0],[2,3,1],[2,3,1],[2,0,2]],[[3,4,0],[4,4,0],[2,3,0],[2,2,1],[2,3,2],[2,3,2],[2,3,2],[2,3,1],[2,0,3],[2,2,0],[2,3,1],[2,3,2],[2,3,2]],[[3,4,0],[4,4,0],[2,3,0],[2,2,2],[2,3,2],[2,3,3],[2,3,2],[2,3,2],[2,3,3],[2,2,1],[2,3,2],[2,3,3],[2,3,2]],[[3,4,0],[4,4,0],[2,3,0],[2,2,3],[2,3,3],[2,3,3],[2,3,3],[2,3,2],[2,3,3],[2,2,2],[2,3,2],[2,3,4],[2,3,3]],[[3,4,0],[4,4,0],[2,3,1],[2,2,4],[2,3,4],[2,3,4],[2,3,4],[2,3,3],[2,3,4],[2,2,2],[2,3,3],[2,3,4],[2,3,4]]],[[[3,4,0],[4,4,0],[2,3,1],[2,3,1],[2,3,0],[2,3,1],[2,3,1],[1,4,0],[2,3,1],[1,4,0],[1,4,0],[1,4,0],[1,4,0]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[2,3,1],[2,3,1],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[2,3,2],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]]]],[[[[3,4,0],[4,4,0],[2,3,0],[2,0,2],[2,3,1],[2,3,1],[2,3,1],[2,3,1],[2,0,2],[2,2,0],[2,3,1],[2,3,1],[2,3,1]],[[3,4,0],[4,4,0],[2,3,0],[2,0,3],[2,3,1],[2,3,1],[2,3,2],[2,3,1],[2,3,2],[2,2,1],[2,3,2],[2,3,2],[2,3,1]],[[3,4,0],[4,4,0],[2,3,0],[2,0,4],[2,3,2],[2,3,2],[2,3,2],[2,3,2],[2,3,2],[2,2,2],[2,3,2],[2,3,2],[2,3,2]],[[3,4,0],[4,4,0],[2,3,0],[2,0,5],[2,3,3],[2,3,3],[2,3,3],[2,3,2],[2,3,3],[2,2,3],[2,3,2],[2,3,3],[2,3,3]],[[3,4,0],[4,4,0],[2,3,0],[2,0,6],[2,3,3],[2,2,3],[2,3,4],[2,3,3],[2,3,4],[2,2,3],[2,3,3],[2,3,3],[2,3,3]]],[[[3,4,0],[4,4,0],[1,4,0],[2,3,1],[2,3,0],[2,3,1],[2,3,1],[1,4,0],[2,3,1],[1,4,0],[1,4,0],[1,4,0],[1,4,0]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[2,3,1],[2,3,1],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[2,3,2],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]]]],[[[[3,4,0],[4,4,0],[2,3,1],[2,2,0],[2,3,1],[2,0,2],[2,3,0],[2,3,1],[2,0,2],[2,3,0],[2,3,1],[2,3,1],[2,0,2]],[[3,4,0],[4,4,0],[2,3,2],[2,2,1],[2,3,2],[2,0,3],[2,3,1],[2,3,2],[2,0,3],[2,3,1],[2,3,2],[2,3,2],[2,0,3]],[[3,4,0],[4,4,0],[2,3,3],[2,2,1],[2,3,3],[2,0,4],[2,3,1],[2,3,2],[2,0,4],[2,3,2],[2,3,3],[2,3,2],[2,3,3]],[[3,4,0],[4,4,0],[2,3,4],[2,2,2],[2,3,4],[2,3,4],[2,3,2],[2,3,2],[2,0,5],[2,3,3],[2,3,4],[2,3,2],[2,3,4]],[[3,4,0],[4,4,0],[2,3,4],[2,2,3],[2,3,4],[2,3,5],[2,3,3],[2,3,2],[1,4,0],[2,3,4],[2,3,5],[2,3,3],[2,3,5]]],[[[3,4,0],[4,4,0],[2,3,1],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]],[[3,4,0],[4,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0],[1,4,0]]]]]],"qualified":[[[[[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0]],[[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0]],[[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0]],[[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0]],[[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0]],[[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0]],[[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0]]],[[[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0]],[[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0]],[[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0]],[[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0]],[[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0]],[[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0]],[[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0]]],[[[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0]],[[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0]],[[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0]],[[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0]],[[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0]],[[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0]],[[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0]]]],[[[[[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0]],[[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0]],[[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0]],[[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0]],[[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0]]],[[[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0]],[[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0]],[[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0]],[[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0]],[[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0]]]],[[[[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0]],[[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0]],[[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0]],[[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0]],[[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0]]],[[[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0]],[[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0]],[[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0]],[[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0]],[[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0]]]],[[[[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0]],[[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0]],[[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0]],[[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0]],[[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0]]],[[[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0]],[[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0]],[[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0]],[[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0]],[[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0],[0,4,0]]]]]]}];
+  const field=id=>document.getElementById("a14-"+id);
+  const draw=()=>{
+    const s=field("side").selectedIndex,k=field("k").selectedIndex,n=field("size").selectedIndex,b=field("book").selectedIndex;
+    const start=+field("from").value,end=+field("to").value;
+    field("issued").innerHTML="";
+    if(start>end){field("scores").textContent="Choose an ending week on or after the first.";return}
+    const saved=[[56,31,25,0,0,56,0,0,0,0],[452,242,210,0,0,58,1,34,21,338],[434,216,215,3,0,143,8,150,19,114],[412,243,164,5,0,181,10,119,10,92],[430,210,216,4,0,160,17,136,17,100],[471,226,238,7,0,208,13,171,19,60],[413,201,212,0,0,188,6,157,9,53],[395,201,193,1,0,162,13,140,4,76],[519,282,233,4,0,249,5,135,14,116],[441,240,197,4,0,130,8,166,5,132],[454,237,206,11,0,209,15,150,0,80],[468,254,213,1,0,203,12,164,6,83],[487,261,214,8,4,255,3,161,10,58]].slice(start-4,end-3);
+    const totals=saved.reduce((a,r)=>a.map((n,j)=>n+r[j]),Array(10).fill(0));
+    const [issued,hit,miss,dnp,unknown,same,flip,line,book,absent]=totals;
+    field("issued").innerHTML=`<details><summary>Original Website · ${hit}–${miss} from ${issued} issued</summary>
+      <p>Revised statistical grades · ${dnp} DNP, ${unknown} unresolved. Weeks only. Other filters apply to the separate simulation below.</p>
+      <p>Archive versus earlier snapshots · ${same} identical calls, ${flip} side changes or passes, ${line} line changes, ${book} book changes, ${absent} missing terms. Week 4 uses the remaining games only.</p>
+      ${saved.map(([n,h,m,d,u],i)=>`<p>W${start+i} · ${h}–${m} · ${d} DNP · ${u} unresolved</p>`).join("")}</details>
+      <h4>Earlier Website snapshots · simulation</h4>`;
+    field("scores").innerHTML=Object.entries(astraRegistry()).map(([id,label])=>{
+      const [singles,groups]=data[id],rows=singles[s][k].slice(start-4,end-3),gs=groups[s][b][n].slice(start-4,end-3);
+      const sum=i=>rows.reduce((a,x)=>a+x[i],0),d=sum(2)+sum(3),wins=gs.filter(x=>x[1]===0).length;
+      const g=wins+gs.filter(x=>x[1]===3).length;
+      return `<details><summary>${id==="classic"?"Original Classic editions":label} · ${sum(2)}–${sum(3)} · ${d?(100*sum(2)/d).toFixed(1)+"%":"no decisions"}
+      · ${sum(1)}/${rows.length*+field("k").value} slots · ${g?wins+"/"+g+" decided groups":"no decided groups"}</summary>
+      <p>${sum(4)} pushes · ${sum(5)} unknown · ${gs.filter(x=>x[1]===4).length} unfilled groups · ${gs.filter(x=>[1,2].includes(x[1])).length} incomplete</p>
+      ${rows.map(([state,total,w,l,p,u,o],i)=>`<p><strong>W${start+i}</strong> · ${states[state]} · ${o} Over, ${total-o} Under · ${w} W, ${l} L, ${p} push, ${u} unknown<br>Group · ${states[gs[i][0]]} · ${grades[gs[i][1]]}${gs[i][1]===4?"":" · "+gs[i][2]+" hits"}</p>`).join("")}</details>`;
+    }).join("");
+  };
+  field("history").addEventListener("change",draw);draw();
+}
+
+async function astraResolveKeys(doc) {
+  const entries=await Promise.all([...doc.picks.over,...doc.picks.under].map(async r=>{
+    const bytes=new TextEncoder().encode("('"+[r.game_id,r.player_id,r.key].join("', '")+"')");
+    const digest=new Uint8Array(await crypto.subtle.digest("SHA-256",bytes));
+    return [r,Array.from(digest.slice(0,8),v=>v.toString(16).padStart(2,"0")).join("")];
+  }));
+  if(doc!==S.selectedRankings||new Set(entries.map(x=>x[1])).size!==entries.length)return;
+  S.astraCombined=new WeakMap(entries);
+  if(!S.gameView&&["props","research"].includes(S.tab))astraShowComparison($("#a14-picks"));
+}
+function astraCompareBox(builder=false) {
+  return `<section class="rr-screen" style="overflow-wrap:anywhere;min-width:0" id="a14-${builder?"builder":"picks"}">
+    <strong>${builder?"Compare same settings":"Compare methods"} · Research</strong>
+    <p>Upcoming preview · No qualified recommendations. Mixed allows either direction without quotas.</p>
+    <label>Method <select style="width:100%;max-width:19rem" data-a14-method>${Object.entries(astraRegistry()).map(([id,name])=>`<option value="${id}">${name}</option>`).join("")}</select></label>
+    ${builder?"":'<label>Side <select data-a14-side><option value="mixed">Combined · 12 total</option><option value="over">Overs</option><option value="under">Unders</option></select></label>'}
+    <div data-a14-list></div>
+    ${builder?'<div data-a14-saved></div>':""}
+  </section>`;
+}
+function astraShowComparison(root,settings={}) {
+  if(!root)return;
+  const selector=root.querySelector("[data-a14-method]"),out=root.querySelector("[data-a14-list]");
+  const board=S.data,names=astraRegistry(),id=Object.hasOwn(names,S.compareMethod)?S.compareMethod:"classic";
+  const now=Date.now(), builder=settings.builder;
+  selector.value=id;
+  selector.onchange=()=>{
+    S.compareMethod=selector.value;
+    if($("#a14-picks"))astraShowComparison($("#a14-picks"));
+    $("#research-builder")?.refreshSavedLines?.();
+  };
+  if(builder){
+    const box=root.querySelector("[data-a14-saved]");
+    box.innerHTML="";
+    box.onclick=null;
+  }else{
+    const side=root.querySelector("[data-a14-side]");
+    side.value=S.astraCompareSide||"mixed";
+    settings={side:side.value};
+    side.onchange=()=>{S.astraCompareSide=side.value;astraShowComparison(root)};
+  }
+  if(settings.review){out.textContent="Groups available only for upcoming games.";return}
+  const doc=S.selectedRankings, hash=doc?.display_board_sha256;
+  const sealed=doc&&["under","over"].flatMap(side=>doc.picks[side].flatMap((r,i)=>
+    r.forecast_source==="CURRENT_BASELINE"?[{...r,rank:i+1,point:r.adj,book:r.line_from,side}]:[]));
+  const result=astraMethods(board,S.games,now,injOf,{...settings,sealed:sealed??null});
+  if(doc){
+    const relevant=settings.side==="mixed"?["under","over"]:[settings.side];
+    if(!builder&&settings.side==="mixed"){
+      const keys=new Map(sealed.map(r=>[astraTerm(r),S.astraCombined?.get(doc.picks[r.side][r.rank-1])]));
+      const classic=result.classic;
+      if(classic.pool.some(r=>!keys.has(astraTerm(r))||!keys.get(astraTerm(r)))){
+        Object.assign(classic,{state:"unavailable",pool:[],reason:"Waiting for Combined rank tie keys. Side lists remain separate."});
+      }else{
+        classic.pool.sort((a,b)=>a.originalRank-b.originalRank||keys.get(astraTerm(a)).localeCompare(keys.get(astraTerm(b))));
+        classic.pool.forEach((r,i)=>r.methodRank=i+1);
+      }
+    }
+    // A selected overlay is a different forecast. Never convert it to Classic.
+    for(const k of ["under","classic"]){
+      const r=result[k];
+      if(k==="classic"&&builder||!r.state.startsWith("evaluated-"))continue;
+      const scope=k==="under"?["under"]:relevant;
+      const excluded=scope.reduce((n,s)=>n+doc.picks[s].filter(x=>x.forecast_source!=="CURRENT_BASELINE"&&(k==="classic"||["rec","pass_att"].includes(x.key))).length,0);
+      if(excluded){
+        r.state=r.pool.length?"partial":"unavailable";
+        r.reason+=" · "+excluded+" different-source rankings withheld";
+      }
+    }
+  }
+  const admission=typeof qualificationReports==="object"&&qualificationReports.get(board);
+  if(admission&&admission.hash===S.weeklyOverlayBoardHash){
+    const state=admission.until<=now?"stale":admission.status;
+    result.qualified.state=state==="evaluated_empty"?"evaluated-empty":state==="identity_conflict"?"conflicting":state==="evaluated_with_output"?"unsupported":state;
+    result.qualified.reason=state==="evaluated_with_output"?"See verified singles above. No transferable group or exact ranking authorization.":(admission.reasons||[]).join(", ")||"Checked current qualification report";
+  }
+  const focus=result[id], signed=r=>JSON.stringify([astraTerm(r),r.side]);
+  const selections=t=>builder?t.groups.flat():t.pool.slice(0,12);
+  const comparable=["evaluated-with-output","evaluated-empty","partial"].includes(result.classic.state);
+  const peak=m=>Math.max(0,...m.values()),classic=new Set(selections(result.classic).map(signed));
+  const row=r=>`<p><b>#${r.methodRank} ${esc(r.name)}</b> · ${esc(r.book)} · ${esc(r.side)} ${r.line} ${esc(board.categories[r.key].label)}
+    <br>${!comparable?"No Classic comparison":classic.has(signed(r))?"Also Classic":"Added"} · Original side rank ${r.originalRank??"—"}
+    <br>Provider ${r.raw??"unavailable"} · Classic ${r.original??"—"} · Selected ${r.point??("P(Over) "+r.probability)}
+    <br>${esc(r.kickoff)} · ${r.n} prior games${r.rawAgreement!=null?" · eligible raw Under "+(r.rawAgreement?"yes":"no"):""}</p>`;
+  out.innerHTML=`<p>Board ${esc(board.generated_at)} · age ${Number.isFinite(Date.parse(board.generated_at))?Math.floor((now-Date.parse(board.generated_at))/60000)+" min":"unknown"} · latest preview only</p>${!builder&&settings.side==="mixed"?"<p>Original side ranks interleaved by rank then stable term key when verified. Under Research repeats its Under list.</p>":""}`+
+    [id,...Object.keys(names).filter(k=>k!==id)].map(k=>{
+      const t=result[k],legs=selections(t),set=new Set(legs.map(signed)),shared=[...set].filter(x=>classic.has(x)).length;
+      return `<details ${k===id?"open":""}><summary><b>${names[k]}</b> · ${builder?t.groups.length+"/"+settings.count+" groups":legs.length+" picks"} · ${t.state}</summary>
+        <p>${t.version} · ${esc(t.reason)} · ${comparable&&["evaluated-with-output","evaluated-empty","partial"].includes(t.state)?shared+" shared signed picks · +"+(set.size-shared)+" / −"+(classic.size-shared)+" vs Classic":"comparison unavailable"}</p>
+        ${builder?`<small>Peak exposures · player ${peak(t.players)} · game ${peak(t.games)} · ${settings.count-t.groups.length} unfilled</small>`+
+          t.groups.map((g,i)=>`<h4>Group ${i+1}</h4>`+g.map(row).join("")).join(""):legs.map(row).join("")}
+      </details>`;
+    }).join("");
+  if(!builder){
+    clearTimeout(root.a14Timer);
+    const deadline=Math.min(Date.parse(board.generated_at)+36*3600000,...board.games.map(g=>Date.parse(g.kickoff)).filter(t=>t>now));
+    if(deadline>now&&deadline-now<=36*3600000)root.a14Timer=setTimeout(()=>{if(root.isConnected)astraShowComparison(root)},deadline-now+1);
+    return;
+  }
+  const saved=root.querySelector("[data-a14-saved]"),storageKey="astra-comparisons-v1";
+  const previous=store(storageKey)??[];
+  if(!Array.isArray(previous)){saved.textContent="Unreadable local comparison history.";return}
+  const canSave=focus.groups.length&&/^[0-9a-f]{64}$/.test(hash)&&/^[0-9a-f]{64}$/.test(S.selectedRankingsHash);
+  saved.innerHTML=(canSave?'<button type="button" data-a14-save>Save this preview</button>':'<small>Saving requires a verified board hash and at least one group.</small>')+
+    previous.map((item,i)=>`<details><summary>Saved preview · ${esc(item?.version)} · ${esc(item?.cutoff)}</summary>
+      <pre style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(JSON.stringify(item,null,2))}</pre>
+      <button type="button" data-a14-remove="${i}">Delete this preview</button></details>`).join("");
+  saved.onclick=e=>{
+    const button=e.target.closest("button");
+    if(!button||!saved.contains(button))return;
+    e.stopPropagation();
+    const latest=store(storageKey)??[];
+    if(JSON.stringify(latest)!==JSON.stringify(previous)){astraShowComparison(root,settings);return}
+    if(button.hasAttribute("data-a14-save")&&canSave){
+      const t=Date.now();
+      const check=astraMethods(board,S.games,t,injOf,{...settings,sealed})[id];
+      if(S.data!==board||S.selectedRankings!==doc||JSON.stringify(check.groups)!==JSON.stringify(focus.groups)){astraShowComparison(root,settings);return}
+      latest.push({version:focus.version,strategy:"practice-v1",boardHash:hash,rankHash:S.selectedRankingsHash,
+        source:board.generated_at,season:board.season,week:board.week,cutoff:new Date(t).toISOString(),settings,groups:focus.groups.map(g=>g.map(r=>({signedKey:signed(r),name:r.name,line:r.line,point:r.point})))});
+    }else if(button.hasAttribute("data-a14-remove"))latest.splice(Number(button.dataset.a14Remove),1);
+    else return;
+    if(store(storageKey,latest)===null){saved.textContent="Local changes could not be saved.";return}
+    astraShowComparison(root,settings);
+  };
+}
+
 function mountResearchBuilder(panel) {
   const board = S.data;
   if (researchDraft?.board !== board) researchDraft = { board, legs: [], size: 2, mode: "mixed", scope: "upcoming", source: "all" };
@@ -4282,14 +4735,15 @@ function mountResearchBuilder(panel) {
       <p>Uses the leg count and side above. Upcoming games only. The manual source and replay filters apply to the draft below.</p>
       <div class="rb-controls">
         <label>Book<select id="rb-book"><option value="dk">DraftKings</option><option value="sleeper">Sleeper Picks</option></select></label>
-        <label>Matchup adjustment<select id="rb-adjust"><option value="2">Full</option><option value="1">Half</option><option value="0">None</option></select></label>
+        <label>Legacy strength<select id="rb-adjust"><option value="2">Full</option><option value="1">Half</option><option value="0">None</option></select></label>
         <label>Groups<select id="rb-count-auto">${[1,2,3,4,5].map(n=>`<option>${n}</option>`).join("")}</select></label>
         <label>Player limit<select id="rb-limit">${[5,4,3,2,1].map(n=>`<option>${n}</option>`).join("")}</select></label>
         <label>Game limit<select id="rb-game-cap">${[5,4,3,2,1].map(n=>`<option>${n}</option>`).join("")}</select></label>
       </div>
       <p>First compatible groups from up to 12 players ranked by scaled projection gap. One player per game in each group. Limits can leave requests unfilled.</p>
       <small>For comparison only, recent games get more weight (×0.85 per game). Passing TDs, interceptions and receiving yards use the last 10 games’ median. Current season only, at least five observations. No validated win probabilities.</small>
-      <div id="rb-auto" aria-live="polite"></div>
+      ${astraCompareBox(true)}
+      <details><summary>Legacy strength preview and verification</summary><div id="rb-auto" aria-live="polite"></div></details>
     </section>
     <h3>Manual draft</h3>
     <div id="rb-summary" role="status"></div>
@@ -4315,6 +4769,7 @@ function mountResearchBuilder(panel) {
       .filter(r => (review || r.eligible) && (draft.source !== "top" || r.rank));
     const available = new Set(pool.map(r => r.key));
     const { legs, size, mode } = draft;
+    astraShowComparison($("#a14-builder"),{builder:true,review,size,side:mode,count:+field("count-auto").value,cap:+field("limit").value,gameCap:+field("game-cap").value,book:field("book").value});
     field("auto").innerHTML = review ? "Switch to Upcoming for automatic groups." : astraPractice(board,S.games,Date.now(),injOf,size,+field("count-auto").value,+field("limit").value,field("book").value,+field("adjust").value,mode,+field("game-cap").value);
     const report = builderSummary(legs, size, mode, available);
     for (const b of panel.querySelectorAll("[data-rb-size]")) b.setAttribute("aria-pressed", String(+b.dataset.rbSize === size));
@@ -4363,8 +4818,10 @@ function mountResearchBuilder(panel) {
   });
   field("search").addEventListener("input", draw);
   mountPriceDemo();
+  astraShowComparison($("#a14-picks"));
   const refreshRanks = mountStudyRanks($("#research-ranks"));
-  panel.refreshSavedLines = () => { draw(); refreshRanks(); };
+  panel.refreshSavedLines = () => { astraShowComparison($("#a14-picks")); draw(); refreshRanks(); armAstraExpiry(panel,board); };
+  armAstraExpiry(panel,board);
   draw();
 }
 
@@ -4377,6 +4834,7 @@ function renderResearch() {
     <p>Fixed review · Dec 28, 2026 · 07:11 UTC. Historical results only. Live Top Picks are unchanged. Week 16 was frozen with 15 games final. <a href="#/record">Later Website grades</a> cover their own archived lists and do not revise this snapshot.</p></header>
     ${qualificationSummary()}
     <button type="button" class="tbtn" data-view-rankings>View projection rankings on Props</button>
+    ${astraCompareBox()}
     ${candidateScreen(visibleTopPicks("over"), visibleTopPicks("under"))}
     <details id="price-demo" class="rr-screen">
       <summary>Check a price · calculator</summary>
@@ -4398,6 +4856,8 @@ function renderResearch() {
       <label class="rr-toggle"><input type="checkbox" id="rr-stable"> Only show leans that hold at a harder line</label>
       <div id="rr-out" aria-live="polite"></div>
     </details>
+    <details id="a14-forward" style="overflow-wrap:anywhere"><summary>Weekly comparisons · awaiting authorized issues</summary></details>
+    ${astraScoreboard()}
     ${astraReview()}
     <h2>Historical results</h2>
     <div class="rs-controls">
@@ -4416,6 +4876,7 @@ function renderResearch() {
   };
   mountResearchBuilder($("#research-builder"));
   mountAstraReview();
+  astraMountScores(); void astraForwardMount();
   $("#research-panel .rs-controls").addEventListener("change", refresh);
   refresh();
 }
