@@ -4470,6 +4470,81 @@ function armAstraExpiry(panel,board) {
   },next-now);
 }
 
+// Structural consistency only. Verify release identity separately.
+function astraCheckForward(d,methods){
+ const check=ok=>{if(!ok)throw Error('Inconsistent weekly catalog')};
+ const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ const sides=['mixed','under','over'],books=['dk','sleeper'],weeks=new Set();
+ check(d.schema==='astra-score-1'&&Array.isArray(d.weeks)&&d.weeks.length&&methods.length===7);
+ for(const w of d.weeks){
+  const k=w.season+'-'+w.week;
+  check(Number.isInteger(w.season)&&w.season>2026&&Number.isInteger(w.week)&&w.week>=1&&w.week<=18&&!weeks.has(k));
+  weeks.add(k);
+  if(w.state!=='research'){
+   check(['waiting','missing','missed'].includes(w.state)&&!w.lists&&!w.requests&&!w.versions);
+   continue;
+  }
+  const digest=x=>typeof x==='string'&&/^[0-9a-f]{64}$/.test(x);
+  check(digest(w.hash)&&digest(w.board_sha256)&&Date.parse(w.cutoff)<=Date.parse(w.computed));
+  const players=new Set(w.players.map(p=>JSON.stringify([p.game_id,p.id])));
+  check(players.size===w.players.length);
+  const ids=new Set(),lists=new Set(),requests=new Set();
+  function term(id,q){
+   const a=JSON.parse(id);
+   check(Array.isArray(a)&&a.length===6&&players.has(JSON.stringify(a.slice(0,2)))&&books.includes(a[3])&&Number.isFinite(a[4])&&['over','under'].includes(a[5]));
+   check((q.side==='mixed'||q.side===a[5])&&(q.id!=='under'||a[5]==='under')&&q.id!=='qualified');
+   ids.add(id);return a;
+  }
+  for(const l of w.lists){
+   const label=l.id+'|'+l.side;
+   check(methods.includes(l.id)&&sides.includes(l.side)&&!lists.has(label));lists.add(label);
+   check(l.eligible===l.all.length&&same(l.rows,l.all.slice(0,12)));
+   const keys=l.all.map(r=>{term(r.id,l);return r.id});
+   check(new Set(keys).size===keys.length);
+   check(same(l.prefixes.map(p=>p.k),[1,2,3,5,6,10,12]));
+   for(const p of l.prefixes)check(same(keys.slice(0,p.k),p.keys)&&p.unfilled===Math.max(0,p.k-keys.length));
+  }
+  check(lists.size===21);
+  for(const q of w.requests){
+   const label=[q.id,q.side,q.book,q.size].join('|');
+   check(methods.includes(q.id)&&sides.includes(q.side)&&books.includes(q.book)&&Number.isInteger(q.size)&&q.size>=2&&q.size<=6&&!requests.has(label));
+   requests.add(label);
+   check(q.ordered.length<=1&&q.unfilled===1-q.ordered.length);
+   for(const g of q.ordered){
+    const a=g.map(id=>term(id,q));
+    check(a.length===q.size&&a.every(x=>x[3]===q.book)&&[0,1].every(i=>new Set(a.map(x=>x[i])).size===q.size));
+   }
+  }
+  check(requests.size===210);
+  const seen=new Set();
+  for(const v of w.versions){
+   check(digest(v.hash)&&!seen.has(v.hash)&&Number.isFinite(Date.parse(v.graded)));seen.add(v.hash);
+   check(Object.keys(v.values).length===ids.size&&v.groups.length===210);
+   const observations=new Map();
+   for(const id of ids){
+    const a=JSON.parse(id),[,player,stat,,line,side]=a;
+    const pair=v.values[id];check(Array.isArray(pair)&&pair.length===2);
+    const [n,s]=pair;
+    if(n===null)check(['pending','void','dnp','unknown'].includes(s));
+    else{
+     check(Number.isFinite(n)&&s===(n===line?'push':(n>line)===(side==='over')?'hit':'miss'));
+     const key=JSON.stringify([a[0],player,stat]);
+     check(!observations.has(key)||observations.get(key)===n);observations.set(key,n);
+    }
+   }
+   w.requests.forEach((q,i)=>{
+    const expected=q.ordered.map(g=>{
+     const states=g.map(id=>v.values[id][1]);
+     if(states.includes('void'))return 'void';
+     const lost=states.includes('miss');
+     if(states.some(s=>s!=='hit'&&s!=='miss'))return lost?'known-miss-incomplete':'incomplete';
+     return lost?'miss':'all-correct';
+    });
+    check(same(expected,v.groups[i]));
+   });
+  }
+ }
+}
 function astraForwardSummary(weeks,opt){
   const rows=[],groups=[],coverage=[],stats={hit:0,miss:0,pending:0,push:0,void:0,dnp:0,unknown:0};
   let eligible=0,short=0,gained=0,spoiled=0,shared=0,added=0,removed=0,err=0,n=0;
@@ -4518,6 +4593,7 @@ async function astraForwardMount(){
   const res=await fetch("data/astra-weekly-v1/index.json",{cache:"no-store"});
   if(!res.ok)throw Error("missing");
   const d=await res.json(),w=d.weeks;
+  astraCheckForward(d,Object.keys(astraRegistry()));
   if(d.schema!=="astra-score-1"||!w.length||w.some(x=>x.season<=2026)||new Set(w.map(x=>x.season+"-"+x.week)).size!==w.length)throw Error("scope");
   const options=(key,items)=>'<label>'+key+' <select data-filter="'+key+'">'+items.map(x=>'<option>'+esc(x)+'</option>').join("")+'</select></label>';
   const markets=new Set(w.flatMap(x=>x.lists?.flatMap(l=>l.rows.map(r=>r.id).map(r=>JSON.parse(r)[2]))||[]));

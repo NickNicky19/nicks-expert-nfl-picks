@@ -106,7 +106,9 @@ check.deepEqual(policy,prev);
 check(read("output/index.html","utf8").includes("app.js?v="+digest(source)));
 
 check.equal(digest(read("config/weekly-derived-selected-policy-v37.json")),"891a2b09d3fc6a67352a5cddf65bafd817b1e11cc42eb112cffe3df8c56409e3");
-const next=JSON.parse(read("config/weekly-derived-selected-policy-v38.json"));
+check.equal(digest(read("config/weekly-derived-selected-policy-v38.json")),"2a5653a939c07d5db57566a3f90ef5765cc400c5d95d679e403329955c6cc291");
+const next=JSON.parse(read("config/weekly-derived-selected-policy-v39.json"));
+check(Date.parse(next.registered_at_utc)>Date.parse(JSON.parse(read("config/weekly-derived-selected-policy-v38.json")).registered_at_utc));
 check(Date.parse(next.registered_at_utc)>Date.parse(policy.registered_at_utc));
 policy.registered_at_utc=next.registered_at_utc;
 for(const file of ["output/app.js","output/index.html"]) {
@@ -115,3 +117,38 @@ for(const file of ["output/app.js","output/index.html"]) {
 }
 check.deepEqual(next,policy);
 require("./test-astra-methods.cjs");
+
+// Weekly research must never show a sweep inconsistent with its signed terms.
+{
+  const verify = new Function(part("astraCheckForward","astraForwardSummary")+
+    "\nreturn astraCheckForward")();
+  const assert = require("node:assert/strict");
+  const methods = ["classic","under","half","raw","qualified","workload","consensus"];
+  const players = ["1","2"].map(id=>({id,game_id:id}));
+  const keys = players.map(({id})=>JSON.stringify([id,id,"rec","dk",3.5,"under"]));
+  const requests=[], lists=[];
+  for(const id of methods)for(const side of ["under","mixed","over"]){
+    const all=id==="classic"&&side!=="over"?keys.map(id=>({id})):[];
+    lists.push({id,side,all,rows:all,eligible:all.length,prefixes:[1,2,3,5,6,10,12].map(k=>
+      ({k,keys:all.slice(0,k).map(r=>r.id),unfilled:Math.max(0,k-all.length)}))});
+    for(const book of ["dk","sleeper"])for(let size=2;size<=6;size++){
+      const ordered=all.length&&size===2&&book==="dk"?[keys]:[];
+      requests.push({id,side,size,book,ordered,unfilled:1-ordered.length});
+    }
+  }
+  const hash="a".repeat(64), at="2099-01-01T00:00:00Z";
+  const grade={hash,graded:at,values:{[keys[0]]:[0,"hit"],[keys[1]]:[null,"pending"]},
+    groups:requests.map(r=>r.ordered.map(()=>"incomplete"))};
+  const data={schema:"astra-score-1",weeks:[{season:2099,week:1,state:"research",hash,
+    board_sha256:hash,cutoff:at,computed:at,players,lists,requests,versions:[grade]}]};
+  verify(data,methods);
+  const group=grade.groups.find(g=>g.length);
+  group[0]="all-correct";
+  assert.throws(()=>verify(data,methods));
+  group[0]="incomplete";
+  grade.values[keys[0]]=[0,"miss"];
+  assert.throws(()=>verify(data,methods));
+  grade.values[keys[0]]=[0,"hit"];
+  requests.pop();
+  assert.throws(()=>verify(data,methods));
+}
